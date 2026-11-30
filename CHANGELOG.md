@@ -2,6 +2,10 @@
 
 Every change to irmahs.dev, newest first, one entry per pull request. The release notes Tokkae announces on the page live in [`src/lib/changelog.ts`](src/lib/changelog.ts).
 
+## 30 November 2026
+
+- **The Tournament Leaderboard in place of Alsace Arena:** the Alsace Arena tile in `launcher.exe` becomes the Tournament Leaderboard, the app it grew into, at tournament-leaderboard.irmahs.dev (irmahs-labs/tournament-leaderboard) instead of the old Vercel address. It has the app's own logo, a chevron in a hexagon, a fresh screenshot, and its deploy date from the repo's Deploy workflow like the other irmahs.dev apps.
+
 ## 23 November 2026
 
 - **A wrench and a hammer for Tools, and a fresh screenshot:** the Tools tile in `launcher.exe` swaps its toolbox for the app's new logo, a wrench and a hammer crossed (irmahs-labs/tools#21), and its screenshot shows Tools as it is now in Dark Matcha, with Anime & Game Food beside the Character Maker and the Album Cover Maker.

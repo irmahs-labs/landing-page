@@ -91,20 +91,15 @@ export const APPS: readonly AppLink[] = [
     icon: "M5 4 H15 A2 2 0 0 1 17 6 V18 A2 2 0 0 1 15 20 H5 A2 2 0 0 1 3 18 V6 A2 2 0 0 1 5 4 Z M5.5 9 H14.5 V14 H5.5 Z M8.5 9 V14 M11.5 9 V14 M7 6.5 H13 M7 17 H13 M17 13 H20 V7 M20 3 A1.5 1.5 0 1 0 20 6 A1.5 1.5 0 1 0 20 3 Z",
     name: "What's in my pantry?",
   }),
-  {
-    deploys: {
-      environment: "Production",
-      repo: "irmahs/alsace-arena-spike-tournament",
-    },
+  hosted("tournament-leaderboard", {
     desc: {
-      en: "Seasons, matches and standings for a spike tournament",
-      fr: "Saisons, matchs et classements d’un tournoi Spike",
+      en: "Leaderboards, match stats and scoring for seasonal Valorant tournaments",
+      fr: "Classements, stats de match et points pour des tournois Valorant en saisons",
     },
-    href: "https://alsace-arena-spike-tournament.vercel.app/",
-    icon: "M8 4 H16 V10 A4 4 0 0 1 8 10 Z M8 6 H5 A3 3 0 0 0 8 11 M16 6 H19 A3 3 0 0 1 16 11 M12 14 V18 M8 20 H16",
-    name: "Alsace Arena",
-    shot: "/apps/alsace-arena.jpg",
-  },
+    // The app's own logo: a chevron climbing inside a hexagon
+    icon: "M12 2 L21 7 V17 L12 22 L3 17 V7 Z M8 14.5 L12 10.5 L16 14.5",
+    name: "Tournament Leaderboard",
+  }),
   {
     deploys: { repo: "irmahs/Portfolio", workflow: "deploy.yml" },
     desc: {

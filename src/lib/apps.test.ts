@@ -90,7 +90,7 @@ describe("APPS", () => {
       "Mini Games",
       "Tools",
       "What's in my pantry?",
-      "Alsace Arena",
+      "Tournament Leaderboard",
       "Portfolio",
       "Alma",
     ]);
