@@ -47,8 +47,8 @@ const hosted = (
 export const APPS: readonly AppLink[] = [
   hosted("irma-in-paris", {
     desc: {
-      en: "Paris right now: the weather, the next train, and where I've eaten",
-      fr: "Paris en ce moment : la météo, le prochain train, et où j’ai mangé",
+      en: "Paris right now: the weather, the next train, and restaurant recommendations",
+      fr: "Paris en ce moment : la météo, le prochain train, et des restaurants recommandés",
     },
     // The app's own logo: a little metro train, seen from the front
     icon: "M7 3 H17 A3 3 0 0 1 20 6 V15 A3 3 0 0 1 17 18 H7 A3 3 0 0 1 4 15 V6 A3 3 0 0 1 7 3 Z M7 7 H17 V11 H7 Z M8 14.5 H8.01 M16 14.5 H16.01 M8 18 L6 21 M16 18 L18 21",
@@ -74,8 +74,8 @@ export const APPS: readonly AppLink[] = [
   }),
   hosted("tools", {
     desc: {
-      en: "Handy little makers, starting with album covers in 3000 × 3000",
-      fr: "De petits outils pratiques, à commencer par des pochettes en 3000 × 3000",
+      en: "Small creative tools that run right in your browser",
+      fr: "De petits outils créatifs, directement dans le navigateur",
     },
     // The app's own logo: a wrench and a hammer crossed, the wrench's open
     // jaw top left and the hammer's head top right
@@ -116,8 +116,8 @@ export const APPS: readonly AppLink[] = [
   // and no deploy date: its repo is private too.
   {
     desc: {
-      en: "A Paris love story, private: only the two of us get in",
-      fr: "Une histoire d’amour à Paris, privée : nous deux seulement",
+      en: "A private Paris story",
+      fr: "Une histoire parisienne privée",
     },
     href: "https://alma-housila.irmahs.dev",
     // The app's own logo: our story as a book, with a heart on the cover
