@@ -4,7 +4,7 @@ Every change to irmahs.dev, newest first, one entry per pull request. The releas
 
 ## 30 November 2026
 
-- **#PR New words for Alma, Irma in Paris and Tools:** in `launcher.exe`, Alma reads "A private Paris story" ("Une histoire parisienne privée"), Irma in Paris ends on "restaurant recommendations" ("des restaurants recommandés") instead of where Irma has eaten, and Tools is "Small creative tools that run right in your browser" ("De petits outils créatifs, directement dans le navigateur").
+- **#103 New words for Alma, Irma in Paris and Tools:** in `launcher.exe`, Alma reads "A private Paris story" ("Une histoire parisienne privée"), Irma in Paris ends on "restaurant recommendations" ("des restaurants recommandés") instead of where Irma has eaten, and Tools is "Small creative tools that run right in your browser" ("De petits outils créatifs, directement dans le navigateur").
 - **The Tournament Leaderboard in place of Alsace Arena:** the Alsace Arena tile in `launcher.exe` becomes the Tournament Leaderboard, the app it grew into, at tournament-leaderboard.irmahs.dev (irmahs-labs/tournament-leaderboard) instead of the old Vercel address. It has the app's own logo, a chevron in a hexagon, a fresh screenshot, and its deploy date from the repo's Deploy workflow like the other irmahs.dev apps.
 
 ## 23 November 2026
