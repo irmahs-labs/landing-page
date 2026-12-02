@@ -28,7 +28,7 @@ export const LEGAL_SLUGS = ["legal", "privacy", "terms", "cookies"] as const;
 export type LegalSlug = (typeof LEGAL_SLUGS)[number];
 
 /** When these pages last changed, as shown on every one of them */
-export const UPDATED = "2026-11-18";
+export const UPDATED = "2026-12-02";
 
 export const CONTACT = "privacy@irmahs.dev";
 
@@ -72,7 +72,7 @@ const en: Record<LegalSlug, LegalPage> = {
       },
       {
         blocks: [
-          "The apps keep some things in your browser’s own storage (localStorage): your settings, such as your theme, your language and each game’s options, and what you make or play on this device, such as games in progress, quiz answers and what you create in the tools. It never leaves your device and is never sent to the server.",
+          "The apps keep some things in your browser’s own storage (localStorage, or sessionStorage for what lasts only while the tab is open): your settings, such as your theme, your language and each game’s options, and what you make or play on this device, such as games in progress, quiz answers and what you create in the tools. It never leaves your device and is never sent to the server.",
           "To erase it, clear this site’s data in your browser’s settings.",
         ],
         title: "Browser storage",
@@ -106,7 +106,7 @@ const en: Record<LegalSlug, LegalPage> = {
       },
       {
         blocks: [
-          "The sites’ code, text, drawings and designs are Irma HS’s, unless they say otherwise. Character Maker uses the System Reference Document 5.2.1 under the Creative Commons Attribution 4.0 licence, as its pages say. The maps of Irma in Paris use © OpenStreetMap contributors and Protomaps.",
+          "The sites’ code, text, drawings and designs are Irma HS’s, unless they say otherwise. Character Maker uses the System Reference Documents 5.1 and 5.2.1 under the Creative Commons Attribution 4.0 licence, as its pages say. The maps of Irma in Paris use © OpenStreetMap contributors and Protomaps.",
         ],
         title: "Intellectual property",
       },
@@ -132,6 +132,7 @@ const en: Record<LegalSlug, LegalPage> = {
       {
         blocks: [
           "Your browser sends your IP address and a description of itself (user agent) with every request. They pass through Cloudflare, which protects the sites, and the server, which answers. The server keeps no access logs. Cloudflare counts visits per day and per country, and only those totals are shown, to the site’s admin, on irmahs.dev.",
+          "To limit how often anyone can ask a site for something, the apps hold your IP address in memory for about a minute, never written down.",
           "Why: to deliver the pages and keep them safe. Legal basis: legitimate interest (GDPR article 6(1)(f)).",
         ],
         title: "Visiting any of the sites",
@@ -152,24 +153,33 @@ const en: Record<LegalSlug, LegalPage> = {
       },
       {
         blocks: [
+          "If you press “Near me” on Irma in Paris, your browser sends the server your position, rounded to about 100 metres. The server asks Île-de-France Mobilités and the City of Paris for the stops and Vélib’ stations around it, keeps their answer for a minute at most, and keeps nothing else. Nothing is sent unless you press it.",
+          `The restaurant photos on Irma in Paris are Irma’s own, and show no one who can be recognised without their agreement. To have one removed, write to ${MAIL}.`,
+          "Legal basis: performance of the service you ask for.",
+        ],
+        title: "Irma in Paris",
+      },
+      {
+        blocks: [
           "Signing in is optional, and only needed to save things on the server. It goes through Google, and the account service (auth.irmahs.dev) keeps your name, your email address, the link to your Google profile picture and your Google account ID, plus one record for each browser you are signed in on. It does not keep your IP address, your user agent or any Google access token. Your picture is loaded from Google when an app shows it.",
           "Why: to give you one sign-in for every app. Legal basis: performance of the service you ask for (GDPR article 6(1)(b)). Kept: until you delete your account, or 2 years after you last used it. A signed-in browser stays signed in for 7 days after your last visit.",
-          "You can delete your account at any time from [your account page](https://auth.irmahs.dev/sign-in).",
+          "You can delete your account at any time from [your account page](https://auth.irmahs.dev/sign-in). This deletes your account, not what you saved in the apps: see below.",
         ],
         title: "Your account",
       },
       {
         blocks: [
           "When you are signed in, an app keeps only what you choose to save in it, against your account ID, in its own database: for example your lists, what you create, your online games and leaderboard results, and what you post.",
-          "Some of it is seen by others: on leaderboards and shared pages you appear by your first name and initial, such as “Irma H.”, and what you post, such as a note or a name you give, can be read by other visitors. A note never shows who posted it.",
+          "Some of it is seen by others: on leaderboards and shared pages you appear by your first name and initials, such as “Irma H.”, and what you post, such as a note or a name you give, can be read by other visitors. A note never shows who posted it.",
           "Legal basis: performance of the service you ask for. Kept: until you delete it in the app, or ask for it to be deleted.",
+          `Deleting your account, or its deletion after 2 years, does not delete what you saved in the apps, such as your name on a leaderboard or a shared potion book. Delete it in the app where you can, or write to ${MAIL} and all of it will be deleted.`,
         ],
         title: "What you save in the apps",
       },
       {
         blocks: [
-          "What you use without signing in stays in your own browser and is never sent to the server, including personal details you type into a game, such as a birth date, time and place. A photo you open in a tool never leaves the page. More in the [cookie policy](/cookies).",
-          "Two features ask Open-Meteo (Switzerland) straight from your browser: a town search, which sends only the letters you type, and the weather, for the city shown, not for where you are.",
+          "What you use without signing in stays in your own browser, sometimes only in the open tab, and is never sent to the server, including personal details you type into a game, such as a birth date, time and place. A photo you open in a tool never leaves the page. More in the [cookie policy](/cookies).",
+          "Your browser never contacts Open-Meteo (Switzerland) itself: the servers ask it for the weather, for the city shown, and for a town search, sending only the letters you type.",
         ],
         title: "What stays in your browser",
       },
@@ -180,7 +190,8 @@ const en: Record<LegalSlug, LegalPage> = {
             "Cloudflare, Inc. (USA): carries every request to the server.",
             "Google LLC (USA): sign-in, and your profile picture.",
             "OpenRouter, Inc. (USA): the chat bot on irmahs.dev.",
-            "Open-Meteo (Switzerland): the town search and the weather.",
+            "Open-Meteo (Switzerland): the weather and the town search, asked by the servers, never with your address.",
+            "Île-de-France Mobilités and the City of Paris (France): your position, rounded, when you press “Near me” on Irma in Paris.",
           ],
           "Cloudflare and Google are certified under the EU-U.S. Data Privacy Framework, which the European Commission found gives an adequate level of protection; Switzerland also has an adequacy decision. OpenRouter is in the USA; only what you type in the chat bot is sent to it.",
         ],
@@ -229,7 +240,7 @@ const en: Record<LegalSlug, LegalPage> = {
       },
       {
         blocks: [
-          "Some things you write or create can be seen by others, such as notes, the names you give, and your first name and initial on leaderboards. Don’t post anything unlawful, hateful, harassing, or anyone’s personal information. Anything that breaks these rules can be removed, and the account that posted it closed.",
+          "Some things you write or create can be seen by others, such as notes, the names you give, and your first name and initials on leaderboards. Don’t post anything unlawful, hateful, harassing, or anyone’s personal information. Anything that breaks these rules can be removed, and the account that posted it closed.",
           `To report content, write to ${MAIL}.`,
         ],
         title: "What you post",
@@ -282,7 +293,7 @@ const fr: Record<LegalSlug, LegalPage> = {
       },
       {
         blocks: [
-          "Les applications gardent certaines choses dans le stockage de votre navigateur (localStorage) : vos réglages, comme votre thème, votre langue et les options de chaque jeu, et ce que vous créez ou jouez sur cet appareil, comme les parties en cours, vos réponses aux quiz et ce que vous créez dans les outils. Rien de tout cela ne quitte votre appareil ni n’est envoyé au serveur.",
+          "Les applications gardent certaines choses dans le stockage de votre navigateur (localStorage, ou sessionStorage pour ce qui ne dure que le temps de l’onglet) : vos réglages, comme votre thème, votre langue et les options de chaque jeu, et ce que vous créez ou jouez sur cet appareil, comme les parties en cours, vos réponses aux quiz et ce que vous créez dans les outils. Rien de tout cela ne quitte votre appareil ni n’est envoyé au serveur.",
           "Pour l’effacer, supprimez les données de ce site dans les réglages de votre navigateur.",
         ],
         title: "Stockage du navigateur",
@@ -316,7 +327,7 @@ const fr: Record<LegalSlug, LegalPage> = {
       },
       {
         blocks: [
-          "Le code, les textes, les dessins et le design des sites appartiennent à Irma HS, sauf mention contraire. Character Maker utilise le System Reference Document 5.2.1 sous licence Creative Commons Attribution 4.0, comme ses pages l’indiquent. Les cartes d’Irma in Paris utilisent © les contributeurs d’OpenStreetMap et Protomaps.",
+          "Le code, les textes, les dessins et le design des sites appartiennent à Irma HS, sauf mention contraire. Character Maker utilise les System Reference Documents 5.1 et 5.2.1 sous licence Creative Commons Attribution 4.0, comme ses pages l’indiquent. Les cartes d’Irma in Paris utilisent © les contributeurs d’OpenStreetMap et Protomaps.",
         ],
         title: "Propriété intellectuelle",
       },
@@ -342,6 +353,7 @@ const fr: Record<LegalSlug, LegalPage> = {
       {
         blocks: [
           "Votre navigateur envoie votre adresse IP et une description de lui-même (user agent) à chaque requête. Elles passent par Cloudflare, qui protège les sites, puis par le serveur, qui répond. Le serveur ne garde aucun journal d’accès. Cloudflare compte les visites par jour et par pays, et seuls ces totaux sont montrés, à l’administratrice du site, sur irmahs.dev.",
+          "Pour limiter la fréquence à laquelle on peut solliciter un site, les applications gardent votre adresse IP en mémoire environ une minute, sans jamais l’enregistrer.",
           "Pourquoi : afficher les pages et les protéger. Base légale : l’intérêt légitime (article 6(1)(f) du RGPD).",
         ],
         title: "Quand vous visitez un des sites",
@@ -362,24 +374,33 @@ const fr: Record<LegalSlug, LegalPage> = {
       },
       {
         blocks: [
+          "Si vous appuyez sur « Près de moi » dans Irma in Paris, votre navigateur envoie au serveur votre position, arrondie à environ 100 mètres. Le serveur demande à Île-de-France Mobilités et à la Ville de Paris les arrêts et les stations Vélib’ autour, garde leur réponse une minute au plus, et ne garde rien d’autre. Rien n’est envoyé si vous n’appuyez pas.",
+          `Les photos des restaurants d’Irma in Paris sont celles d’Irma, et ne montrent personne de reconnaissable sans son accord. Pour en faire retirer une, écrivez à ${MAIL}.`,
+          "Base légale : l’exécution du service que vous demandez.",
+        ],
+        title: "Irma in Paris",
+      },
+      {
+        blocks: [
           "La connexion est facultative : elle ne sert qu’à enregistrer des choses sur le serveur. Elle passe par Google, et le service de compte (auth.irmahs.dev) garde votre nom, votre adresse e-mail, le lien vers votre photo de profil Google et l’identifiant de votre compte Google, ainsi qu’une ligne par navigateur connecté. Il ne garde ni votre adresse IP, ni votre user agent, ni aucun jeton d’accès Google. Votre photo est chargée depuis Google quand une application l’affiche.",
           "Pourquoi : vous donner une seule connexion pour toutes les applications. Base légale : l’exécution du service que vous demandez (article 6(1)(b) du RGPD). Conservation : jusqu’à la suppression de votre compte, ou 2 ans après votre dernière utilisation. Un navigateur reste connecté 7 jours après votre dernière visite.",
-          "Vous pouvez supprimer votre compte à tout moment depuis [votre page de compte](https://auth.irmahs.dev/sign-in).",
+          "Vous pouvez supprimer votre compte à tout moment depuis [votre page de compte](https://auth.irmahs.dev/sign-in). Cela supprime votre compte, pas ce que vous avez enregistré dans les applications : voir plus bas.",
         ],
         title: "Votre compte",
       },
       {
         blocks: [
           "Quand vous êtes connecté·e, une application ne garde que ce que vous choisissez d’y enregistrer, avec l’identifiant de votre compte, dans sa propre base de données : par exemple vos listes, ce que vous créez, vos parties en ligne et vos résultats aux classements, et ce que vous publiez.",
-          "Une partie est visible par d’autres : aux classements et sur les pages partagées, vous apparaissez par votre prénom et une initiale, comme « Irma H. », et ce que vous publiez, comme une note ou un nom que vous donnez, peut être lu par les autres visiteurs. Une note ne montre jamais qui l’a publiée.",
+          "Une partie est visible par d’autres : aux classements et sur les pages partagées, vous apparaissez par votre prénom et vos initiales, comme « Irma H. », et ce que vous publiez, comme une note ou un nom que vous donnez, peut être lu par les autres visiteurs. Une note ne montre jamais qui l’a publiée.",
           "Base légale : l’exécution du service que vous demandez. Conservation : jusqu’à ce que vous le supprimiez dans l’application, ou que vous demandiez sa suppression.",
+          `Supprimer votre compte, ou sa suppression au bout de 2 ans, ne supprime pas ce que vous avez enregistré dans les applications, comme votre nom à un classement ou dans un livre de potions partagé. Supprimez-le dans l’application quand c’est possible, ou écrivez à ${MAIL} et tout sera supprimé.`,
         ],
         title: "Ce que vous enregistrez dans les applications",
       },
       {
         blocks: [
-          "Ce que vous utilisez sans vous connecter reste dans votre propre navigateur et n’est jamais envoyé au serveur, y compris les informations personnelles que vous tapez dans un jeu, comme une date, une heure et un lieu de naissance. Une photo ouverte dans un outil ne quitte jamais la page. Plus de détails dans la [politique de cookies](/cookies).",
-          "Deux fonctions interrogent Open-Meteo (Suisse) directement depuis votre navigateur : la recherche d’une ville, qui n’envoie que les lettres tapées, et la météo, pour la ville affichée, pas pour l’endroit où vous êtes.",
+          "Ce que vous utilisez sans vous connecter reste dans votre propre navigateur, parfois seulement dans l’onglet ouvert, et n’est jamais envoyé au serveur, y compris les informations personnelles que vous tapez dans un jeu, comme une date, une heure et un lieu de naissance. Une photo ouverte dans un outil ne quitte jamais la page. Plus de détails dans la [politique de cookies](/cookies).",
+          "Votre navigateur ne contacte jamais Open-Meteo (Suisse) lui-même : ce sont les serveurs qui l’interrogent, pour la météo de la ville affichée, et pour la recherche d’une ville, en n’envoyant que les lettres tapées.",
         ],
         title: "Ce qui reste dans votre navigateur",
       },
@@ -390,7 +411,8 @@ const fr: Record<LegalSlug, LegalPage> = {
             "Cloudflare, Inc. (États-Unis) : achemine chaque requête jusqu’au serveur.",
             "Google LLC (États-Unis) : la connexion, et votre photo de profil.",
             "OpenRouter, Inc. (États-Unis) : le chatbot d’irmahs.dev.",
-            "Open-Meteo (Suisse) : la recherche d’une ville et la météo.",
+            "Open-Meteo (Suisse) : la météo et la recherche d’une ville, interrogé par les serveurs, jamais avec votre adresse.",
+            "Île-de-France Mobilités et la Ville de Paris (France) : votre position, arrondie, quand vous appuyez sur « Près de moi » dans Irma in Paris.",
           ],
           "Cloudflare et Google sont certifiés au Data Privacy Framework UE-États-Unis, dont la Commission européenne a reconnu qu’il offre un niveau de protection adéquat ; la Suisse bénéficie aussi d’une décision d’adéquation. OpenRouter est aux États-Unis ; seul ce que vous écrivez au chatbot lui est envoyé.",
         ],
@@ -439,7 +461,7 @@ const fr: Record<LegalSlug, LegalPage> = {
       },
       {
         blocks: [
-          "Certaines choses que vous écrivez ou créez sont visibles par d’autres, comme les notes, les noms que vous donnez, et votre prénom et initiale aux classements. Ne publiez rien d’illégal, de haineux ou de harcelant, ni les données personnelles de quiconque. Tout ce qui enfreint ces règles peut être retiré, et le compte qui l’a publié fermé.",
+          "Certaines choses que vous écrivez ou créez sont visibles par d’autres, comme les notes, les noms que vous donnez, et votre prénom et vos initiales aux classements. Ne publiez rien d’illégal, de haineux ou de harcelant, ni les données personnelles de quiconque. Tout ce qui enfreint ces règles peut être retiré, et le compte qui l’a publié fermé.",
           `Pour signaler un contenu, écrivez à ${MAIL}.`,
         ],
         title: "Ce que vous publiez",
