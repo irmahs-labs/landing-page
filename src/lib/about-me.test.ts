@@ -29,4 +29,10 @@ describe("SYSTEM_PROMPT", () => {
     // Any run of 9 or more digits, however they're spaced or dotted
     expect(SYSTEM_PROMPT).not.toMatch(/(?:\+?\d[\s.-]?){9,}/u);
   });
+
+  it("never makes up a policy, and sends visitors to the legal pages", () => {
+    expect(SYSTEM_PROMPT).toMatch(/Never state, invent or guess a policy/u);
+    expect(SYSTEM_PROMPT).toContain("https://irmahs.dev/privacy");
+    expect(SYSTEM_PROMPT).toContain("privacy@irmahs.dev");
+  });
 });

@@ -9,10 +9,16 @@ const load = () => {
   return import("./route");
 };
 
+// Through Cloudflare and the proxy, as in production: X-Forwarded-For is
+// Cloudflare's own address, the same for many visitors
 const post = (body: ChatRequest, ip = "203.0.113.7") =>
   new Request("http://localhost/api/chat", {
     body: JSON.stringify(body),
-    headers: { "Content-Type": "application/json", "X-Forwarded-For": ip },
+    headers: {
+      "CF-Connecting-IP": ip,
+      "Content-Type": "application/json",
+      "X-Forwarded-For": "172.70.1.1",
+    },
     method: "POST",
   });
 
@@ -91,6 +97,23 @@ describe("POST /api/chat", () => {
     expect(statuses.at(-1)).toBe(429);
     const other = await POST(post(QUESTION, "198.51.100.2"));
     expect(other.status).toBe(200);
+  });
+
+  it("stops for the day once every visitor together reaches the cap", async () => {
+    const fetch = vi.fn().mockImplementation(() => reply("Hi"));
+    vi.stubGlobal("fetch", fetch);
+    const { POST } = await load();
+    const { MAX_PER_DAY } = await import("@/lib/rate-limit");
+
+    for (let i = 0; i < MAX_PER_DAY; i += 1) {
+      // oxlint-disable-next-line no-await-in-loop -- one question after another, each from a new visitor
+      await POST(post(QUESTION, `10.0.${Math.floor(i / 250)}.${i % 250}`));
+    }
+
+    const res = await POST(post(QUESTION, "198.51.100.9"));
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ error: "done for today" });
+    expect(fetch).toHaveBeenCalledTimes(MAX_PER_DAY);
   });
 
   it("answers 502 when OpenRouter fails", async () => {

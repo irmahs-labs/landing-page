@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { fetchWeather } from "./weather";
+import { fetchWeather, loadWeather } from "./weather";
 
 const answer = (temperature: number, code: number) =>
   Response.json({
@@ -41,5 +41,31 @@ describe("fetchWeather", () => {
     expect(await fetchWeather("paris")).toBeNull();
     vi.stubGlobal("fetch", () => Promise.reject(new TypeError("offline")));
     expect(await fetchWeather("paris")).toBeNull();
+  });
+});
+
+describe("loadWeather", () => {
+  it("asks this site's own server, never Open-Meteo", async () => {
+    const fetch = vi.fn(() =>
+      Promise.resolve(
+        Response.json({
+          at: 1,
+          cond: { en: "Overcast", fr: "Couvert" },
+          rainy: false,
+          temp: "9°",
+        })
+      )
+    );
+
+    vi.stubGlobal("fetch", fetch);
+    expect(await loadWeather("phnom-penh")).toMatchObject({ temp: "9°" });
+    expect(fetch.mock.calls[0]?.at(0)).toBe("/api/weather?city=phnom-penh");
+  });
+
+  it("keeps the placeholder when the server has no weather", async () => {
+    vi.stubGlobal("fetch", () =>
+      Promise.resolve(new Response("", { status: 502 }))
+    );
+    expect(await loadWeather("paris")).toBeNull();
   });
 });

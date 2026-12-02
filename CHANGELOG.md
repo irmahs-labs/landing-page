@@ -2,6 +2,10 @@
 
 Every change to irmahs.dev, newest first, one entry per pull request. The release notes Tokkae announces on the page live in [`src/lib/changelog.ts`](src/lib/changelog.ts).
 
+## 2 December 2026
+
+- **#PR A compliance check, and what it fixed:** the weather comes from the site's own `/api/weather`, which asks Open-Meteo at most every 10 minutes per city for every visitor together, so a visitor's browser no longer sends its address to Open-Meteo, a service the privacy policy doesn't name. `ask_me.bot` says in its greeting that it is an AI assistant that can be wrong, never states or invents a policy, a price or a promise (it sends visitors to `/privacy`, `/cookies`, `/terms`, `/legal` and privacy@irmahs.dev instead), and stops for the day after 200 answers from everyone together (`MAX_PER_DAY`), with its own message. Its one-minute limit now counts each visitor by the address Cloudflare gives (`CF-Connecting-IP`), as the "online now" count does, instead of `X-Forwarded-For`, which the proxy sets to Cloudflare's own address.
+
 ## 30 November 2026
 
 - **#103 New words for Alma, Irma in Paris and Tools:** in `launcher.exe`, Alma reads "A private Paris story" ("Une histoire parisienne privée"), Irma in Paris ends on "restaurant recommendations" ("des restaurants recommandés") instead of where Irma has eaten, and Tools is "Small creative tools that run right in your browser" ("De petits outils créatifs, directement dans le navigateur"). The chat bot describes Irma in Paris the same way, as restaurant recommendations on a map.

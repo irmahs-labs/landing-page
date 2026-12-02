@@ -8,7 +8,7 @@ import { useStoredChoice } from "@/hooks/use-stored-choice";
 import { CITIES, CITY_IDS, DEFAULT_CITY } from "@/lib/cities";
 import type { CityId } from "@/lib/cities";
 import { skyPhase } from "@/lib/sky";
-import { fetchWeather } from "@/lib/weather";
+import { loadWeather } from "@/lib/weather";
 import type { Weather } from "@/lib/weather";
 
 import { AppsWindow } from "./apps-window";
@@ -77,7 +77,7 @@ export const Landing = () => {
     let alive = true;
 
     const load = async () => {
-      const fresh = await fetchWeather(cityId);
+      const fresh = await loadWeather(cityId);
 
       if (alive && fresh) {
         weatherCache.current = { ...weatherCache.current, [cityId]: fresh };
