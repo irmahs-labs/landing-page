@@ -1,13 +1,10 @@
 import { parseConversation } from "@/lib/chat";
 import type { ChatRequest } from "@/lib/chat";
 import { askAboutMe } from "@/lib/openrouter";
-import { allowRequest } from "@/lib/rate-limit";
+import { addressOf } from "@/lib/presence";
+import { allowRequest, allowToday } from "@/lib/rate-limit";
 
 const NO_STORE = { "Cache-Control": "no-store" };
-
-// Caddy, in front, puts the visitor's address first
-const visitorOf = (request: Request) =>
-  request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 
 const readBody = async (request: Request) => {
   try {
@@ -28,10 +25,19 @@ export const POST = async (request: Request) => {
     );
   }
 
-  if (!allowRequest(visitorOf(request))) {
+  // The visitor's own address, as Cloudflare gives it: the proxy replaces
+  // X-Forwarded-For with Cloudflare's, which would lump visitors together
+  if (!allowRequest(addressOf(request))) {
     return Response.json(
       { error: "too many questions" },
       { headers: NO_STORE, status: 429 }
+    );
+  }
+
+  if (!allowToday()) {
+    return Response.json(
+      { error: "done for today" },
+      { headers: NO_STORE, status: 503 }
     );
   }
 

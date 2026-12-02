@@ -40,6 +40,10 @@ interface OpenMeteoResponse {
   current: { temperature_2m: number; weather_code: number };
 }
 
+/**
+ * The weather in a city, from Open-Meteo. Only the server calls this
+ * (src/app/api/weather), so visitors' addresses never reach Open-Meteo.
+ */
 export const fetchWeather = async (id: CityId): Promise<Weather | null> => {
   const c = CITIES[id];
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,weather_code&timezone=auto`;
@@ -63,6 +67,19 @@ export const fetchWeather = async (id: CityId): Promise<Weather | null> => {
     };
   } catch {
     // offline or blocked: keep the placeholder
+    return null;
+  }
+};
+
+/** The weather in a city, from this site's own server (/api/weather) */
+export const loadWeather = async (id: CityId): Promise<Weather | null> => {
+  try {
+    const res = await fetch(`/api/weather?city=${id}`, { cache: "no-store" });
+
+    // SAFETY: our own /api/weather answers a 200 with a Weather
+    return res.ok ? ((await res.json()) as Weather) : null;
+  } catch {
+    // offline: keep the placeholder
     return null;
   }
 };

@@ -14,8 +14,9 @@ const COPY = {
     busy: "That's a lot of questions! Give me a minute and ask again.",
     close: "close chat",
     failed: "Sorry, I couldn't answer that just now. Try again in a moment.",
+    done: "I've answered all the questions I can for today. Come back tomorrow, or email Irma.",
     greeting:
-      "Hi! Ask me anything about Irma: her work, her studies, her apps…",
+      "Hi! I'm an AI assistant: ask me anything about Irma, her work, her studies, her apps… I can get things wrong, so for anything that matters, email her.",
     label: "Ask about me",
     open: "ask about me",
     placeholder: "Ask about Irma…",
@@ -33,8 +34,9 @@ const COPY = {
     close: "fermer le chat",
     failed:
       "Désolé, je n’ai pas pu répondre tout de suite. Réessayez dans un instant.",
+    done: "J’ai répondu à toutes les questions possibles pour aujourd’hui. Revenez demain, ou écrivez à Irma.",
     greeting:
-      "Bonjour ! Posez-moi vos questions sur Irma : son travail, ses études, ses apps…",
+      "Bonjour ! Je suis un assistant IA : posez-moi vos questions sur Irma, son travail, ses études, ses apps… Je peux me tromper : pour tout ce qui compte, écrivez-lui.",
     label: "Posez-moi vos questions",
     open: "posez-moi vos questions",
     placeholder: "Une question sur Irma…",
@@ -47,6 +49,15 @@ const COPY = {
     ],
     thinking: "Réflexion",
   },
+};
+
+/** What a failed answer says: too many questions, done for today, or anything else */
+const errorMessage = (t: (typeof COPY)["en"], status: number) => {
+  if (status === 429) {
+    return t.busy;
+  }
+
+  return status === 503 ? t.done : t.failed;
 };
 
 // A speech bubble with three dots
@@ -172,7 +183,7 @@ export const ChatWindow = () => {
           )}
           {error === null ? null : (
             <p className="chat-error" role="alert">
-              {error === 429 ? t.busy : t.failed}
+              {errorMessage(t, error)}
             </p>
           )}
           <form className="chat-form" onSubmit={submit}>

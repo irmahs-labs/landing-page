@@ -35,3 +35,18 @@ describe("createRateLimit", () => {
     expect(allowRequest("a", 3)).toBe(true);
   });
 });
+
+describe("allowToday", () => {
+  it("answers a set number of questions a day, from everyone together", async () => {
+    const { MAX_PER_DAY, allowToday } = await load();
+    const noon = Date.UTC(2026, 11, 2, 12);
+
+    for (let i = 0; i < MAX_PER_DAY; i += 1) {
+      expect(allowToday(noon + i)).toBe(true);
+    }
+
+    expect(allowToday(noon + MAX_PER_DAY)).toBe(false);
+    // A new UTC day starts the count again
+    expect(allowToday(Date.UTC(2026, 11, 3, 0, 0, 1))).toBe(true);
+  });
+});
