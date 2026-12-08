@@ -1,1 +1,1 @@
-irmahs.dev: the clock, profile, app launcher and calendar windows
+irmahs.dev: the clock, profile, app launcher and calendar windows, with Tokkae the gecko

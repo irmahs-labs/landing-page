@@ -4,7 +4,7 @@ Every change to irmahs.dev, newest first, one entry per pull request. The releas
 
 ## 7 December 2026
 
-- **#107 Link previews:** pasting irmahs.dev in a chat or a social app now shows a preview: the title "Irma Houver Sing", the description "Irma, a fullstack software engineer based in Paris, and her little corner of the web, with her trusty gecko, Tokkae." and a 1200 × 630 screenshot of the page (Open Graph and Twitter card tags). The other apps got theirs too: irmahs-labs/tools#28, irmahs-labs/minigames#88, irmahs-labs/realms#21, irmahs-labs/pantry-spinner#53, irmahs-labs/alma-housila#23.
+- **#107 Link previews:** pasting irmahs.dev in a chat or a social app now shows a preview: the title "Irma Houver Sing", the description "Irma, a fullstack software engineer based in Paris, and her little corner of the web, with her trusty gecko, Tokkae." and a 1200 × 630 screenshot of the page (Open Graph and Twitter card tags). The page also follows Cute Matcha's December craft rules: every colour in OKLCH, with the new `outline-soft`, `overlay` and `edge-highlight` tokens (a see-through edge round each app's screenshot, and a lit top edge on a dragged window and the account window in Dark Matcha), gradients mixed in OKLCH, `dvh` instead of `vh`, and the theme switch's sun and moon swapping with a blur. The other apps got theirs too: irmahs-labs/tools#28, irmahs-labs/minigames#88, irmahs-labs/realms#21, irmahs-labs/pantry-spinner#53, irmahs-labs/alma-housila#23.
 
 ## 2 December 2026
 
