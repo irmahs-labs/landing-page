@@ -78,8 +78,9 @@ export const APPS: readonly AppLink[] = [
       fr: "De petits outils créatifs, directement dans le navigateur",
     },
     // The app's own logo: a wrench and a hammer crossed, the wrench's open
-    // jaw top left and the hammer's head top right
-    icon: "M4.95 7.95 L6.63 9.62 L8.32 7.93 L6.65 6.25 A3.2 3.2 0 1 1 4.95 7.95 Z M10.16 11.46 L18.72 20.02 M15.18 10.12 L5.28 20.02 M14.83 4.81 L20.49 10.47 L18.01 12.95 L12.35 7.29 Z",
+    // jaw top left, wide enough not to read as a fork, and the hammer's head
+    // top right
+    icon: "M4.51 9.5 A3.4 3.4 0 1 0 8.2 5.81 M10.3 11.6 L18.72 20.02 M15.18 10.12 L5.28 20.02 M14.83 4.81 L20.49 10.47 L18.01 12.95 L12.35 7.29 Z",
     name: "Tools",
   }),
   hosted("pantry-spinner", {
