@@ -1514,6 +1514,7 @@ button.account {
   min-height: 380px;
 }
 .cal-chip:focus-visible,
+.cal-dot:focus-visible,
 .cal-choose:focus-visible,
 .cal-done:focus-visible,
 .widget-switch__option:focus-visible {
@@ -1521,9 +1522,38 @@ button.account {
   outline-offset: 1px;
 }
 /* Takes what's left of the window's height; as many lines as fit show */
+.cal-month {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 .cal-heading {
+  flex: 1;
   margin: 0;
+  text-align: center;
+  text-transform: capitalize;
   font: 600 17px/1.2 var(--font);
+}
+/* One dot a page; the row keeps its height when there is one page, so the
+   list never grows or shrinks under them */
+.cal-pages {
+  height: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+.cal-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 1.5px solid var(--line);
+  border-radius: 50%;
+  background-color: var(--raised);
+  cursor: pointer;
+}
+.cal-dot[aria-current="page"] {
+  background-color: var(--text);
 }
 .cal-list {
   flex: 1;
@@ -1539,10 +1569,6 @@ button.account {
 .calendar-window .side-body {
   flex: 1;
   min-height: 0;
-}
-.cal-hint {
-  margin: 0;
-  font-size: 13px;
 }
 .cal-items {
   margin: 0;

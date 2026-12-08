@@ -32,6 +32,7 @@ import {
   wallTimeAt,
 } from "@/lib/festival-calendar/sky/time";
 import { useCopy, useLanguage } from "@/lib/language";
+import { LOCALES } from "@/lib/language-state";
 import { store } from "@/lib/storage";
 
 import { Window } from "./window";
@@ -42,30 +43,32 @@ const COPY = {
     calendars: "Calendars",
     choose: "Pick your calendars",
     done: "done",
-    empty: "Pick a calendar to see what's coming up.",
-    nothing: "Nothing coming up in your calendars.",
-    soon: "Coming up",
     label: "Festival calendar",
+    next: "Next month",
+    page: (n: number, of: number) => `Page ${n} of ${of}`,
+    months: "Months",
+    pages: "Pages",
+    previous: "Previous month",
   },
   fr: {
     add: (name: string) => `Ajouter ${name} à votre agenda`,
     calendars: "Calendriers",
     choose: "Choisir vos calendriers",
     done: "fini",
-    empty: "Choisissez un calendrier pour voir ce qui arrive.",
-    nothing: "Rien à venir dans vos calendriers.",
-    soon: "À venir",
     label: "Calendrier des fêtes",
+    next: "Mois suivant",
+    page: (n: number, of: number) => `Page ${n} sur ${of}`,
+    months: "Mois",
+    pages: "Pages",
+    previous: "Mois précédent",
   },
 };
 
 /** "Sat 10 Oct" */
 const SHORT = { day: "numeric", month: "short", weekday: "short" } as const;
 
-/** How many months ahead the list looks, so there's always enough to fill it */
-const MONTHS_AHEAD = 3;
-
-const isGroup = (id: CalendarId): id is GroupId => id !== "moon";
+/** How many months past this one the arrows go */
+const MONTHS_AHEAD = 12;
 
 const CalendarIcon = () => (
   <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -220,18 +223,80 @@ const useLinesThatFit = () => {
   return { lines, ref };
 };
 
-/** The months from this one on, as year and month */
-const monthsFrom = (year: number, month: number, count: number) =>
-  Array.from({ length: count }, (_, i) => {
-    const index = year * 12 + (month - 1) + i;
+/** The month `offset` months after this one, as year and month */
+const monthAfter = (year: number, month: number, offset: number) => {
+  const index = year * 12 + (month - 1) + offset;
 
-    return { month: (index % 12) + 1, year: Math.floor(index / 12) };
-  });
+  return { month: (index % 12) + 1, year: Math.floor(index / 12) };
+};
+
+/** "November", or "January 2027" once the year is not this one */
+const monthName = (
+  language: keyof typeof LOCALES,
+  shown: { month: number; year: number },
+  thisYear: number
+) => {
+  const options: Intl.DateTimeFormatOptions = {
+    month: "long",
+    timeZone: "UTC",
+  };
+
+  if (shown.year !== thisYear) {
+    options.year = "numeric";
+  }
+
+  return new Date(Date.UTC(shown.year, shown.month - 1, 1)).toLocaleDateString(
+    LOCALES[language],
+    options
+  );
+};
+
+const Arrow = ({ back }: { back?: boolean }) => (
+  <svg aria-hidden="true" viewBox="0 0 24 24">
+    <path
+      d={
+        back ? "M19 12 H5 M11 6 L5 12 L11 18" : "M5 12 H19 M13 6 L19 12 L13 18"
+      }
+    />
+  </svg>
+);
+
+/** The dots under the list, one a page, the page shown pressed */
+const PageDots = ({
+  onPick,
+  page,
+  pages,
+}: {
+  onPick: (page: number) => void;
+  page: number;
+  pages: number;
+}) => {
+  const t = useCopy(COPY);
+
+  return (
+    <nav aria-label={t.pages} className="cal-pages">
+      {pages > 1
+        ? Array.from({ length: pages }, (_, i) => (
+            <button
+              aria-current={i === page ? "page" : undefined}
+              aria-label={t.page(i + 1, pages)}
+              className="cal-dot"
+              // oxlint-disable-next-line react/no-array-index-key -- a page is its number
+              key={i}
+              onClick={() => onPick(i)}
+              type="button"
+            />
+          ))
+        : null}
+    </nav>
+  );
+};
 
 /**
- * What's coming up in the calendars picked, from today: festivals and the
- * Moon's exact phases in date order, today's first, only as many as fit the
- * window, which is the player's size.
+ * What's on in the calendars picked, a month at a time: festivals and the
+ * Moon's exact phases in date order, from today in this month and from the
+ * first in the months after. The arrows move a month; when more lines than
+ * fit the window, which is the player's size, the dots turn the page.
  */
 const Upcoming = ({
   chosen,
@@ -244,41 +309,66 @@ const Upcoming = ({
   onChoose: () => void;
   timeZone: string;
 }) => {
+  const language = useLanguage();
   const t = useCopy(COPY);
   const { lines, ref } = useLinesThatFit();
+  const [offset, setOffset] = useState(0);
+  const [page, setPage] = useState(0);
   const today = dayKey(now, timeZone);
   const { month, year } = wallTimeAt(now, timeZone);
-  const withMoon = chosen.includes("moon");
-  const groups = useMemo(() => new Set(chosen.filter(isGroup)), [chosen]);
+  const shown = monthAfter(year, month, offset);
+  const groups = useMemo(() => new Set<GroupId>(chosen), [chosen]);
 
-  const entries = useMemo(() => {
-    const months = monthsFrom(year, month, MONTHS_AHEAD);
+  // A month at most: cheap enough to work out each render
+  const entries = agendaFrom(
+    offset === 0
+      ? today
+      : `${shown.year}-${String(shown.month).padStart(2, "0")}-01`,
+    occasionsIn(shown.year, shown.month, groups),
+    // The Moon is always on, so no month is ever empty
+    moonMonth(shown.year, shown.month, timeZone)
+  );
 
-    return agendaFrom(
-      today,
-      months.flatMap((m) => occasionsIn(m.year, m.month, groups)),
-      withMoon
-        ? months.flatMap((m) => moonMonth(m.year, m.month, timeZone))
-        : []
-    );
-  }, [today, year, month, groups, withMoon, timeZone]);
+  const pages = Math.max(1, Math.ceil(entries.length / lines));
+  // The window can grow while on a later page
+  const onPage = Math.min(page, pages - 1);
 
-  let hint: string | null = null;
-
-  if (chosen.length === 0) {
-    hint = t.empty;
-  } else if (entries.length === 0) {
-    hint = t.nothing;
-  }
+  const move = (by: number) => {
+    setOffset((o) => Math.min(MONTHS_AHEAD, Math.max(0, o + by)));
+    setPage(0);
+  };
 
   return (
     <>
-      <h2 className="cal-heading">{t.soon}</h2>
+      <nav aria-label={t.months} className="cal-month">
+        <button
+          aria-label={t.previous}
+          className="btn pager-btn"
+          disabled={offset === 0}
+          onClick={() => move(-1)}
+          title={t.previous}
+          type="button"
+        >
+          <Arrow back />
+        </button>
+        <h2 aria-live="polite" className="cal-heading">
+          {monthName(language, shown, year)}
+        </h2>
+        <button
+          aria-label={t.next}
+          className="btn pager-btn"
+          disabled={offset === MONTHS_AHEAD}
+          onClick={() => move(1)}
+          title={t.next}
+          type="button"
+        >
+          <Arrow />
+        </button>
+      </nav>
       <div aria-live="polite" className="cal-list" ref={ref}>
-        {hint ? <p className="cal-hint">{hint}</p> : null}
         <ul className="cal-items">
           {entries
-            .slice(0, lines)
+            .slice(onPage * lines, (onPage + 1) * lines)
             .map((entry) =>
               entry.kind === "moon" ? (
                 <PhaseRow
@@ -295,6 +385,7 @@ const Upcoming = ({
             )}
         </ul>
       </div>
+      <PageDots onPick={setPage} page={onPage} pages={pages} />
       <div className="cal-foot">
         <button className="btn cal-choose" onClick={onChoose} type="button">
           {t.calendars}

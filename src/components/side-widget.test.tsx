@@ -35,6 +35,12 @@ const listed = () =>
     (name) => name.textContent
   );
 
+/** The days on the calendar's list, in order */
+const dates = () =>
+  [...document.querySelectorAll(".cal-item__when")].map(
+    (when) => when.textContent ?? ""
+  );
+
 describe("SideWidget", () => {
   it("opens on the calendar, today pressed, and swaps to the music", () => {
     render(<SideWidget now={NOW} />);
@@ -42,8 +48,8 @@ describe("SideWidget", () => {
     expect(
       screen.getByRole("region", { name: "Festival calendar" })
     ).toBeTruthy();
-    // Only what's coming up: no month grid
-    expect(screen.getByRole("heading", { name: "Coming up" })).toBeTruthy();
+    // This month's name between its arrows, no month grid
+    expect(screen.getByRole("heading", { name: "November" })).toBeTruthy();
     expect(document.querySelector(".cal-day")).toBeNull();
     // Moon phases from 8 November on, the next first
     expect(listed().length).toBeGreaterThan(0);
@@ -59,6 +65,8 @@ describe("SideWidget", () => {
     render(<SideWidget now={NOW} />);
 
     fireEvent.click(screen.getByRole("button", { name: /Calendars/u }));
+    // The Moon is always on: not one to pick
+    expect(screen.queryByRole("button", { name: /Moon/u })).toBeNull();
     act(() => {
       fireEvent.click(screen.getByRole("button", { name: /South Asian/u }));
       fireEvent.click(screen.getByRole("button", { name: /East Asian/u }));
@@ -67,20 +75,49 @@ describe("SideWidget", () => {
 
     expect(
       JSON.parse(localStorage.getItem("festival-calendars") ?? "")
-    ).toEqual(["moon", "east-asia", "south-asia"]);
+    ).toEqual(["east-asia", "south-asia"]);
     expect(
       screen.getByRole("button", { name: /Add Dīwālī to your calendar/u })
     ).toBeTruthy();
   });
 
-  it("lists what's coming up from today, in date order, past the month's end", () => {
+  it("lists this month from today, and the arrows move a month", () => {
     render(<SideWidget now={new Date("2026-11-28T12:00:00")} />);
 
-    const dates = [...document.querySelectorAll(".cal-item__when")].map(
-      (when) => when.textContent ?? ""
-    );
+    // Only what's left of November: nothing from December yet
+    expect(dates().some((date) => date.includes("Dec"))).toBe(false);
+    expect(
+      screen.getByRole("button", { name: "Previous month" })
+    ).toHaveProperty("disabled", true);
 
-    // The moon's next phases fall in December
-    expect(dates.some((date) => date.includes("Dec"))).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Next month" }));
+    expect(screen.getByRole("heading", { name: "December" })).toBeTruthy();
+    expect(dates().length).toBeGreaterThan(0);
+    expect(dates().every((date) => date.includes("Dec"))).toBe(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Next month" }));
+    expect(screen.getByRole("heading", { name: "January 2027" })).toBeTruthy();
+  });
+
+  it("puts a dot for each page when the month has more than fit", () => {
+    // Four lines fit; every calendar picked fills more than one page
+    localStorage.setItem(
+      "festival-calendars",
+      JSON.stringify(["east-asia", "south-asia"])
+    );
+    render(<SideWidget now={new Date("2026-11-01T12:00:00")} />);
+
+    const dots = screen.getAllByRole("button", { name: /^Page \d of \d$/u });
+    expect(dots.length).toBeGreaterThan(1);
+    expect(dots[0]?.getAttribute("aria-current")).toBe("page");
+
+    const first = listed();
+    fireEvent.click(screen.getByRole("button", { name: /^Page 2 of/u }));
+    expect(listed()).not.toEqual(first);
+    expect(
+      screen
+        .getByRole("button", { name: /^Page 2 of/u })
+        .getAttribute("aria-current")
+    ).toBe("page");
   });
 });

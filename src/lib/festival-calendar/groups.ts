@@ -1,7 +1,10 @@
 import type { GroupId, Words } from "./festivals";
 
-/** A calendar a visitor can add: the Moon's phases, or a group of festivals. */
-export type CalendarId = "moon" | GroupId;
+/**
+ * A calendar a visitor can add: a group of festivals. The Moon's phases are
+ * always on, so they are not one to pick.
+ */
+export type CalendarId = GroupId;
 
 export interface CalendarKind {
   id: CalendarId;
@@ -11,11 +14,6 @@ export interface CalendarKind {
 
 /** Every calendar, in the order they are offered. */
 export const CALENDARS: readonly CalendarKind[] = [
-  {
-    emoji: "🌕",
-    id: "moon",
-    name: { en: "Moon phases", fr: "Phases de la lune" },
-  },
   {
     emoji: "🧧",
     id: "east-asia",
@@ -56,15 +54,16 @@ export const CALENDARS: readonly CalendarKind[] = [
 
 const IDS = CALENDARS.map((calendar) => calendar.id);
 
-/** What a new visitor starts with: just the Moon, and the rest to add. */
-export const DEFAULT_CALENDARS: readonly CalendarId[] = ["moon"];
+/** What a new visitor starts with: none, the Moon alone, and the rest to add. */
+export const DEFAULT_CALENDARS: readonly CalendarId[] = [];
 
 /** Where a visitor's calendars are kept, as a JSON list of their ids */
 export const CALENDARS_KEY = "festival-calendars";
 
 /**
  * The calendars a visitor added, from what was saved: unknown ids from an
- * older version are dropped, and anything unreadable falls back on the Moon.
+ * older version are dropped ("moon" among them), and anything unreadable
+ * falls back on none.
  */
 export const calendarsFrom = (saved: string | null): CalendarId[] => {
   if (saved === null) {
