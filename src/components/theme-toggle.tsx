@@ -59,7 +59,14 @@ export const ThemeToggle = () => {
       type="button"
     >
       <span className="theme-switch__knob">
-        <Glyph name={on ? "light" : "dark"} />
+        <span className="icon-swap">
+          <span data-off={on ? undefined : ""}>
+            <Glyph name="light" />
+          </span>
+          <span data-off={on ? "" : undefined}>
+            <Glyph name="dark" />
+          </span>
+        </span>
       </span>
     </button>
   );

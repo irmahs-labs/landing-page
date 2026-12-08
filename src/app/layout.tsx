@@ -23,10 +23,22 @@ const kantumruy = Kantumruy_Pro({
   weight: ["400", "500", "600"],
 });
 
+const description =
+  "Irma, a fullstack software engineer based in Paris, and her little corner of the web, with her trusty gecko, Tokkae.";
+
 export const metadata: Metadata = {
-  description:
-    "Irma Houver Sing, fullstack developer based in Paris. Pick an app to try.",
+  description,
+  metadataBase: new URL("https://irmahs.dev"),
+  // The link preview in chats and social apps; the image is opengraph-image.jpg
+  openGraph: {
+    description,
+    siteName: "irmahs.dev",
+    title: "Irma Houver Sing",
+    type: "website",
+    url: "/",
+  },
   title: "Home · Irma Houver Sing",
+  twitter: { card: "summary_large_image" },
 };
 
 // The browser's bar in the page's colours: Light Matcha's ground, and Dark
