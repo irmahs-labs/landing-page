@@ -81,17 +81,22 @@ const Tile = ({
 
 /**
  * The apps one at a time, paged with the arrows below; the pages wrap
- * around. One app always fills the window, whatever its size: resizing it
+ * around, and each app slides in from the side the arrow points to. One app always fills the window, whatever its size: resizing it
  * only makes that one bigger.
  */
 export const AppsWindow = () => {
   const deploys = useAppDeploys();
   const t = useCopy(COPY);
   const [index, setIndex] = useState(0);
+  // Which way the last arrow went, so the next app slides in from that side;
+  // none on load, so the first app just sits there
+  const [from, setFrom] = useState<"left" | "right" | undefined>();
   const app = APPS[index] ?? APPS[0];
 
-  const go = (step: number) =>
+  const go = (step: number) => {
+    setFrom(step > 0 ? "right" : "left");
     setIndex((current) => (current + step + APPS.length) % APPS.length);
+  };
 
   return (
     <Window
@@ -101,7 +106,7 @@ export const AppsWindow = () => {
       title="launcher.exe"
     >
       <div className="apps-body">
-        <div className="apps-grid">
+        <div className="apps-grid" data-from={from}>
           {app ? (
             <Tile app={app} deployed={deploys[app.href]} key={app.href} />
           ) : null}
