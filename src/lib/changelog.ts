@@ -15,6 +15,23 @@ export interface ChangelogEntry {
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     changes: [
+      "the calendar shows a month at a time now: arrows to look ahead, dots when there's a lot on",
+      "the moon is always there, so no month is ever empty",
+      "and the apps in the launcher slide in as you flip through them",
+    ],
+    date: "2026-12-08",
+    fr: {
+      changes: [
+        "le calendrier montre un mois à la fois : des flèches pour voir plus loin, des points quand il y a beaucoup",
+        "la lune est toujours là, alors aucun mois n’est vide",
+        "et les apps du lanceur glissent quand tu les fais défiler",
+      ],
+      title: "le calendrier tourne les pages",
+    },
+    title: "the calendar turns the page",
+  },
+  {
+    changes: [
       "tools has a new icon in the launcher: a wrench and a hammer",
       "and a fresh picture, with anime & game food in it",
     ],

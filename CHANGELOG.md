@@ -4,7 +4,7 @@ Every change to irmahs.dev, newest first, one entry per pull request. The releas
 
 ## 8 December 2026
 
-- **#108 The calendar turns a month at a time:** `calendar.ics` shows one month, named between two arrows that go up to 12 months ahead ("January 2027" once the year changes), from today in this month and from the 1st in the others. When a month has more lines than fit, dots under the list turn the page. The Moon's phases are always on, so they leave the calendars to pick and no month is ever empty; the "pick a calendar" and "nothing coming up" hints go.
+- **#108 The calendar turns a month at a time:** `calendar.ics` shows one month, named between two arrows that go up to 12 months ahead ("January 2027" once the year changes), from today in this month and from the 1st in the others. When a month has more lines than fit, dots under the list turn the page. The Moon's phases are always on, so they leave the calendars to pick and no month is ever empty; the "pick a calendar" and "nothing coming up" hints go. In `launcher.exe`, the next app slides in from the side the arrow points to (none with reduced motion). Tokkae announces both ("the calendar turns the page").
 
 ## 7 December 2026
 

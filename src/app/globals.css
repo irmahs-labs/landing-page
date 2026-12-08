@@ -1029,6 +1029,20 @@ button.account {
   box-shadow: 5px 5px 0 var(--shadow-ink);
   background-color: var(--raised-hover);
 }
+/* The next app slides in from the side the arrow points to. `translate`, not
+   `transform`, so it adds to the hover lift instead of fighting it */
+.apps-grid[data-from] > .tile {
+  animation: tile-in 0.28s var(--ease);
+}
+.apps-grid[data-from="left"] > .tile {
+  --tile-from: -24px;
+}
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    translate: var(--tile-from, 24px) 0;
+  }
+}
 /* A screenshot of the app with its icon in the corner, or the icon alone, large */
 .app-shot {
   position: relative;
@@ -2477,6 +2491,9 @@ button.lang.is-current {
   .tile,
   .bar-fill {
     transition: none;
+  }
+  .apps-grid[data-from] > .tile {
+    animation: none;
   }
 }
 
