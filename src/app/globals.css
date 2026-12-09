@@ -998,11 +998,30 @@ button.account {
   gap: 10px;
   padding: 12px 16px;
 }
-/* One app at a time, filling the window */
-.apps-grid {
+/* The apps side by side, one filling the window at a time, snapped to each.
+   Each slide keeps a little room for the tile's lift and shadow, which the
+   track would otherwise clip; the track's negative margin gives it back */
+.apps-track {
   flex: 1;
   min-height: 0;
+  margin: -2px -5px -5px -2px;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.apps-track::-webkit-scrollbar {
+  display: none;
+}
+.apps-slide {
+  flex: 0 0 100%;
+  min-width: 0;
   display: grid;
+  padding: 2px 5px 5px 2px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 .tile {
   position: relative;
@@ -1028,20 +1047,6 @@ button.account {
   transform: translate(-2px, -2px);
   box-shadow: 5px 5px 0 var(--shadow-ink);
   background-color: var(--raised-hover);
-}
-/* The next app slides in from the side the arrow points to. `translate`, not
-   `transform`, so it adds to the hover lift instead of fighting it */
-.apps-grid[data-from] > .tile {
-  animation: tile-in 0.28s var(--ease);
-}
-.apps-grid[data-from="left"] > .tile {
-  --tile-from: -24px;
-}
-@keyframes tile-in {
-  from {
-    opacity: 0;
-    translate: var(--tile-from, 24px) 0;
-  }
 }
 /* A screenshot of the app with its icon in the corner, or the icon alone, large */
 .app-shot {
@@ -2491,9 +2496,6 @@ button.lang.is-current {
   .tile,
   .bar-fill {
     transition: none;
-  }
-  .apps-grid[data-from] > .tile {
-    animation: none;
   }
 }
 

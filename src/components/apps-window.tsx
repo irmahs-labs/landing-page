@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useAppDeploys } from "@/hooks/use-app-deploys";
 import { APPS } from "@/lib/apps";
@@ -53,7 +53,7 @@ const Tile = ({
       <span className={app.shot ? "app-shot has-shot" : "app-shot"}>
         {app.shot && (
           // oxlint-disable-next-line next/no-img-element -- pre-sized screenshot, cropped by CSS
-          <img alt="" height={600} src={app.shot} width={960} />
+          <img alt="" height={600} loading="lazy" src={app.shot} width={960} />
         )}
         <span className="app-icon">
           <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -79,23 +79,23 @@ const Tile = ({
   );
 };
 
+/** Scrolls smoothly, unless the visitor asked for less motion */
+const behavior = (): ScrollBehavior =>
+  matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+
 /**
- * The apps one at a time, paged with the arrows below; the pages wrap
- * around, and each app slides in from the side the arrow points to. One app always fills the window, whatever its size: resizing it
- * only makes that one bigger.
+ * The apps side by side on one track, one filling the window at a time: swipe
+ * it on a phone, or page it with the arrows below, which wrap around. It's the
+ * browser's own scrolling, snapped to each app, so it follows the finger.
  */
 export const AppsWindow = () => {
   const deploys = useAppDeploys();
   const t = useCopy(COPY);
+  const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
-  // Which way the last arrow went, so the next app slides in from that side;
-  // none on load, so the first app just sits there
-  const [from, setFrom] = useState<"left" | "right" | undefined>();
-  const app = APPS[index] ?? APPS[0];
 
-  // Fetch the screenshots on either side ahead of time: on a phone's
-  // connection a screenshot takes longer than the slide, so the app would
-  // slide in empty and its picture pop in after, with no slide to be seen
+  // Fetch the screenshots on either side ahead of time, so the next app never
+  // slides in without its picture
   useEffect(() => {
     for (const step of [1, -1]) {
       const shot = APPS[(index + step + APPS.length) % APPS.length]?.shot;
@@ -106,9 +106,30 @@ export const AppsWindow = () => {
     }
   }, [index]);
 
+  // The counter follows the track, swiped or scrolled
+  const onScroll = () => {
+    const el = track.current;
+
+    if (el && el.clientWidth > 0) {
+      setIndex(
+        Math.min(
+          APPS.length - 1,
+          Math.max(0, Math.round(el.scrollLeft / el.clientWidth))
+        )
+      );
+    }
+  };
+
   const go = (step: number) => {
-    setFrom(step > 0 ? "right" : "left");
-    setIndex((current) => (current + step + APPS.length) % APPS.length);
+    const next = (index + step + APPS.length) % APPS.length;
+    const el = track.current;
+
+    if (el?.scrollTo && el.clientWidth > 0) {
+      // The counter follows as the track scrolls there
+      el.scrollTo({ behavior: behavior(), left: next * el.clientWidth });
+    } else {
+      setIndex(next);
+    }
   };
 
   return (
@@ -119,10 +140,18 @@ export const AppsWindow = () => {
       title="launcher.exe"
     >
       <div className="apps-body">
-        <div className="apps-grid" data-from={from}>
-          {app ? (
-            <Tile app={app} deployed={deploys[app.href]} key={app.href} />
-          ) : null}
+        <div className="apps-track" onScroll={onScroll} ref={track}>
+          {APPS.map((app, i) => (
+            <div
+              aria-hidden={i !== index || undefined}
+              className="apps-slide"
+              // Only the app shown can be tabbed to or read out
+              inert={i !== index}
+              key={app.href}
+            >
+              <Tile app={app} deployed={deploys[app.href]} />
+            </div>
+          ))}
         </div>
         <nav aria-label={t.more} className="pager">
           <button
