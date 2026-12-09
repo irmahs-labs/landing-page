@@ -2,6 +2,10 @@
 
 Every change to irmahs.dev, newest first, one entry per pull request. The release notes Tokkae announces on the page live in [`src/lib/changelog.ts`](src/lib/changelog.ts).
 
+## 9 December 2026
+
+- **The launcher's slide shows on a phone:** `launcher.exe` fetches the screenshots of the apps on either side of the one shown ahead of time. On a phone's connection a screenshot took longer than the slide, so the next app slid in empty and its picture popped in afterwards, and the slide went unseen.
+
 ## 8 December 2026
 
 - **#108 The calendar turns a month at a time:** `calendar.ics` shows one month, named between two arrows that go up to 12 months ahead ("January 2027" once the year changes), from today in this month and from the 1st in the others. When a month has more lines than fit, dots under the list turn the page. The Moon's phases are always on, so they leave the calendars to pick and no month is ever empty; the "pick a calendar" and "nothing coming up" hints go. In `launcher.exe`, the next app slides in from the side the arrow points to (none with reduced motion). Tokkae announces both ("the calendar turns the page").

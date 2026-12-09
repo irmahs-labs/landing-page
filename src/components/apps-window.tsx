@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { useAppDeploys } from "@/hooks/use-app-deploys";
 import { APPS } from "@/lib/apps";
@@ -92,6 +92,19 @@ export const AppsWindow = () => {
   // none on load, so the first app just sits there
   const [from, setFrom] = useState<"left" | "right" | undefined>();
   const app = APPS[index] ?? APPS[0];
+
+  // Fetch the screenshots on either side ahead of time: on a phone's
+  // connection a screenshot takes longer than the slide, so the app would
+  // slide in empty and its picture pop in after, with no slide to be seen
+  useEffect(() => {
+    for (const step of [1, -1]) {
+      const shot = APPS[(index + step + APPS.length) % APPS.length]?.shot;
+
+      if (shot) {
+        new Image().src = shot;
+      }
+    }
+  }, [index]);
 
   const go = (step: number) => {
     setFrom(step > 0 ? "right" : "left");
