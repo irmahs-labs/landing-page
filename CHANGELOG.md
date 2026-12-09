@@ -4,7 +4,7 @@ Every change to irmahs.dev, newest first, one entry per pull request. The releas
 
 ## 9 December 2026
 
-- **The launcher's slide shows on a phone:** `launcher.exe` fetches the screenshots of the apps on either side of the one shown ahead of time. On a phone's connection a screenshot took longer than the slide, so the next app slid in empty and its picture popped in afterwards, and the slide went unseen.
+- **#109 The launcher’s slide shows on a phone:** `launcher.exe` fetches the screenshots of the apps on either side of the one shown ahead of time. On a phone's connection a screenshot took longer than the slide, so the next app slid in empty and its picture popped in afterwards, and the slide went unseen.
 
 ## 8 December 2026
 
