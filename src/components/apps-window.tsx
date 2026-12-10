@@ -92,6 +92,7 @@ export const AppsWindow = () => {
   const deploys = useAppDeploys();
   const t = useCopy(COPY);
   const track = useRef<HTMLDivElement>(null);
+  const settled = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [index, setIndex] = useState(0);
 
   // Fetch the screenshots on either side ahead of time, so the next app never
@@ -106,9 +107,20 @@ export const AppsWindow = () => {
     }
   }, [index]);
 
-  // The counter follows the track, swiped or scrolled
+  useEffect(() => () => clearTimeout(settled.current), []);
+
+  // The counter follows the track, swiped or scrolled; while it moves, its
+  // sides fade, and once it has stood still a moment they come back
   const onScroll = () => {
     const el = track.current;
+
+    if (el) {
+      el.dataset.moving = "";
+      clearTimeout(settled.current);
+      settled.current = setTimeout(() => {
+        delete el.dataset.moving;
+      }, 120);
+    }
 
     if (el && el.clientWidth > 0) {
       setIndex(

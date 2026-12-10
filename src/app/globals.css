@@ -1012,6 +1012,27 @@ button.account {
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
+/* While the track moves, its sides fade, so the apps blend in and out at the
+   edges; once it snaps to an app they come back, so the app shown is never
+   faded. --edge is a registered length, so the fade eases in and out */
+@property --edge {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.apps-track {
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 var(--edge),
+    #000 calc(100% - var(--edge)),
+    transparent
+  );
+  transition: --edge 0.2s var(--ease);
+}
+.apps-track[data-moving] {
+  --edge: 28px;
+}
 .apps-track::-webkit-scrollbar {
   display: none;
 }
