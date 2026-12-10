@@ -2,6 +2,10 @@
 
 Every change to irmahs.dev, newest first, one entry per pull request. The release notes Tokkae announces on the page live in [`src/lib/changelog.ts`](src/lib/changelog.ts).
 
+## 9 December 2026
+
+- **#109 The launcher is a carousel you can swipe:** `launcher.exe` holds every app side by side on one track, snapped to each, so on a phone it follows your finger and the next app slides in beside the last. The arrows scroll the track (wrapping round), and the counter follows whatever is swiped to. While the track moves, its sides fade, so the apps blend in and out at the edges; once it snaps to an app the fade goes, so the app shown is never faded. Only the app shown can be tabbed to or read out. Screenshots load as they come near, and the ones on either side of the app shown ahead of time, so none slides in empty. This replaces #108's slide-in, which on a phone's connection went unseen: the picture arrived after the slide had ended.
+
 ## 8 December 2026
 
 - **#108 The calendar turns a month at a time:** `calendar.ics` shows one month, named between two arrows that go up to 12 months ahead ("January 2027" once the year changes), from today in this month and from the 1st in the others. When a month has more lines than fit, dots under the list turn the page. The Moon's phases are always on, so they leave the calendars to pick and no month is ever empty; the "pick a calendar" and "nothing coming up" hints go. In `launcher.exe`, the next app slides in from the side the arrow points to (none with reduced motion). Tokkae announces both ("the calendar turns the page").

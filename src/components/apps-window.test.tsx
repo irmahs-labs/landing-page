@@ -38,6 +38,30 @@ describe("AppsWindow", () => {
     expect(tiles()[0]?.getAttribute("href")).toBe(APPS.at(-1)?.href);
   });
 
+  it("puts every app on the track, only the one shown reachable", () => {
+    const { container } = render(<AppsWindow />);
+    const slides = container.querySelectorAll(".apps-slide");
+
+    expect(slides).toHaveLength(APPS.length);
+    expect(slides[0]?.hasAttribute("inert")).toBe(false);
+    expect(slides[1]?.hasAttribute("inert")).toBe(true);
+  });
+
+  it("counts the app swiped to", () => {
+    const { container } = render(<AppsWindow />);
+    const track = container.querySelector(".apps-track");
+
+    if (!track) {
+      throw new Error("no track");
+    }
+
+    Object.defineProperty(track, "clientWidth", { value: 300 });
+    track.scrollLeft = 600;
+    fireEvent.scroll(track);
+    expect(label()).toBe(`3 / ${APPS.length}`);
+    expect(tiles()[0]?.getAttribute("href")).toBe(APPS[2]?.href);
+  });
+
   it("is titled like a file, as every window is", () => {
     render(<AppsWindow />);
     const region = screen.getByRole("region", { name: "My apps" });
