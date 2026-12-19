@@ -16,6 +16,7 @@ describe("fetchWeather", () => {
     expect(wx).toMatchObject({
       cond: { en: "Overcast", fr: "Couvert" },
       rainy: false,
+      sky: "overcast",
       temp: "17°",
     });
   });
@@ -25,13 +26,14 @@ describe("fetchWeather", () => {
     expect(await fetchWeather("paris")).toMatchObject({
       cond: { en: "Rain", fr: "Pluie" },
       rainy: true,
+      sky: "rain",
     });
   });
 
   it("shows a dash for a code it doesn't know", async () => {
     vi.stubGlobal("fetch", () => Promise.resolve(answer(30, 1234)));
     const wx = await fetchWeather("phnom-penh");
-    expect(wx?.cond.en).toBe("—");
+    expect(wx).toMatchObject({ cond: { en: "—" }, sky: "overcast" });
   });
 
   it("gives up quietly when the request fails", async () => {
@@ -52,6 +54,7 @@ describe("loadWeather", () => {
           at: 1,
           cond: { en: "Overcast", fr: "Couvert" },
           rainy: false,
+          sky: "overcast",
           temp: "9°",
         })
       )
