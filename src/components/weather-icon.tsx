@@ -2,20 +2,39 @@ import type { ReactNode } from "react";
 
 import type { WeatherSky } from "@/lib/weather";
 
-/** A sky drawn twice: with the sun by day and the moon by night */
-interface DayAndNight {
+/** A sky's drawing, and another for the night where the moon shows */
+interface SkyIcon {
   day: ReactNode;
-  night: ReactNode;
+  night?: ReactNode;
 }
 
-const isDayAndNight = (icon: ReactNode | DayAndNight): icon is DayAndNight =>
-  typeof icon === "object" && icon !== null && "night" in icon;
+/** Showers' cloud and three drops, under the sun or the moon */
+const SHOWER = (
+  <>
+    <path
+      fill="#f7f8de"
+      d="M 8.505 16.23 C 6.28 16.23 4.5 14.539 4.5 12.314 C 4.5 10.178 6.191 8.487 8.416 8.487 C 10.285 4.037 16.96 4.66 17.939 9.11 C 20.52 8.754 22.3 10.534 22.3 12.67 C 22.3 14.717 20.698 16.23 18.74 16.23 Z"
+    />
+    <path
+      fill="#4a7fc0"
+      d="M 8.592 17.907 Q 9.32 22.639 7.045 21.911 Q 4.588 21.092 8.592 17.907 Z"
+    />
+    <path
+      fill="#4a7fc0"
+      d="M 13.792 17.907 Q 14.52 22.639 12.245 21.911 Q 9.788 21.092 13.792 17.907 Z"
+    />
+    <path
+      fill="#4a7fc0"
+      d="M 18.992 17.907 Q 19.72 22.639 17.445 21.911 Q 14.988 21.092 18.992 17.907 Z"
+    />
+  </>
+);
 
 // One icon for each kind of weather, on a 24 × 24 grid: a #2f3b34 outline
 // and flat pastel fills. Fog's bars and drizzle's dashes are an outline
 // with a white or blue line inside, as the snowflakes are, so they show on
 // Dark Matcha too.
-const ICONS: Record<WeatherSky, ReactNode | DayAndNight> = {
+const ICONS: Record<WeatherSky, SkyIcon> = {
   clear: {
     // a sun on its own
     day: (
@@ -108,22 +127,7 @@ const ICONS: Record<WeatherSky, ReactNode | DayAndNight> = {
           d="M 13.604 7.75 L 14.7 7.75 M 12.035 11.535 L 12.811 12.311 M 8.25 13.104 L 8.25 14.2 M 2.897 7.75 L 1.8 7.75 M 4.465 3.965 L 3.689 3.189 M 8.25 2.397 L 8.25 1.3 M 12.035 3.965 L 12.811 3.189"
         />
         <circle cx="8.25" cy="7.75" r="3.87" fill="#f2d27a" />
-        <path
-          fill="#f7f8de"
-          d="M 8.505 16.23 C 6.28 16.23 4.5 14.539 4.5 12.314 C 4.5 10.178 6.191 8.487 8.416 8.487 C 10.285 4.037 16.96 4.66 17.939 9.11 C 20.52 8.754 22.3 10.534 22.3 12.67 C 22.3 14.717 20.698 16.23 18.74 16.23 Z"
-        />
-        <path
-          fill="#4a7fc0"
-          d="M 8.592 17.907 Q 9.32 22.639 7.045 21.911 Q 4.588 21.092 8.592 17.907 Z"
-        />
-        <path
-          fill="#4a7fc0"
-          d="M 13.792 17.907 Q 14.52 22.639 12.245 21.911 Q 9.788 21.092 13.792 17.907 Z"
-        />
-        <path
-          fill="#4a7fc0"
-          d="M 18.992 17.907 Q 19.72 22.639 17.445 21.911 Q 14.988 21.092 18.992 17.907 Z"
-        />
+        {SHOWER}
       </>
     ),
     // a moon behind a cloud, and drops
@@ -133,153 +137,150 @@ const ICONS: Record<WeatherSky, ReactNode | DayAndNight> = {
           fill="#fff3cf"
           d="M 7.38 1.6 C 3.759 2.168 1.274 5.505 1.842 9.197 C 2.41 12.96 6.031 15.303 9.581 14.664 C 12.208 14.238 14.196 12.392 14.835 9.836 C 9.723 11.682 5.321 6.712 7.38 1.6 Z"
         />
-        <path
-          fill="#f7f8de"
-          d="M 8.505 16.23 C 6.28 16.23 4.5 14.539 4.5 12.314 C 4.5 10.178 6.191 8.487 8.416 8.487 C 10.285 4.037 16.96 4.66 17.939 9.11 C 20.52 8.754 22.3 10.534 22.3 12.67 C 22.3 14.717 20.698 16.23 18.74 16.23 Z"
-        />
-        <path
-          fill="#4a7fc0"
-          d="M 8.592 17.907 Q 9.32 22.639 7.045 21.911 Q 4.588 21.092 8.592 17.907 Z"
-        />
-        <path
-          fill="#4a7fc0"
-          d="M 13.792 17.907 Q 14.52 22.639 12.245 21.911 Q 9.788 21.092 13.792 17.907 Z"
-        />
-        <path
-          fill="#4a7fc0"
-          d="M 18.992 17.907 Q 19.72 22.639 17.445 21.911 Q 14.988 21.092 18.992 17.907 Z"
-        />
+        {SHOWER}
       </>
     ),
   },
   // two clouds
-  overcast: (
-    <>
-      <path
-        fill="#f7f8de"
-        d="M 5.135 13.56 C 3.06 13.56 1.4 11.983 1.4 9.908 C 1.4 7.916 2.977 6.339 5.052 6.339 C 6.795 2.189 13.02 2.77 13.933 6.92 C 16.34 6.588 18 8.248 18 10.24 C 18 12.149 16.506 13.56 14.68 13.56 Z"
-      />
-      <path
-        fill="#f7f8de"
-        d="M 8.03 20.28 C 5.68 20.28 3.8 18.494 3.8 16.144 C 3.8 13.888 5.586 12.102 7.936 12.102 C 9.91 7.402 16.96 8.06 17.994 12.76 C 20.72 12.384 22.6 14.264 22.6 16.52 C 22.6 18.682 20.908 20.28 18.84 20.28 Z"
-      />
-    </>
-  ),
+  overcast: {
+    day: (
+      <>
+        <path
+          fill="#f7f8de"
+          d="M 5.135 13.56 C 3.06 13.56 1.4 11.983 1.4 9.908 C 1.4 7.916 2.977 6.339 5.052 6.339 C 6.795 2.189 13.02 2.77 13.933 6.92 C 16.34 6.588 18 8.248 18 10.24 C 18 12.149 16.506 13.56 14.68 13.56 Z"
+        />
+        <path
+          fill="#f7f8de"
+          d="M 8.03 20.28 C 5.68 20.28 3.8 18.494 3.8 16.144 C 3.8 13.888 5.586 12.102 7.936 12.102 C 9.91 7.402 16.96 8.06 17.994 12.76 C 20.72 12.384 22.6 14.264 22.6 16.52 C 22.6 18.682 20.908 20.28 18.84 20.28 Z"
+        />
+      </>
+    ),
+  },
   // a cloud over white mist bars
-  fog: (
-    <>
-      <path
-        fill="#f7f8de"
-        d="M 6.5 13.4 C 4 13.4 2 11.5 2 9 C 2 6.6 3.9 4.7 6.4 4.7 C 8.5 -0.3 16 0.4 17.1 5.4 C 20 5 22 7 22 9.4 C 22 11.7 20.2 13.4 18 13.4 Z"
-      />
-      <path
-        fill="none"
-        strokeWidth="3.6"
-        d="M 4 17 L 17 17 M 7 21.4 L 20 21.4"
-      />
-      <path
-        fill="none"
-        stroke="#ffffff"
-        strokeWidth="0.84"
-        d="M 4 17 L 17 17 M 7 21.4 L 20 21.4"
-      />
-    </>
-  ),
-  // a cloud and short blue dashes
-  drizzle: (
-    <>
-      <path
-        fill="#f7f8de"
-        d="M 6.5 14.6 C 4 14.6 2 12.7 2 10.2 C 2 7.8 3.9 5.9 6.4 5.9 C 8.5 0.9 16 1.6 17.1 6.6 C 20 6.2 22 8.2 22 10.6 C 22 12.9 20.2 14.6 18 14.6 Z"
-      />
-      <path
-        fill="none"
-        strokeWidth="3.4"
-        d="M 7.6 17.9 L 6.6 19.9 M 12.6 18.9 L 11.6 20.9 M 17.6 17.9 L 16.6 19.9"
-      />
-      <path
-        fill="none"
-        stroke="#4a7fc0"
-        strokeWidth="1.3"
-        d="M 7.6 17.9 L 6.6 19.9 M 12.6 18.9 L 11.6 20.9 M 17.6 17.9 L 16.6 19.9"
-      />
-    </>
-  ),
-  // a cloud and big drops
-  rain: (
-    <>
-      <path
-        fill="#f7f8de"
-        d="M 6.5 13.55 C 4 13.55 2 11.65 2 9.15 C 2 6.75 3.9 4.85 6.4 4.85 C 8.5 -0.15 16 0.55 17.1 5.55 C 20 5.15 22 7.15 22 9.55 C 22 11.85 20.2 13.55 18 13.55 Z"
-      />
-      <path
-        fill="#4a7fc0"
-        d="M 8.4 16.05 Q 8.6 23.05 5.5 22.05 Q 2.5 20.85 8.4 16.05 Z"
-      />
-      <path
-        fill="#4a7fc0"
-        d="M 13.9 16.05 Q 14.1 23.05 11 22.05 Q 8 20.85 13.9 16.05 Z"
-      />
-      <path
-        fill="#4a7fc0"
-        d="M 19.4 16.05 Q 19.6 23.05 16.5 22.05 Q 13.5 20.85 19.4 16.05 Z"
-      />
-    </>
-  ),
-  // a cloud and two snowflakes
-  snow: (
-    <>
-      <path
-        fill="#f7f8de"
-        d="M 6.5 13.4 C 4 13.4 2 11.5 2 9 C 2 6.6 3.9 4.7 6.4 4.7 C 8.5 -0.3 16 0.4 17.1 5.4 C 20 5 22 7 22 9.4 C 22 11.7 20.2 13.4 18 13.4 Z"
-      />
-      <path
-        fill="none"
-        strokeWidth="3.55"
-        d="M 7.25 15.95 L 7.25 21.55 M 4.83 17.35 L 9.67 20.15 M 4.83 20.15 L 9.67 17.35"
-      />
-      <g stroke="#ffffff">
+  fog: {
+    day: (
+      <>
+        <path
+          fill="#f7f8de"
+          d="M 6.5 13.4 C 4 13.4 2 11.5 2 9 C 2 6.6 3.9 4.7 6.4 4.7 C 8.5 -0.3 16 0.4 17.1 5.4 C 20 5 22 7 22 9.4 C 22 11.7 20.2 13.4 18 13.4 Z"
+        />
         <path
           fill="none"
-          strokeWidth="0.79"
+          strokeWidth="3.6"
+          d="M 4 17 L 17 17 M 7 21.4 L 20 21.4"
+        />
+        <path
+          fill="none"
+          stroke="#ffffff"
+          strokeWidth="0.84"
+          d="M 4 17 L 17 17 M 7 21.4 L 20 21.4"
+        />
+      </>
+    ),
+  },
+  // a cloud and short blue dashes
+  drizzle: {
+    day: (
+      <>
+        <path
+          fill="#f7f8de"
+          d="M 6.5 14.6 C 4 14.6 2 12.7 2 10.2 C 2 7.8 3.9 5.9 6.4 5.9 C 8.5 0.9 16 1.6 17.1 6.6 C 20 6.2 22 8.2 22 10.6 C 22 12.9 20.2 14.6 18 14.6 Z"
+        />
+        <path
+          fill="none"
+          strokeWidth="3.4"
+          d="M 7.6 17.9 L 6.6 19.9 M 12.6 18.9 L 11.6 20.9 M 17.6 17.9 L 16.6 19.9"
+        />
+        <path
+          fill="none"
+          stroke="#4a7fc0"
+          strokeWidth="1.3"
+          d="M 7.6 17.9 L 6.6 19.9 M 12.6 18.9 L 11.6 20.9 M 17.6 17.9 L 16.6 19.9"
+        />
+      </>
+    ),
+  },
+  // a cloud and big drops
+  rain: {
+    day: (
+      <>
+        <path
+          fill="#f7f8de"
+          d="M 6.5 13.55 C 4 13.55 2 11.65 2 9.15 C 2 6.75 3.9 4.85 6.4 4.85 C 8.5 -0.15 16 0.55 17.1 5.55 C 20 5.15 22 7.15 22 9.55 C 22 11.85 20.2 13.55 18 13.55 Z"
+        />
+        <path
+          fill="#4a7fc0"
+          d="M 8.4 16.05 Q 8.6 23.05 5.5 22.05 Q 2.5 20.85 8.4 16.05 Z"
+        />
+        <path
+          fill="#4a7fc0"
+          d="M 13.9 16.05 Q 14.1 23.05 11 22.05 Q 8 20.85 13.9 16.05 Z"
+        />
+        <path
+          fill="#4a7fc0"
+          d="M 19.4 16.05 Q 19.6 23.05 16.5 22.05 Q 13.5 20.85 19.4 16.05 Z"
+        />
+      </>
+    ),
+  },
+  // a cloud and two snowflakes
+  snow: {
+    day: (
+      <>
+        <path
+          fill="#f7f8de"
+          d="M 6.5 13.4 C 4 13.4 2 11.5 2 9 C 2 6.6 3.9 4.7 6.4 4.7 C 8.5 -0.3 16 0.4 17.1 5.4 C 20 5 22 7 22 9.4 C 22 11.7 20.2 13.4 18 13.4 Z"
+        />
+        <path
+          fill="none"
+          strokeWidth="3.55"
           d="M 7.25 15.95 L 7.25 21.55 M 4.83 17.35 L 9.67 20.15 M 4.83 20.15 L 9.67 17.35"
         />
-      </g>
-      <path
-        fill="none"
-        strokeWidth="3.55"
-        d="M 16.75 15.95 L 16.75 21.55 M 14.33 17.35 L 19.17 20.15 M 14.33 20.15 L 19.17 17.35"
-      />
-      <g stroke="#ffffff">
+        <g stroke="#ffffff">
+          <path
+            fill="none"
+            strokeWidth="0.79"
+            d="M 7.25 15.95 L 7.25 21.55 M 4.83 17.35 L 9.67 20.15 M 4.83 20.15 L 9.67 17.35"
+          />
+        </g>
         <path
           fill="none"
-          strokeWidth="0.79"
+          strokeWidth="3.55"
           d="M 16.75 15.95 L 16.75 21.55 M 14.33 17.35 L 19.17 20.15 M 14.33 20.15 L 19.17 17.35"
         />
-      </g>
-    </>
-  ),
+        <g stroke="#ffffff">
+          <path
+            fill="none"
+            strokeWidth="0.79"
+            d="M 16.75 15.95 L 16.75 21.55 M 14.33 17.35 L 19.17 20.15 M 14.33 20.15 L 19.17 17.35"
+          />
+        </g>
+      </>
+    ),
+  },
   // a cloud, a bolt and drops
-  thunderstorm: (
-    <>
-      <path
-        fill="#f7f8de"
-        d="M 6.5 13.7 C 4 13.7 2 11.8 2 9.3 C 2 6.9 3.9 5 6.4 5 C 8.5 0 16 0.7 17.1 5.7 C 20 5.3 22 7.3 22 9.7 C 22 12 20.2 13.7 18 13.7 Z"
-      />
-      <path
-        fill="#4a7fc0"
-        d="M 6.5 16.25 Q 7.3 21.45 4.8 20.65 Q 2.1 19.75 6.5 16.25 Z"
-      />
-      <path
-        fill="#4a7fc0"
-        d="M 20.1 16.25 Q 20.9 21.45 18.4 20.65 Q 15.7 19.75 20.1 16.25 Z"
-      />
-      <path
-        fill="#f0675c"
-        d="M 11 11.9 L 15.3 11.9 L 13.2 16 L 15.6 16 L 9.7 22.7 L 10.9 18 L 8.5 18 Z"
-      />
-    </>
-  ),
+  thunderstorm: {
+    day: (
+      <>
+        <path
+          fill="#f7f8de"
+          d="M 6.5 13.7 C 4 13.7 2 11.8 2 9.3 C 2 6.9 3.9 5 6.4 5 C 8.5 0 16 0.7 17.1 5.7 C 20 5.3 22 7.3 22 9.7 C 22 12 20.2 13.7 18 13.7 Z"
+        />
+        <path
+          fill="#4a7fc0"
+          d="M 6.5 16.25 Q 7.3 21.45 4.8 20.65 Q 2.1 19.75 6.5 16.25 Z"
+        />
+        <path
+          fill="#4a7fc0"
+          d="M 20.1 16.25 Q 20.9 21.45 18.4 20.65 Q 15.7 19.75 20.1 16.25 Z"
+        />
+        <path
+          fill="#f0675c"
+          d="M 11 11.9 L 15.3 11.9 L 13.2 16 L 15.6 16 L 9.7 22.7 L 10.9 18 L 8.5 18 Z"
+        />
+      </>
+    ),
+  },
 };
 
 /** The sky's icon, with the sun or the moon as the hour has it */
@@ -302,7 +303,7 @@ export const WeatherIcon = ({
       strokeWidth="1.38"
       viewBox="0 0 24 24"
     >
-      {isDayAndNight(icon) ? icon[isDay ? "day" : "night"] : icon}
+      {isDay ? icon.day : (icon.night ?? icon.day)}
     </svg>
   );
 };
