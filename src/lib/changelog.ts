@@ -15,6 +15,21 @@ export interface ChangelogEntry {
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     changes: [
+      "the weather has its own icon for every sky now: fog, drizzle, snow, storms and all",
+      "and a sun or a moon wherever the sky lets them peek through",
+    ],
+    date: "2026-12-19",
+    fr: {
+      changes: [
+        "la météo a une icône pour chaque ciel maintenant : brouillard, bruine, neige, orages et tout le reste",
+        "et un soleil ou une lune dès que le ciel les laisse passer",
+      ],
+      title: "la météo en quatorze icônes",
+    },
+    title: "the weather in fourteen icons",
+  },
+  {
+    changes: [
       "the calendar shows a month at a time now: arrows to look ahead, dots when there's a lot on",
       "the moon is always there, so no month is ever empty",
       "and the apps in the launcher slide in as you flip through them",

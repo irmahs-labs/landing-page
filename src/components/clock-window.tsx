@@ -6,6 +6,7 @@ import type { Language } from "@/lib/language";
 import type { SkyPhase } from "@/lib/sky";
 import type { Weather } from "@/lib/weather";
 
+import { WeatherIcon } from "./weather-icon";
 import { Window } from "./window";
 
 const COPY = {
@@ -21,61 +22,6 @@ const COPY = {
       `lune : lever ${rise} · coucher ${set}`,
     sun: (rise: string, set: string) => `lever ${rise} · coucher ${set}`,
   },
-};
-
-const CLOUD =
-  "M7 20 H17 A4 4 0 0 0 16.5 12 A5.5 5.5 0 0 0 6 13.5 A3.3 3.3 0 0 0 7 20 Z";
-
-const WeatherIcon = ({ isDay, rainy }: { isDay: boolean; rainy: boolean }) => {
-  const common = {
-    "aria-hidden": true,
-    className: "wx",
-    stroke: "#2f3b34",
-    strokeLinejoin: "round",
-    strokeWidth: 1.2,
-    viewBox: "0 0 24 24",
-  } as const;
-
-  if (rainy) {
-    return (
-      <svg {...common} strokeLinecap="round">
-        <path
-          d="M6 14 H17 A4 4 0 0 0 16.5 6 A5.5 5.5 0 0 0 6 7.5 A3.3 3.3 0 0 0 6 14 Z"
-          fill="#f7f8de"
-        />
-        <path
-          d="M8 17 L7 20 M12 17 L11 20 M16 17 L15 20"
-          stroke="#4a7fc0"
-          strokeWidth="1.8"
-        />
-        <path
-          d="M12.5 9 L10.5 12 H13 L11.5 14.5"
-          fill="none"
-          stroke="#f0675c"
-          strokeWidth="1.2"
-        />
-      </svg>
-    );
-  }
-
-  if (isDay) {
-    return (
-      <svg {...common}>
-        <circle cx="9" cy="9" fill="#f2d27a" r="4.5" />
-        <path d={CLOUD} fill="#f7f8de" />
-      </svg>
-    );
-  }
-
-  return (
-    <svg {...common}>
-      <path
-        d="M10 3.5 A5.5 5.5 0 1 0 15 10.5 A4.4 4.4 0 1 1 10 3.5 Z"
-        fill="#fff3cf"
-      />
-      <path d={CLOUD} fill="#f7f8de" />
-    </svg>
-  );
 };
 
 const formatIn = (
@@ -164,7 +110,7 @@ export const ClockWindow = ({
         <div className="weather">
           <WeatherIcon
             isDay={phase?.isDay ?? true}
-            rainy={Boolean(weather?.rainy)}
+            sky={weather?.sky ?? "partly-cloudy"}
           />
           <div className="weather-text">
             <span className="temp">{weather?.temp ?? "--°"}</span>

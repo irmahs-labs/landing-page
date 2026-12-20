@@ -2,11 +2,25 @@ import { CITIES } from "./cities";
 import type { CityId } from "./cities";
 import type { Language } from "./language";
 
+/** The kind of weather, which picks the clock window's icon */
+export type WeatherSky =
+  | "clear"
+  | "mostly-clear"
+  | "partly-cloudy"
+  | "overcast"
+  | "fog"
+  | "drizzle"
+  | "rain"
+  | "showers"
+  | "snow"
+  | "thunderstorm";
+
 export interface Weather {
   at: number;
   /** The sky in words, in each of the site's languages */
   cond: Record<Language, string>;
   rainy: boolean;
+  sky: WeatherSky;
   temp: string;
 }
 
@@ -14,26 +28,28 @@ export interface Weather {
 const WEATHER_CODES: readonly [
   readonly number[],
   Record<Language, string>,
+  WeatherSky,
   boolean,
 ][] = [
-  [[0], { en: "Clear sky", fr: "Ciel dégagé" }, false],
-  [[1], { en: "Mostly clear", fr: "Plutôt dégagé" }, false],
-  [[2], { en: "Partly cloudy", fr: "Éclaircies" }, false],
-  [[3], { en: "Overcast", fr: "Couvert" }, false],
-  [[45, 48], { en: "Foggy", fr: "Brouillard" }, false],
-  [[51, 53, 55, 56, 57], { en: "Drizzle", fr: "Bruine" }, true],
-  [[61, 63, 65, 66, 67], { en: "Rain", fr: "Pluie" }, true],
-  [[71, 73, 75, 77, 85, 86], { en: "Snow", fr: "Neige" }, false],
-  [[80, 81, 82], { en: "Rain showers", fr: "Averses" }, true],
-  [[95, 96, 99], { en: "Thunderstorms", fr: "Orages" }, true],
+  [[0], { en: "Clear sky", fr: "Ciel dégagé" }, "clear", false],
+  [[1], { en: "Mostly clear", fr: "Plutôt dégagé" }, "mostly-clear", false],
+  [[2], { en: "Partly cloudy", fr: "Éclaircies" }, "partly-cloudy", false],
+  [[3], { en: "Overcast", fr: "Couvert" }, "overcast", false],
+  [[45, 48], { en: "Foggy", fr: "Brouillard" }, "fog", false],
+  [[51, 53, 55, 56, 57], { en: "Drizzle", fr: "Bruine" }, "drizzle", true],
+  [[61, 63, 65, 66, 67], { en: "Rain", fr: "Pluie" }, "rain", true],
+  [[71, 73, 75, 77, 85, 86], { en: "Snow", fr: "Neige" }, "snow", false],
+  [[80, 81, 82], { en: "Rain showers", fr: "Averses" }, "showers", true],
+  [[95, 96, 99], { en: "Thunderstorms", fr: "Orages" }, "thunderstorm", true],
 ];
 
-const UNKNOWN = { en: "—", fr: "—" };
-
-const describe = (code: number): [Record<Language, string>, boolean] => {
+const describe = (code: number): Pick<Weather, "cond" | "rainy" | "sky"> => {
   const hit = WEATHER_CODES.find(([codes]) => codes.includes(code));
 
-  return hit ? [hit[1], hit[2]] : [UNKNOWN, false];
+  // A code it doesn't know: a dash, under a plain cloud
+  return hit
+    ? { cond: hit[1], rainy: hit[3], sky: hit[2] }
+    : { cond: { en: "—", fr: "—" }, rainy: false, sky: "overcast" };
 };
 
 interface OpenMeteoResponse {
@@ -57,12 +73,10 @@ export const fetchWeather = async (id: CityId): Promise<Weather | null> => {
 
     // SAFETY: Open-Meteo returns these `current` fields because the URL requests them
     const data = (await res.json()) as OpenMeteoResponse;
-    const [cond, rainy] = describe(data.current.weather_code);
 
     return {
+      ...describe(data.current.weather_code),
       at: Date.now(),
-      cond,
-      rainy,
       temp: `${Math.round(data.current.temperature_2m)}°`,
     };
   } catch {

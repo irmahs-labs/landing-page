@@ -2,6 +2,10 @@
 
 Every change to irmahs.dev, newest first, one entry per pull request. The release notes Tokkae announces on the page live in [`src/lib/changelog.ts`](src/lib/changelog.ts).
 
+## 19 December 2026
+
+- **#110 Fourteen weather icons:** the clock window draws the sky Open-Meteo reports instead of three icons for everything: clear, mostly clear, partly cloudy and showers each with a sun by day and a moon by night, and overcast, fog, drizzle, rain, snow and thunderstorms with one icon each. Before, snow, fog and overcast showed the sun behind a cloud, and drizzle had the thunderstorm's lightning. The icons were drawn with Astra, from Irma's brief, on a 24 × 24 grid in the old icons' outline and pastels; fog's mist bars are white and drizzle's dashes blue, inside the outline as the snowflakes are, so both show in Dark Matcha. `Weather` gains a `sky` (`src/lib/weather.ts`), a code it doesn't know shows the overcast cloud, and the icons live in `src/components/weather-icon.tsx`. Tokkae announces it ("the weather in fourteen icons").
+
 ## 9 December 2026
 
 - **#109 The launcher is a carousel you can swipe:** `launcher.exe` holds every app side by side on one track, snapped to each, so on a phone it follows your finger and the next app slides in beside the last. The arrows scroll the track (wrapping round), and the counter follows whatever is swiped to. While the track moves, its sides fade, so the apps blend in and out at the edges; once it snaps to an app the fade goes, so the app shown is never faded. Only the app shown can be tabbed to or read out. Screenshots load as they come near, and the ones on either side of the app shown ahead of time, so none slides in empty. This replaces #108's slide-in, which on a phone's connection went unseen: the picture arrived after the slide had ended.
