@@ -127,3 +127,15 @@ export const APPS: readonly AppLink[] = [
     private: true,
   },
 ];
+
+/** The four that sit in the dock, in its order */
+const IN_DOCK = ["Realms", "Tools", "Mini Games", "Irma in Paris"];
+
+export const DOCK_APPS: readonly AppLink[] = IN_DOCK.flatMap((name) =>
+  APPS.filter((app) => app.name === name)
+);
+
+/** The others, in the projects window */
+export const PROJECTS: readonly AppLink[] = APPS.filter(
+  (app) => !IN_DOCK.includes(app.name)
+);

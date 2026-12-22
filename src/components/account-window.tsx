@@ -160,7 +160,7 @@ export const AccountWindow = ({ onSignOut, user }: AccountWindowProps) => {
   const t = useCopy(COPY);
 
   return (
-    <Window className="account-window" label={t.label} title="profile.txt">
+    <Window className="account-window" label={t.label} title={t.label}>
       <div className="account-window__body">
         <div className="account-who">
           <Avatar user={user} />

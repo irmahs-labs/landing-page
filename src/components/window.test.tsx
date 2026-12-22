@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { Window } from "./window";
 
@@ -36,5 +36,21 @@ describe("Window", () => {
     expect(Number(two.style.zIndex)).toBeGreaterThan(Number(one.style.zIndex));
     fireEvent.pointerDown(one);
     expect(Number(one.style.zIndex)).toBeGreaterThan(Number(two.style.zIndex));
+  });
+
+  it("is put away by either of its buttons", () => {
+    const onHide = vi.fn();
+    render(
+      <Window
+        frame={{ desktop: true, onHide, phone: false }}
+        label="Profile"
+        title="Profile"
+      >
+        <p>hello</p>
+      </Window>
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Minimise Profile" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close Profile" }));
+    expect(onHide).toHaveBeenCalledTimes(2);
   });
 });

@@ -1,6 +1,5 @@
 import { CITIES } from "@/lib/cities";
 import type { CityId } from "@/lib/cities";
-import { fmtMinutes } from "@/lib/format";
 import { LOCALES, useLanguage } from "@/lib/language";
 import type { Language } from "@/lib/language";
 import type { SkyPhase } from "@/lib/sky";
@@ -8,20 +7,16 @@ import type { Weather } from "@/lib/weather";
 
 import { WeatherIcon } from "./weather-icon";
 import { Window } from "./window";
+import type { WindowFrame } from "./window";
 
 const COPY = {
-  en: {
-    label: "Date and weather",
-    moon: (rise: string, set: string) => `moonrise ${rise} · moonset ${set}`,
-    sun: (rise: string, set: string) => `sunrise ${rise} · sunset ${set}`,
-  },
-  fr: {
-    label: "Date et météo",
-    // Short, so the line fits the window like the English one does
-    moon: (rise: string, set: string) =>
-      `lune : lever ${rise} · coucher ${set}`,
-    sun: (rise: string, set: string) => `lever ${rise} · coucher ${set}`,
-  },
+  en: { label: "Local time and weather", title: "Local time" },
+  fr: { label: "Heure locale et météo", title: "Heure locale" },
+};
+
+const NAMES: Record<CityId, string> = {
+  paris: "Paris",
+  "phnom-penh": "Phnom Penh",
 };
 
 const formatIn = (
@@ -42,80 +37,64 @@ const formatIn = (
 
 interface ClockWindowProps {
   cityId: CityId;
+  frame?: WindowFrame;
   now: Date | null;
   phase: SkyPhase | null;
   weather: Weather | undefined;
 }
 
+/** The time and date in the city on one side, its weather on the other */
 export const ClockWindow = ({
   cityId,
+  frame,
   now,
   phase,
   weather,
 }: ClockWindowProps) => {
-  const city = CITIES[cityId];
+  const { tz } = CITIES[cityId];
   const language = useLanguage();
   const t = COPY[language];
-  let sunLine = "";
-
-  if (phase) {
-    sunLine = phase.isDay
-      ? t.sun(fmtMinutes(phase.riseM), fmtMinutes(phase.setM))
-      : t.moon(fmtMinutes(phase.setM), fmtMinutes(phase.riseM));
-  }
 
   return (
     <Window
       className="clock-window"
+      frame={frame}
       label={t.label}
-      title={
-        <>
-          <span>{city.host}</span>
-          <span className="km" hidden={cityId !== "phnom-penh"}>
-            {" "}
-            · ភ្នំពេញ
-          </span>
-        </>
-      }
+      title={t.title}
     >
-      <div className="clock-body">
-        <div className="clock-text">
-          <span className="clock-time">
+      <div className="clock">
+        <div className="clock__side">
+          <span className="clock__time">
             {now
               ? formatIn(
                   language,
-                  city.tz,
+                  tz,
                   { hour: "2-digit", hour12: false, minute: "2-digit" },
                   now
                 )
               : "--:--"}
           </span>
-          <span className="clock-date">
+          <span className="clock__date">
             {now
               ? formatIn(
                   language,
-                  city.tz,
-                  {
-                    day: "numeric",
-                    month: "long",
-                    weekday: "long",
-                    year: "numeric",
-                  },
+                  tz,
+                  { day: "numeric", month: "short", weekday: "short" },
                   now
                 )
-              : ""}
+              : " "}
           </span>
-          <span className="clock-sun">{sunLine}</span>
+          <span className="clock__place">{NAMES[cityId]}</span>
         </div>
-        <div className="weather">
+        <div className="clock__side">
           <WeatherIcon
             isDay={phase?.isDay ?? true}
             sky={weather?.sky ?? "partly-cloudy"}
           />
-          <div className="weather-text">
-            <span className="temp">{weather?.temp ?? "--°"}</span>
-            <span className="cond">{weather?.cond[language] ?? " "}</span>
-          </div>
+          <span className="clock__temp">
+            {weather ? `${weather.temp}C` : "--°C"}
+          </span>
+          <span className="clock__sky">{weather?.cond[language] ?? " "}</span>
         </div>
       </div>
     </Window>

@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { SideWidget } from "./side-widget";
+import { CalendarWindow } from "./calendar-window";
 
 // Diwali 2026, a Sunday, in the visitor's own time zone
 const NOW = new Date("2026-11-08T12:00:00");
@@ -41,28 +41,19 @@ const dates = () =>
     (when) => when.textContent ?? ""
   );
 
-describe("SideWidget", () => {
-  it("opens on the calendar, today pressed, and swaps to the music", () => {
-    render(<SideWidget now={NOW} />);
-
+describe("CalendarWindow", () => {
+  it("opens on this month, named between its arrows", () => {
+    render(<CalendarWindow now={NOW} />);
     expect(
       screen.getByRole("region", { name: "Festival calendar" })
     ).toBeTruthy();
-    // This month's name between its arrows, no month grid
     expect(screen.getByRole("heading", { name: "November" })).toBeTruthy();
-    expect(document.querySelector(".cal-day")).toBeNull();
     // Moon phases from 8 November on, the next first
     expect(listed().length).toBeGreaterThan(0);
-
-    fireEvent.click(screen.getByRole("button", { name: /music/u }));
-    expect(
-      screen.getByRole("region", { name: "Now playing on Spotify" })
-    ).toBeTruthy();
-    expect(localStorage.getItem("widget")).toBe("music");
   });
 
   it("shows the festivals of the calendars picked, and keeps the pick", () => {
-    render(<SideWidget now={NOW} />);
+    render(<CalendarWindow now={NOW} />);
 
     fireEvent.click(screen.getByRole("button", { name: /Calendars/u }));
     // The Moon is always on: not one to pick
@@ -82,7 +73,7 @@ describe("SideWidget", () => {
   });
 
   it("lists this month from today, and the arrows move a month", () => {
-    render(<SideWidget now={new Date("2026-11-28T12:00:00")} />);
+    render(<CalendarWindow now={new Date("2026-11-28T12:00:00")} />);
 
     // Only what's left of November: nothing from December yet
     expect(dates().some((date) => date.includes("Dec"))).toBe(false);
@@ -105,7 +96,7 @@ describe("SideWidget", () => {
       "festival-calendars",
       JSON.stringify(["east-asia", "south-asia"])
     );
-    render(<SideWidget now={new Date("2026-11-01T12:00:00")} />);
+    render(<CalendarWindow now={new Date("2026-11-01T12:00:00")} />);
 
     const dots = screen.getAllByRole("button", { name: /^Page \d of \d$/u });
     expect(dots.length).toBeGreaterThan(1);

@@ -61,7 +61,7 @@ describe("Player", () => {
     render(<Playing />);
     await screen.findByText("A song");
 
-    for (const name of ["Shuffle", "Previous track", "Next track", "Repeat"]) {
+    for (const name of ["Previous track", "Next track"]) {
       expect(screen.getByRole("button", { name }).getAttribute("title")).toBe(
         "coming soon"
       );

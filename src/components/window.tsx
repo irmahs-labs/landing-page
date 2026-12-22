@@ -3,12 +3,33 @@
 import { useEffect, useRef } from "react";
 import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 
-import { WindowButtons } from "./icons";
+import { useCopy } from "@/lib/language";
+import { PHONE } from "@/lib/windows";
+
+const COPY = {
+  en: {
+    close: (name: string) => `Close ${name}`,
+    minimise: (name: string) => `Minimise ${name}`,
+  },
+  fr: {
+    close: (name: string) => `Fermer ${name}`,
+    minimise: (name: string) => `Réduire ${name}`,
+  },
+};
+
+/** How the desktop holds a window: which screens it is open on, and how to put it away */
+export interface WindowFrame {
+  desktop: boolean;
+  onHide: () => void;
+  phone: boolean;
+}
 
 interface WindowProps {
   children: ReactNode;
   /** Extra classes for this window's size and body layout */
   className?: string;
+  /** Set by the desktop; without it the window is always there and has no buttons */
+  frame?: WindowFrame;
   label: string;
   /** Small text before the buttons, such as an item count */
   meta?: ReactNode;
@@ -22,18 +43,20 @@ const clamp = (v: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, v));
 
 /**
- * An outlined desktop window: a title bar with its name on the left and the
- * three buttons on the right, over its body. On bigger screens every window
- * can be dragged by its title bar; only the apps window resizes, from its
- * bottom-right corner.
+ * A pane of frosted glass: a title bar with its name on the left and two
+ * buttons on the right, over its body. On bigger screens it can be dragged by
+ * its title bar. The yellow button puts it away where it stands, the red one
+ * also sends it back to its place.
  */
 export const Window = ({
   children,
   className,
+  frame,
   label,
   meta,
   title,
 }: WindowProps) => {
+  const t = useCopy(COPY);
   const ref = useRef<HTMLElement>(null);
   // How far the window has been dragged from its place in the layout
   const offset = useRef({ x: 0, y: 0 });
@@ -57,10 +80,33 @@ export const Window = ({
     return () => el.removeEventListener("pointerdown", raise);
   }, []);
 
+  // A window just opened comes to the front
+  const open = Boolean(frame?.desktop);
+
+  useEffect(() => {
+    if (open && ref.current) {
+      topLayer += 1;
+      ref.current.style.zIndex = String(topLayer);
+    }
+  }, [open]);
+
+  const hide = () => frame?.onHide();
+
+  const close = () => {
+    offset.current = { x: 0, y: 0 };
+    ref.current?.style.removeProperty("translate");
+    hide();
+  };
+
   const startDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
     const el = ref.current;
     // Phones scroll the page with the title bar instead
-    const phone = window.matchMedia("(max-width: 600px)").matches;
+    const phone = window.matchMedia(PHONE).matches;
+
+    // SAFETY: a pointer event's target is always an element
+    if ((e.target as Element).closest("button")) {
+      return;
+    }
 
     if (!el || phone || e.button !== 0) {
       return;
@@ -118,13 +164,30 @@ export const Window = ({
     <section
       aria-label={label}
       className={className ? `window ${className}` : "window"}
+      data-desktop={frame ? frame.desktop : undefined}
+      data-phone={frame ? frame.phone : undefined}
       ref={ref}
     >
       <div className="titlebar" onPointerDown={startDrag}>
         <span className="titlebar-text">{title}</span>
         <span className="titlebar-end">
           {meta && <span className="titlebar-meta">{meta}</span>}
-          <WindowButtons />
+          {frame ? (
+            <span className="win-buttons">
+              <button
+                aria-label={t.minimise(label)}
+                className="win-button win-button--hide"
+                onClick={hide}
+                type="button"
+              />
+              <button
+                aria-label={t.close(label)}
+                className="win-button win-button--close"
+                onClick={close}
+                type="button"
+              />
+            </span>
+          ) : null}
         </span>
       </div>
       <div className="window-body">{children}</div>

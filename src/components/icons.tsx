@@ -31,27 +31,6 @@ export const ParisIcon = () => (
   </svg>
 );
 
-/** The three window buttons on the right of a title bar: plus, minus, close */
-export const WindowButtons = () => (
-  <svg
-    aria-hidden="true"
-    className="win-buttons"
-    height="13"
-    viewBox="0 0 29 9"
-    width="41"
-  >
-    <g stroke="#2f3b34" strokeWidth="1">
-      <circle cx="4.5" cy="4.5" fill="#5c8f48" r="3.8" />
-      <circle cx="14.5" cy="4.5" fill="#f2d27a" r="3.8" />
-      <circle cx="24.5" cy="4.5" fill="#f0675c" r="3.8" />
-      <path
-        d="M2.8 4.5 H6.2 M4.5 2.8 V6.2 M12.8 4.5 H16.2 M23 3 L26 6 M26 3 L23 6"
-        strokeLinecap="round"
-      />
-    </g>
-  </svg>
-);
-
 // Tokkae's head, pixel by pixel, as drawn in app/icon.svg (the favicon)
 const SITE_ICON = [
   {

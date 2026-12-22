@@ -8,6 +8,7 @@ import { useCopy } from "@/lib/language";
 import { LEGAL, UPDATED } from "@/lib/legal";
 import type { Block, LegalSlug } from "@/lib/legal";
 
+import { Backdrop } from "./backdrop";
 import { Footer } from "./footer";
 import { Header } from "./header";
 
@@ -78,39 +79,42 @@ export const LegalPage = ({ slug }: { slug: LegalSlug }) => {
   const page = useCopy(LEGAL)[slug];
 
   return (
-    <div className="page">
-      <Header />
-      <main className="legal">
-        <Link className="legal__back" href="/">
-          {t.back}
-        </Link>
-        <article className="legal__panel">
-          <h2 className="legal__title">{page.title}</h2>
-          <p className="legal__updated">
-            {t.updated}: <time dateTime={UPDATED}>{UPDATED}</time>
-          </p>
-          <p className="legal__lead">{page.lead}</p>
-          {page.sections.map((section) => (
-            <section key={section.title}>
-              <h3>{section.title}</h3>
-              {section.blocks.map((block, i) => (
-                <Fragment key={i}>
-                  {isList(block) ? (
-                    <ul>
-                      {block.map((item) => (
-                        <li key={item}>{withLinks(item)}</li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p>{withLinks(block)}</p>
-                  )}
-                </Fragment>
-              ))}
-            </section>
-          ))}
-        </article>
-      </main>
-      <Footer />
-    </div>
+    <>
+      <Backdrop phase={null} rainy={false} />
+      <div className="page">
+        <Header />
+        <main className="legal">
+          <Link className="legal__back" href="/">
+            {t.back}
+          </Link>
+          <article className="legal__panel">
+            <h2 className="legal__title">{page.title}</h2>
+            <p className="legal__updated">
+              {t.updated}: <time dateTime={UPDATED}>{UPDATED}</time>
+            </p>
+            <p className="legal__lead">{page.lead}</p>
+            {page.sections.map((section) => (
+              <section key={section.title}>
+                <h3>{section.title}</h3>
+                {section.blocks.map((block, i) => (
+                  <Fragment key={i}>
+                    {isList(block) ? (
+                      <ul>
+                        {block.map((item) => (
+                          <li key={item}>{withLinks(item)}</li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p>{withLinks(block)}</p>
+                    )}
+                  </Fragment>
+                ))}
+              </section>
+            ))}
+          </article>
+        </main>
+        <Footer />
+      </div>
+    </>
   );
 };

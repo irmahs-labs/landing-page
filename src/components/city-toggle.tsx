@@ -19,17 +19,17 @@ export const CityToggle = ({ current, onPick }: CityToggleProps) => {
   const t = useCopy(COPY);
 
   return (
-    <fieldset aria-label={t.label} className="panel segmented">
+    <fieldset aria-label={t.label} className="segmented">
       {OPTIONS.map(({ icon, id, label }) => (
         <button
           aria-pressed={id === current}
-          className="btn seg"
+          className="seg"
           key={id}
           onClick={() => onPick(id)}
           type="button"
         >
           {icon}
-          {label}
+          <span className="seg__name">{label}</span>
         </button>
       ))}
     </fieldset>

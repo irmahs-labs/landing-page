@@ -7,6 +7,7 @@ import { useCopy, useLanguage } from "@/lib/language";
 import { CVS, SOCIALS } from "@/lib/socials";
 
 import { Window } from "./window";
+import type { WindowFrame } from "./window";
 
 // A page with its corner folded and an arrow down: the CV, to download
 const CV_ICON =
@@ -47,7 +48,7 @@ const COPY = {
  * Where else to find me, each opening in a new tab, and my CV to download:
  * the French one while the page is in French, else the English one
  */
-export const SocialsWindow = () => {
+export const SocialsWindow = ({ frame }: { frame?: WindowFrame }) => {
   const language = useLanguage();
   const { cv, replace, upload } = useCv(language);
   const t = useCopy(COPY);
@@ -56,7 +57,12 @@ export const SocialsWindow = () => {
   const size = cv ? `PDF · ${fmtSize(cv.bytes)}` : "PDF";
 
   return (
-    <Window className="socials-window" label={t.label} title="socials.lnk">
+    <Window
+      className="socials-window"
+      label={t.label}
+      title={t.label}
+      frame={frame}
+    >
       <ul className="socials">
         {SOCIALS.map((s) => (
           <li key={s.href}>

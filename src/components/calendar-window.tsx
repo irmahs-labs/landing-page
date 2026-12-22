@@ -36,6 +36,7 @@ import { LOCALES } from "@/lib/language-state";
 import { store } from "@/lib/storage";
 
 import { Window } from "./window";
+import type { WindowFrame } from "./window";
 
 const COPY = {
   en: {
@@ -49,6 +50,7 @@ const COPY = {
     months: "Months",
     pages: "Pages",
     previous: "Previous month",
+    title: "Calendar",
   },
   fr: {
     add: (name: string) => `Ajouter ${name} à votre agenda`,
@@ -61,6 +63,7 @@ const COPY = {
     months: "Mois",
     pages: "Pages",
     previous: "Mois précédent",
+    title: "Calendrier",
   },
 };
 
@@ -397,16 +400,14 @@ const Upcoming = ({
 
 /**
  * The Festival Calendar, which came over from Mini Games: what's coming up
- * in the calendars the visitor picked (moons and festivals), in the slot
- * beside the apps, as many as fit.
+ * in the calendars the visitor picked (moons and festivals), as many as fit.
  */
 export const CalendarWindow = ({
+  frame,
   now,
-  pick,
 }: {
+  frame?: WindowFrame;
   now: Date | null;
-  /** The switch back to the player, at the top of the window */
-  pick: ReactNode;
 }) => {
   const t = useCopy(COPY);
   const chosen = useChosenCalendars();
@@ -435,11 +436,13 @@ export const CalendarWindow = ({
   }
 
   return (
-    <Window className="calendar-window" label={t.label} title="calendar.ics">
-      <div className="side-body">
-        {pick}
-        {body}
-      </div>
+    <Window
+      className="calendar-window"
+      label={t.label}
+      title={t.title}
+      frame={frame}
+    >
+      <div className="side-body">{body}</div>
     </Window>
   );
 };

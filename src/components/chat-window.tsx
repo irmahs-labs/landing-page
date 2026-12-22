@@ -3,22 +3,22 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 
+import { usePhone } from "@/hooks/use-phone";
 import { MAX_HISTORY, MAX_MESSAGE_LENGTH } from "@/lib/chat";
 import type { ChatMessage } from "@/lib/chat";
 import { useCopy } from "@/lib/language";
 
 import { Window } from "./window";
+import type { WindowFrame } from "./window";
 
 const COPY = {
   en: {
     busy: "That's a lot of questions! Give me a minute and ask again.",
-    close: "close chat",
     failed: "Sorry, I couldn't answer that just now. Try again in a moment.",
     done: "I've answered all the questions I can for today. Come back tomorrow, or email Irma.",
     greeting:
       "Hi! I'm an AI assistant: ask me anything about Irma, her work, her studies, her apps… I can get things wrong, so for anything that matters, email her.",
     label: "Ask about me",
-    open: "ask about me",
     placeholder: "Ask about Irma…",
     question: "Your question",
     send: "Send",
@@ -31,14 +31,12 @@ const COPY = {
   },
   fr: {
     busy: "Ça fait beaucoup de questions ! Laissez-moi une minute et redemandez.",
-    close: "fermer le chat",
     failed:
       "Désolé, je n’ai pas pu répondre tout de suite. Réessayez dans un instant.",
     done: "J’ai répondu à toutes les questions possibles pour aujourd’hui. Revenez demain, ou écrivez à Irma.",
     greeting:
       "Bonjour ! Je suis un assistant IA : posez-moi vos questions sur Irma, son travail, ses études, ses apps… Je peux me tromper : pour tout ce qui compte, écrivez-lui.",
     label: "Posez-moi vos questions",
-    open: "posez-moi vos questions",
     placeholder: "Une question sur Irma…",
     question: "Votre question",
     send: "Envoyer",
@@ -59,10 +57,6 @@ const errorMessage = (t: (typeof COPY)["en"], status: number) => {
 
   return status === 503 ? t.done : t.failed;
 };
-
-// A speech bubble with three dots
-const CHAT_ICON =
-  "M4 5 H20 A1 1 0 0 1 21 6 V16 A1 1 0 0 1 20 17 H10 L6 20 V17 H4 A1 1 0 0 1 3 16 V6 A1 1 0 0 1 4 5 Z M8 11 H8.01 M12 11 H12.01 M16 11 H16.01";
 
 type Answer = { ok: true; reply: string } | { ok: false; status: number };
 
@@ -89,12 +83,13 @@ const ask = async (messages: readonly ChatMessage[]): Promise<Answer> => {
 };
 
 /**
- * A button in the bottom-right corner that opens `ask_me.bot`, where visitors
- * ask a chat bot about who I am.
+ * Where visitors ask a chat bot about who I am. The conversation stays while
+ * the window is put away.
  */
-export const ChatWindow = () => {
+export const ChatWindow = ({ frame }: { frame?: WindowFrame }) => {
   const t = useCopy(COPY);
-  const [open, setOpen] = useState(false);
+  const phone = usePhone();
+  const open = Boolean(phone ? frame?.phone : frame?.desktop);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState(false);
@@ -146,81 +141,71 @@ export const ChatWindow = () => {
   };
 
   return (
-    <div className="chat-dock">
-      {open && (
-        <Window className="chat-window" label={t.label} title="ask_me.bot">
-          <ol aria-live="polite" className="chat-log" ref={log}>
-            <li className="chat-msg is-assistant">{t.greeting}</li>
-            {messages.map((m, i) => (
-              <li
-                className={`chat-msg is-${m.role}`}
-                // oxlint-disable-next-line react/no-array-index-key -- the log only grows, so each message keeps its index
-                key={i}
-              >
-                {m.content}
-              </li>
-            ))}
-            {pending && (
-              <li className="chat-msg is-assistant is-typing">
-                <span aria-hidden="true">…</span>
-                <span className="sr-only">{t.thinking}</span>
-              </li>
-            )}
-          </ol>
-          {messages.length === 0 && (
-            <div className="chat-suggestions">
-              {t.suggestions.map((s) => (
-                <button
-                  className="chat-chip"
-                  key={s}
-                  onClick={() => send(s)}
-                  type="button"
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-          )}
-          {error === null ? null : (
-            <p className="chat-error" role="alert">
-              {errorMessage(t, error)}
-            </p>
-          )}
-          <form className="chat-form" onSubmit={submit}>
-            <label className="sr-only" htmlFor="chat-input">
-              {t.question}
-            </label>
-            <input
-              autoComplete="off"
-              className="chat-input"
-              id="chat-input"
-              maxLength={MAX_MESSAGE_LENGTH}
-              onChange={(e) => setDraft(e.target.value)}
-              placeholder={t.placeholder}
-              ref={input}
-              value={draft}
-            />
+    <Window
+      className="chat-window"
+      frame={frame}
+      label={t.label}
+      title={t.label}
+    >
+      <ol aria-live="polite" className="chat-log" ref={log}>
+        <li className="chat-msg is-assistant">{t.greeting}</li>
+        {messages.map((m, i) => (
+          <li
+            className={`chat-msg is-${m.role}`}
+            // oxlint-disable-next-line react/no-array-index-key -- the log only grows, so each message keeps its index
+            key={i}
+          >
+            {m.content}
+          </li>
+        ))}
+        {pending && (
+          <li className="chat-msg is-assistant is-typing">
+            <span aria-hidden="true">…</span>
+            <span className="sr-only">{t.thinking}</span>
+          </li>
+        )}
+      </ol>
+      {messages.length === 0 && (
+        <div className="chat-suggestions">
+          {t.suggestions.map((s) => (
             <button
-              className="chat-send"
-              disabled={pending || !draft.trim()}
-              type="submit"
+              className="chat-chip"
+              key={s}
+              onClick={() => send(s)}
+              type="button"
             >
-              {t.send}
+              {s}
             </button>
-          </form>
-        </Window>
+          ))}
+        </div>
       )}
-      <button
-        aria-expanded={open}
-        className="btn panel chat-launcher"
-        onClick={() => setOpen(!open)}
-        type="button"
-      >
-        <svg aria-hidden="true" viewBox="0 0 24 24">
-          <path d={CHAT_ICON} />
-        </svg>
-        <span>{open ? t.close : t.open}</span>
-      </button>
-    </div>
+      {error === null ? null : (
+        <p className="chat-error" role="alert">
+          {errorMessage(t, error)}
+        </p>
+      )}
+      <form className="chat-form" onSubmit={submit}>
+        <label className="sr-only" htmlFor="chat-input">
+          {t.question}
+        </label>
+        <input
+          autoComplete="off"
+          className="chat-input"
+          id="chat-input"
+          maxLength={MAX_MESSAGE_LENGTH}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder={t.placeholder}
+          ref={input}
+          value={draft}
+        />
+        <button
+          className="chat-send"
+          disabled={pending || !draft.trim()}
+          type="submit"
+        >
+          {t.send}
+        </button>
+      </form>
+    </Window>
   );
 };
