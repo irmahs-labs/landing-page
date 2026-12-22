@@ -15,13 +15,15 @@ import { holikaDahan, indianDay, keptOn, sankranti, tithiSpan } from "./hindu";
 import type { Observance, TithiOf } from "./hindu";
 import { festivalsIn } from "./sky/buddhist-calendar";
 import type { FestivalId } from "./sky/buddhist-calendar";
-import { keyOf } from "./sky/time";
+import { keyOf, weekdayOf } from "./sky/time";
 
 /**
- * The festivals the calendar can show, in groups a visitor adds: by region
- * where a festival is a people's (East Asian, Latin American…), by faith
- * where it is a religion's (Islamic, Jewish, Christian). A festival many
- * countries keep is one entry, with each country's own name for it.
+ * The festivals the calendar can show, in groups a visitor adds. Where one
+ * goes, by the first of these that fits: a religion's own festival with its
+ * religion; one of a country or a part of the world with its region; one kept
+ * all over with the cultural traditions; and one that is mostly for the shops
+ * by now with the commercial holidays. A festival many countries keep is one
+ * entry, with each country's own name for it.
  *
  * Names are as they are said where the festival is kept, in Latin letters
  * the English or French way, with the name in its own script beside it.
@@ -32,15 +34,20 @@ import { keyOf } from "./sky/time";
 export type Words = Record<Language, string>;
 
 export type GroupId =
-  | "east-asia"
-  | "southeast-asia"
-  | "south-asia"
+  | "buddhist"
+  | "christian"
+  | "hindu"
   | "islamic"
   | "jewish"
-  | "christian"
-  | "latin-america"
-  | "nowruz"
-  | "africa";
+  | "orthodox"
+  | "sikh"
+  | "taoist"
+  | "atheist"
+  | "region-asia"
+  | "region-latin-america"
+  | "region-africa"
+  | "commercial"
+  | "cultural";
 
 /** What a country calls a festival it shares: "Seollal", 설날, in Korea. */
 export interface LocalName {
@@ -52,6 +59,8 @@ export interface LocalName {
 export interface Festival {
   id: string;
   group: GroupId;
+  /** A second calendar it shows in: Christmas is the shops' too. */
+  alsoIn?: GroupId;
   emoji: string;
   /** Its name, as said where it is kept, or a shared name for one many places keep. */
   name: Words;
@@ -62,6 +71,8 @@ export interface Festival {
   countries: readonly string[];
   local?: readonly LocalName[];
   note?: Words;
+  /** Other countries keep it on another day: this is the one in France. */
+  frenchDate?: boolean;
   /** Its days in a Gregorian year: usually one span, none or two for a shorter calendar's. */
   spans: (year: number) => readonly Span[];
 }
@@ -106,6 +117,21 @@ const fromEaster =
     spanOf(shift((orthodox ? orthodoxEaster : easter)(year), offset), days),
   ];
 
+/** The nth Sunday (0) to Saturday (6) of a month. */
+const nthWeekday = (
+  year: number,
+  month: number,
+  weekday: number,
+  n: number
+) => {
+  const first = keyOf(year, month, 1);
+
+  return shift(first, ((weekday - weekdayOf(first) + 7) % 7) + (n - 1) * 7);
+};
+
+/** Thanksgiving in the United States: the fourth Thursday of November. */
+const thanksgiving = (year: number) => nthWeekday(year, 11, 4, 4);
+
 /** A tithi of a Hindu lunar month, on the day it holds at `at`. */
 const hindu =
   (tithi: TithiOf, at: Observance, days = 1) =>
@@ -146,6 +172,12 @@ const ramadan = (year: number) =>
   });
 
 // ── Who keeps them ──
+
+/** Countries where Taoist gods have temples and festivals. */
+const TAOIST = ["CN", "MY", "SG"];
+
+/** Countries with the largest Sikh communities. */
+const SIKH = ["IN", "CA", "GB", "US", "AU"];
 
 /** Countries where most people are Muslim. */
 const MUSLIM = [
@@ -256,7 +288,7 @@ const cambodian = (): Festival[] =>
       about: words(en, fr),
       countries: ["KH"],
       emoji,
-      group: "southeast-asia",
+      group: "buddhist",
       id,
       name: words(name),
       script,
@@ -275,7 +307,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["CN", "KR", "KP", "VN", "SG", "MY", "ID", "BN", "PH"],
     emoji: "🧧",
-    group: "east-asia",
+    group: "region-asia",
     id: "lunar-new-year",
     local: [
       {
@@ -296,7 +328,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["CN", "KR", "VN", "SG", "MY"],
     emoji: "🏮",
-    group: "east-asia",
+    group: "region-asia",
     id: "lantern-festival",
     local: [
       { countries: ["CN", "SG", "MY"], name: "Yuánxiāo jié", script: "元宵节" },
@@ -313,7 +345,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["CN"],
     emoji: "🌿",
-    group: "east-asia",
+    group: "region-asia",
     id: "qingming",
     name: words("Qīngmíng"),
     script: "清明节",
@@ -330,7 +362,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["CN", "KR", "VN", "SG", "MY"],
     emoji: "🐉",
-    group: "east-asia",
+    group: "region-asia",
     id: "dragon-boat",
     local: [
       { countries: ["CN", "SG", "MY"], name: "Duānwǔ jié", script: "端午节" },
@@ -347,7 +379,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["CN", "KR"],
     emoji: "🌌",
-    group: "east-asia",
+    group: "region-asia",
     id: "qixi",
     local: [
       { countries: ["CN"], name: "Qīxī", script: "七夕" },
@@ -357,13 +389,14 @@ export const FESTIVALS: readonly Festival[] = [
     spans: chinese(7, 7),
   },
   {
+    alsoIn: "buddhist",
     about: words(
       "The gates of the underworld open: offerings and paper money are burnt for wandering spirits.",
       "Les portes de l’au-delà s’ouvrent : on brûle offrandes et papier-monnaie pour les esprits errants."
     ),
     countries: ["CN", "VN", "SG", "MY"],
     emoji: "👻",
-    group: "east-asia",
+    group: "taoist",
     id: "ghost-festival",
     local: [
       {
@@ -383,7 +416,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["CN", "KR", "KP", "VN", "JP", "SG", "MY"],
     emoji: "🥮",
-    group: "east-asia",
+    group: "region-asia",
     id: "mid-autumn",
     local: [
       { countries: ["CN", "SG", "MY"], name: "Zhōngqiū jié", script: "中秋节" },
@@ -401,7 +434,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["JP"],
     emoji: "🎍",
-    group: "east-asia",
+    group: "region-asia",
     id: "shogatsu",
     name: words("Shōgatsu"),
     script: "正月",
@@ -414,7 +447,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["JP"],
     emoji: "🎎",
-    group: "east-asia",
+    group: "region-asia",
     id: "hinamatsuri",
     name: words("Hinamatsuri"),
     script: "ひな祭り",
@@ -427,7 +460,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["JP"],
     emoji: "🎋",
-    group: "east-asia",
+    group: "region-asia",
     id: "tanabata",
     name: words("Tanabata"),
     script: "七夕",
@@ -440,7 +473,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["JP"],
     emoji: "🏮",
-    group: "east-asia",
+    group: "buddhist",
     id: "obon",
     name: words("Obon"),
     note: words(
@@ -457,7 +490,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["MN"],
     emoji: "🏹",
-    group: "east-asia",
+    group: "region-asia",
     id: "naadam",
     name: words("Naadam"),
     script: "Наадам",
@@ -472,7 +505,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["KH", "TH", "LA", "MM"],
     emoji: "💦",
-    group: "southeast-asia",
+    group: "buddhist",
     id: "khmer-new-year",
     local: [
       { countries: ["KH"], name: "Choul Chnam Thmey", script: "ចូលឆ្នាំថ្មី" },
@@ -506,7 +539,7 @@ export const FESTIVALS: readonly Festival[] = [
       "VN",
     ],
     emoji: "☸️",
-    group: "southeast-asia",
+    group: "buddhist",
     id: "vesak",
     local: [
       { countries: ["KH"], name: "Visak Bochea", script: "វិសាខបូជា" },
@@ -529,7 +562,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["KH", "TH", "LA"],
     emoji: "🕯️",
-    group: "southeast-asia",
+    group: "buddhist",
     id: "meak-bochea",
     local: [
       { countries: ["KH"], name: "Meak Bochea", script: "មាឃបូជា" },
@@ -545,7 +578,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["TH", "MM"],
     emoji: "🪷",
-    group: "southeast-asia",
+    group: "buddhist",
     id: "loi-krathong",
     local: [
       { countries: ["TH"], name: "Loi Krathong", script: "ลอยกระทง" },
@@ -563,7 +596,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: [...HINDU, "LK", "MY", "SG"],
     emoji: "🪔",
-    group: "south-asia",
+    group: "hindu",
     id: "diwali",
     local: [
       {
@@ -585,7 +618,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: HINDU,
     emoji: "🎨",
-    group: "south-asia",
+    group: "hindu",
     id: "holi",
     local: [
       { countries: ["IN", "NP", "MU", "FJ"], name: "Holī", script: "होली" },
@@ -606,7 +639,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["IN", "NP", "MU"],
     emoji: "🔱",
-    group: "south-asia",
+    group: "hindu",
     id: "maha-shivaratri",
     name: words("Mahā Śivarātri", "Maha Shivaratri"),
     script: "महाशिवरात्रि",
@@ -619,7 +652,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["IN", "NP"],
     emoji: "💃",
-    group: "south-asia",
+    group: "hindu",
     id: "navaratri",
     local: [
       { countries: ["IN"], name: "Navarātri", script: "नवरात्रि" },
@@ -636,7 +669,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["IN", "BD"],
     emoji: "🙏",
-    group: "south-asia",
+    group: "hindu",
     id: "durga-puja",
     name: words("Durgā Pūjā", "Durga Puja"),
     script: "দুর্গাপূজা",
@@ -649,7 +682,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["IN", "NP", "BD"],
     emoji: "🏹",
-    group: "south-asia",
+    group: "hindu",
     id: "dussehra",
     local: [
       { countries: ["IN"], name: "Dashahrā", script: "दशहरा" },
@@ -667,7 +700,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["IN", "NP", "MU"],
     emoji: "🧵",
-    group: "south-asia",
+    group: "hindu",
     id: "raksha-bandhan",
     local: [
       { countries: ["IN", "MU"], name: "Rakṣā Bandhan", script: "रक्षा बन्धन" },
@@ -684,7 +717,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["IN", "NP", "BD"],
     emoji: "🦚",
-    group: "south-asia",
+    group: "hindu",
     id: "janmashtami",
     name: words("Janmāṣṭamī", "Janmashtami"),
     script: "जन्माष्टमी",
@@ -697,7 +730,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["IN", "MU"],
     emoji: "🐘",
-    group: "south-asia",
+    group: "hindu",
     id: "ganesh-chaturthi",
     name: words("Gaṇeśa Caturthī", "Ganesh Chaturthi"),
     script: "गणेश चतुर्थी",
@@ -710,7 +743,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["IN", "NP", "LK", "MY", "SG"],
     emoji: "🪁",
-    group: "south-asia",
+    group: "hindu",
     id: "makar-sankranti",
     local: [
       { countries: ["IN"], name: "Makar Saṅkrānti", script: "मकर संक्रान्ति" },
@@ -731,7 +764,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["IN", "NP", "LK", "BD"],
     emoji: "🌾",
-    group: "south-asia",
+    group: "region-asia",
     id: "solar-new-year",
     local: [
       { countries: ["IN"], name: "Vaisākhī", script: "ਵਿਸਾਖੀ" },
@@ -746,6 +779,172 @@ export const FESTIVALS: readonly Festival[] = [
       "Le Bangladesh le fête le 14 avril chaque année."
     ),
     spans: solar(0),
+  },
+
+  // Sikh
+  {
+    about: words(
+      "The day in 1699 Guru Gobind Singh founded the Khalsa: processions, hymns and free meals for all.",
+      "Le jour de 1699 où Guru Gobind Singh fonda le Khalsa : processions, hymnes et repas offerts à tous."
+    ),
+    countries: SIKH,
+    emoji: "🌾",
+    group: "sikh",
+    id: "vaisakhi",
+    name: words("Vaisākhī", "Vaisakhi"),
+    script: "ਵਿਸਾਖੀ",
+    spans: solar(0),
+  },
+  {
+    about: words(
+      "The birthday of Guru Nanak, the first Guru: the scripture read through without a pause, hymns before dawn and shared meals.",
+      "L’anniversaire de Guru Nanak, le premier Guru : lecture ininterrompue des Écritures, hymnes avant l’aube et repas partagés."
+    ),
+    countries: SIKH,
+    emoji: "🙏",
+    group: "sikh",
+    id: "guru-nanak-gurpurab",
+    name: words("Gurū Nānak Gurpurab", "Gurpurab de Guru Nanak"),
+    script: "ਗੁਰੂ ਨਾਨਕ ਗੁਰਪੁਰਬ",
+    spans: hindu({ month: "Kartika", tithi: 15, waxing: true }, "sunrise"),
+  },
+  {
+    about: words(
+      "The day of freedom: Guru Hargobind left prison with fifty-two princes, and the Golden Temple is lit with lamps.",
+      "Le jour de la liberté : Guru Hargobind sortit de prison avec cinquante-deux princes, et le Temple d’or s’illumine de lampes."
+    ),
+    countries: SIKH,
+    emoji: "🎆",
+    group: "sikh",
+    id: "bandi-chhor-divas",
+    name: words("Bandī Chhoṛ Divas", "Bandi Chhor Divas"),
+    script: "ਬੰਦੀ ਛੋੜ ਦਿਵਸ",
+    spans: hindu({ month: "Ashvin", tithi: 15, waxing: false }, "evening"),
+  },
+  {
+    about: words(
+      "Three days of martial arts, horse riding and poetry at Anandpur Sahib, begun by Guru Gobind Singh.",
+      "Trois jours d’arts martiaux, de cavalcades et de poésie à Anandpur Sahib, institués par Guru Gobind Singh."
+    ),
+    countries: ["IN"],
+    emoji: "🐎",
+    group: "sikh",
+    id: "hola-mohalla",
+    name: words("Holā Mahallā", "Hola Mohalla"),
+    script: "ਹੋਲਾ ਮਹੱਲਾ",
+    spans: (year) => {
+      const eve = holikaDahan(year);
+
+      return eve ? [spanOf(shift(eve, 1), 3)] : [];
+    },
+  },
+
+  // Taoist
+  {
+    about: words(
+      "The birthday of the ruler of Heaven: tables of fruit, sugar cane and incense set out from midnight.",
+      "L’anniversaire du souverain du Ciel : tables de fruits, de canne à sucre et d’encens dressées dès minuit."
+    ),
+    countries: TAOIST,
+    emoji: "🍊",
+    group: "taoist",
+    id: "jade-emperor",
+    name: words(
+      "Jade Emperor’s Birthday",
+      "Anniversaire de l’Empereur de jade"
+    ),
+    script: "玉皇诞",
+    spans: chinese(1, 9),
+  },
+  {
+    about: words(
+      "The birthday of the sage of the Dao De Jing, who rode off west on a water buffalo.",
+      "L’anniversaire du sage du Dao De Jing, parti vers l’ouest sur un buffle."
+    ),
+    countries: TAOIST,
+    emoji: "🐃",
+    group: "taoist",
+    id: "laozi",
+    name: words("Laozi’s Birthday", "Anniversaire de Laozi"),
+    script: "老君诞",
+    spans: chinese(2, 15),
+  },
+  {
+    about: words(
+      "The birthday of the goddess of the sea, who watches over sailors: processions, drums and firecrackers.",
+      "L’anniversaire de la déesse de la mer, qui veille sur les marins : processions, tambours et pétards."
+    ),
+    countries: TAOIST,
+    emoji: "🌊",
+    group: "taoist",
+    id: "mazu",
+    name: words("Mazu’s Birthday", "Anniversaire de Mazu"),
+    script: "妈祖诞",
+    spans: chinese(3, 23),
+  },
+  {
+    about: words(
+      "Nine days for the nine star gods of the Northern Dipper: white clothes, vegetarian food and processions.",
+      "Neuf jours pour les neuf dieux-étoiles de la Grande Ourse : habits blancs, repas végétariens et processions."
+    ),
+    countries: ["MY", "SG", "TH"],
+    emoji: "🌟",
+    group: "taoist",
+    id: "nine-emperor-gods",
+    name: words("Nine Emperor Gods Festival", "Fête des neuf Empereurs-dieux"),
+    script: "九皇爷诞",
+    spans: chinese(9, 1, 9),
+  },
+  {
+    about: words(
+      "The Water Official’s day, when he comes down to lift misfortune away.",
+      "Le jour du Souverain de l’Eau, qui descend écarter les malheurs."
+    ),
+    countries: TAOIST,
+    emoji: "💧",
+    group: "taoist",
+    id: "xiayuan",
+    name: words("Xiàyuán", "Xiayuan"),
+    script: "下元节",
+    spans: chinese(10, 15),
+  },
+
+  // Atheist and humanist
+  {
+    about: words(
+      "Charles Darwin’s birthday: a day for science, curiosity and evolution.",
+      "L’anniversaire de Charles Darwin : une journée pour la science, la curiosité et l’évolution."
+    ),
+    countries: [],
+    emoji: "🧬",
+    group: "atheist",
+    id: "darwin-day",
+    name: words("Darwin Day", "Journée Darwin"),
+    spans: fixed(2, 12),
+  },
+  {
+    about: words(
+      "A day for humanism: a good life led by reason and kindness, without gods.",
+      "Une journée pour l’humanisme : une vie bonne, guidée par la raison et la bienveillance, sans dieux."
+    ),
+    countries: [],
+    emoji: "🤝",
+    group: "atheist",
+    id: "world-humanist-day",
+    name: words("World Humanist Day", "Journée mondiale de l’humanisme"),
+    spans: fixed(6, 21),
+  },
+  {
+    about: words(
+      "A winter celebration of reason, compassion and hope, begun in New Jersey in 2001.",
+      "Une fête d’hiver de la raison, de la compassion et de l’espoir, née dans le New Jersey en 2001."
+    ),
+    countries: ["US"],
+    emoji: "💡",
+    group: "atheist",
+    id: "humanlight",
+    name: words("HumanLight", "HumanLight"),
+    spans: fixed(12, 23),
   },
 
   // Islamic
@@ -1140,6 +1339,7 @@ export const FESTIVALS: readonly Festival[] = [
     spans: fixed(11, 1),
   },
   {
+    alsoIn: "commercial",
     about: words(
       "The birth of Jesus: midnight mass, a tree, presents and a feast.",
       "La naissance de Jésus : messe de minuit, sapin, cadeaux et réveillon."
@@ -1160,7 +1360,7 @@ export const FESTIVALS: readonly Festival[] = [
       (country) => !["GR", "CY", "BG", "RO", "UA"].includes(country)
     ),
     emoji: "⭐",
-    group: "christian",
+    group: "orthodox",
     id: "orthodox-christmas",
     local: [
       { countries: ["RU", "BY"], name: "Rozhdestvo", script: "Рождество" },
@@ -1177,7 +1377,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ORTHODOX,
     emoji: "🥚",
-    group: "christian",
+    group: "orthodox",
     id: "orthodox-easter",
     local: [
       { countries: ["GR", "CY"], name: "Páscha", script: "Πάσχα" },
@@ -1188,6 +1388,210 @@ export const FESTIVALS: readonly Festival[] = [
     name: words("Orthodox Easter", "Pâques orthodoxe"),
     spans: fromEaster(0, 1, true),
   },
+  {
+    about: words(
+      "The day of the crucifixion by the old calendar: a flower-covered bier carried through the streets by candlelight.",
+      "Le jour de la crucifixion selon l’ancien calendrier : un tombeau fleuri porté dans les rues à la lueur des bougies."
+    ),
+    countries: ORTHODOX,
+    emoji: "☦️",
+    group: "orthodox",
+    id: "orthodox-good-friday",
+    name: words("Orthodox Good Friday", "Vendredi saint orthodoxe"),
+    spans: fromEaster(-2, 1, true),
+  },
+  {
+    about: words(
+      "Fifty days after Orthodox Easter: churches filled with green branches and fresh grass.",
+      "Cinquante jours après la Pâque orthodoxe : des églises pleines de branches vertes et d’herbe fraîche."
+    ),
+    countries: ORTHODOX,
+    emoji: "🌿",
+    group: "orthodox",
+    id: "orthodox-pentecost",
+    name: words("Orthodox Pentecost", "Pentecôte orthodoxe"),
+    spans: fromEaster(49, 1, true),
+  },
+
+  // Saints' days that became everyone's
+  {
+    about: words(
+      "The day of love: cards, flowers and chocolates for a sweetheart.",
+      "La fête des amoureux : cartes, fleurs et chocolats."
+    ),
+    countries: [],
+    emoji: "💘",
+    group: "commercial",
+    id: "valentines-day",
+    name: words("Valentine’s Day", "Saint-Valentin"),
+    spans: fixed(2, 14),
+  },
+  {
+    about: words(
+      "Ireland’s day, for its patron saint: parades, music, shamrocks and green everywhere.",
+      "La fête de l’Irlande et de son saint patron : défilés, musique, trèfles et du vert partout."
+    ),
+    countries: ["IE", "GB", "US", "CA", "AU"],
+    emoji: "☘️",
+    group: "cultural",
+    id: "st-patricks-day",
+    name: words("St. Patrick’s Day", "Saint-Patrick"),
+    spans: fixed(3, 17),
+  },
+
+  // Popular and commercial
+  {
+    about: words(
+      "The first day of the year: resolutions, wishes and a late morning after the fireworks.",
+      "Le premier jour de l’année : bonnes résolutions, vœux et grasse matinée après les feux d’artifice."
+    ),
+    countries: [],
+    emoji: "🥂",
+    group: "cultural",
+    id: "new-years-day",
+    name: words("New Year’s Day", "Jour de l’An"),
+    spans: fixed(1, 1),
+  },
+  {
+    about: words(
+      "The night of costumes, carved pumpkins and trick-or-treating.",
+      "La nuit des déguisements, des citrouilles creusées et des bonbons."
+    ),
+    countries: [],
+    emoji: "🎃",
+    group: "commercial",
+    id: "halloween",
+    name: words("Halloween", "Halloween"),
+    spans: fixed(10, 31),
+  },
+  {
+    about: words(
+      "Flowers, cards and breakfast in bed for mothers: the last Sunday of May, or the first of June when that is Pentecost.",
+      "Colliers de nouilles et bouquets pour les mamans : le dernier dimanche de mai, ou le premier de juin si c’est la Pentecôte."
+    ),
+    countries: ["FR"],
+    emoji: "💐",
+    frenchDate: true,
+    group: "commercial",
+    id: "mothers-day",
+    name: words("Mother’s Day", "Fête des mères"),
+    spans: (year) => {
+      const last = shift(nthWeekday(year, 6, 0, 1), -7);
+
+      return [spanOf(last === shift(easter(year), 49) ? shift(last, 7) : last)];
+    },
+  },
+  {
+    about: words(
+      "A day for fathers, on the third Sunday of June.",
+      "La journée des papas, le troisième dimanche de juin."
+    ),
+    countries: ["US", "CA", "GB", "FR", "IE", "JP", "IN"],
+    emoji: "👔",
+    frenchDate: true,
+    group: "commercial",
+    id: "fathers-day",
+    name: words("Father’s Day", "Fête des pères"),
+    spans: (year) => [spanOf(nthWeekday(year, 6, 0, 3))],
+  },
+  {
+    about: words(
+      "A day for grandmothers, on the first Sunday of March.",
+      "La journée des mamies, le premier dimanche de mars."
+    ),
+    countries: ["FR"],
+    emoji: "👵",
+    frenchDate: true,
+    group: "commercial",
+    id: "grandmothers-day",
+    name: words("Grandma’s Day", "Fête des grands-mères"),
+    spans: (year) => [spanOf(nthWeekday(year, 3, 0, 1))],
+  },
+  {
+    about: words(
+      "A day for grandfathers, on the first Sunday of October.",
+      "La journée des papis, le premier dimanche d’octobre."
+    ),
+    countries: ["FR"],
+    emoji: "👴",
+    frenchDate: true,
+    group: "commercial",
+    id: "grandfathers-day",
+    name: words("Grandpa’s Day", "Fête des grands-pères"),
+    spans: (year) => [spanOf(nthWeekday(year, 10, 0, 1))],
+  },
+  {
+    about: words(
+      "Turkey, pumpkin pie and thanks for the harvest, on the second Monday of October.",
+      "Dinde, tarte à la citrouille et mercis pour la récolte, le deuxième lundi d’octobre."
+    ),
+    countries: ["CA"],
+    emoji: "🍁",
+    group: "commercial",
+    id: "canadian-thanksgiving",
+    name: words("Canadian Thanksgiving", "Thanksgiving canadien"),
+    spans: (year) => [spanOf(nthWeekday(year, 10, 1, 2))],
+  },
+  {
+    about: words(
+      "China’s day for single people, 11/11, which became the world’s biggest shopping day.",
+      "La fête chinoise des célibataires, le 11/11, devenue la plus grande journée d’achats au monde."
+    ),
+    countries: ["CN"],
+    emoji: "🛒",
+    group: "commercial",
+    id: "singles-day",
+    name: words("Singles’ Day", "Fête des célibataires"),
+    spans: fixed(11, 11),
+  },
+  {
+    about: words(
+      "Turkey, family and thanks, on the fourth Thursday of November.",
+      "Dinde, famille et gratitude, le quatrième jeudi de novembre."
+    ),
+    countries: ["US"],
+    emoji: "🦃",
+    group: "commercial",
+    id: "thanksgiving",
+    name: words("Thanksgiving", "Thanksgiving"),
+    spans: (year) => [spanOf(thanksgiving(year))],
+  },
+  {
+    about: words(
+      "The day after Thanksgiving, when the Christmas sales begin.",
+      "Le lendemain de Thanksgiving, quand commencent les promotions de Noël."
+    ),
+    countries: [],
+    emoji: "🏷️",
+    group: "commercial",
+    id: "black-friday",
+    name: words("Black Friday", "Black Friday"),
+    spans: (year) => [spanOf(shift(thanksgiving(year), 1))],
+  },
+  {
+    about: words(
+      "The Monday after Thanksgiving, when the sales move online.",
+      "Le lundi après Thanksgiving, quand les promotions passent en ligne."
+    ),
+    countries: [],
+    emoji: "💻",
+    group: "commercial",
+    id: "cyber-monday",
+    name: words("Cyber Monday", "Cyber Monday"),
+    spans: (year) => [spanOf(shift(thanksgiving(year), 4))],
+  },
+  {
+    about: words(
+      "The day after Christmas: leftovers, football and the sales.",
+      "Le lendemain de Noël : les restes, le football et les soldes."
+    ),
+    countries: ["GB", "IE", "CA", "AU", "NZ"],
+    emoji: "🎁",
+    group: "commercial",
+    id: "boxing-day",
+    name: words("Boxing Day", "Boxing Day"),
+    spans: fixed(12, 26),
+  },
 
   // Latin American
   {
@@ -1197,7 +1601,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["MX", "PE", "BO"],
     emoji: "🕯️",
-    group: "latin-america",
+    group: "christian",
     id: "candelaria",
     name: words("Día de la Candelaria"),
     spans: fixed(2, 2),
@@ -1209,7 +1613,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["BR", "BO", "UY", "AR", "CO", "PA", "DO", "HT", "TT"],
     emoji: "🎭",
-    group: "latin-america",
+    group: "region-latin-america",
     id: "carnaval",
     name: words("Carnaval"),
     spans: fromEaster(-50, 4),
@@ -1221,7 +1625,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["PE", "BO", "EC"],
     emoji: "☀️",
-    group: "latin-america",
+    group: "region-latin-america",
     id: "inti-raymi",
     name: words("Inti Raymi"),
     spans: fixed(6, 24),
@@ -1233,7 +1637,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["BR"],
     emoji: "🔥",
-    group: "latin-america",
+    group: "christian",
     id: "festa-junina",
     name: words("Festa Junina, São João"),
     spans: fixed(6, 24),
@@ -1244,8 +1648,8 @@ export const FESTIVALS: readonly Festival[] = [
       "Les fêtes nationales du Chili : fondas, empanadas, cueca et cerfs-volants."
     ),
     countries: ["CL"],
-    emoji: "🇨🇱",
-    group: "latin-america",
+    emoji: "🪁",
+    group: "region-latin-america",
     id: "fiestas-patrias",
     name: words("Fiestas Patrias"),
     spans: fixed(9, 18, 2),
@@ -1257,7 +1661,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["MX", "GT", "BO", "EC", "PE", "HN", "SV", "NI", "BR"],
     emoji: "💀",
-    group: "latin-america",
+    group: "region-latin-america",
     id: "dia-de-muertos",
     local: [
       { countries: ["MX", "HN", "SV", "NI"], name: "Día de los Muertos" },
@@ -1275,7 +1679,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["MX"],
     emoji: "🌹",
-    group: "latin-america",
+    group: "christian",
     id: "guadalupe",
     name: words("Día de la Virgen de Guadalupe"),
     spans: fixed(12, 12),
@@ -1287,7 +1691,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["MX", "GT", "HN", "SV", "NI"],
     emoji: "🪅",
-    group: "latin-america",
+    group: "christian",
     id: "las-posadas",
     name: words("Las Posadas"),
     spans: fixed(12, 16, 9),
@@ -1313,7 +1717,7 @@ export const FESTIVALS: readonly Festival[] = [
       "AL",
     ],
     emoji: "🌱",
-    group: "nowruz",
+    group: "region-asia",
     id: "nowruz",
     local: [
       { countries: ["IR", "AF"], name: "Nowruz", script: "نوروز" },
@@ -1336,7 +1740,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["IR"],
     emoji: "🔥",
-    group: "nowruz",
+    group: "region-asia",
     id: "chaharshanbe-suri",
     name: words("Chaharshanbe Suri", "Tchaharchanbé Souri"),
     script: "چهارشنبه‌سوری",
@@ -1352,7 +1756,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["IR"],
     emoji: "🧺",
-    group: "nowruz",
+    group: "region-asia",
     id: "sizdah-bedar",
     name: words("Sizdah Bedar", "Sizdah Bedar"),
     script: "سیزده‌بدر",
@@ -1365,7 +1769,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["IR", "AF", "TJ"],
     emoji: "🍉",
-    group: "nowruz",
+    group: "region-asia",
     id: "yalda",
     local: [
       { countries: ["IR", "TJ"], name: "Shab-e Yalda", script: "شب یلدا" },
@@ -1384,7 +1788,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["ET", "ER"],
     emoji: "🎄",
-    group: "africa",
+    group: "orthodox",
     id: "genna",
     name: words("Genna"),
     script: "ገና",
@@ -1397,7 +1801,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["DZ", "MA", "LY"],
     emoji: "🌾",
-    group: "africa",
+    group: "region-africa",
     id: "yennayer",
     name: words("Yennayer"),
     note: words(
@@ -1414,7 +1818,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["ET", "ER"],
     emoji: "💧",
-    group: "africa",
+    group: "orthodox",
     id: "timkat",
     name: words("Timkat", "Timkat"),
     script: "ጥምቀት",
@@ -1427,7 +1831,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["EG"],
     emoji: "🌸",
-    group: "africa",
+    group: "region-africa",
     id: "sham-el-nessim",
     name: words("Shamm an-Nasīm", "Cham el-Nessim"),
     script: "شم النسيم",
@@ -1440,7 +1844,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["ET", "ER"],
     emoji: "🌼",
-    group: "africa",
+    group: "region-africa",
     id: "enkutatash",
     name: words("Enkutatash", "Enkoutatash"),
     script: "እንቁጣጣሽ",
@@ -1453,7 +1857,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["ET", "ER"],
     emoji: "🔥",
-    group: "africa",
+    group: "orthodox",
     id: "meskel",
     name: words("Meskel", "Meskel"),
     script: "መስቀል",
@@ -1466,7 +1870,7 @@ export const FESTIVALS: readonly Festival[] = [
     ),
     countries: ["US"],
     emoji: "🕯️",
-    group: "africa",
+    group: "cultural",
     id: "kwanzaa",
     name: words("Kwanzaa"),
     spans: fixed(12, 26, 7),
@@ -1493,7 +1897,10 @@ export const occasionsIn = (
   const first = keyOf(year, month, 1);
   const last = keyOf(year, month, 31);
 
-  return FESTIVALS.filter((festival) => groups.has(festival.group))
+  return FESTIVALS.filter(
+    ({ alsoIn, group }) =>
+      groups.has(group) || (alsoIn !== undefined && groups.has(alsoIn))
+  )
     .flatMap((festival) =>
       [year - 1, year].flatMap((y) =>
         festival.spans(y).map((span) => ({ ...span, festival }))

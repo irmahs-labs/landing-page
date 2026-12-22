@@ -44,6 +44,7 @@ const COPY = {
     calendars: "Calendars",
     choose: "Pick your calendars",
     done: "done",
+    frenchDate: "French date",
     label: "Festival calendar",
     next: "Next month",
     page: (n: number, of: number) => `Page ${n} of ${of}`,
@@ -57,6 +58,7 @@ const COPY = {
     calendars: "Calendriers",
     choose: "Choisir vos calendriers",
     done: "fini",
+    frenchDate: "date française",
     label: "Calendrier des fêtes",
     next: "Mois suivant",
     page: (n: number, of: number) => `Page ${n} sur ${of}`,
@@ -109,11 +111,17 @@ const OccasionRow = ({ occasion }: { occasion: Occasion }) => {
         {festival.emoji}
       </span>
       <span className="cal-item__text">
-        <span className="cal-item__name">{name}</span>
+        <span className="cal-item__name">
+          {name}
+          {festival.frenchDate ? "*" : ""}
+        </span>
         <span className="cal-item__when">
           {start === end
             ? formatDay(start, SHORT)
             : `${formatDay(start)} – ${formatDay(end)}`}
+          {festival.frenchDate ? (
+            <small className="cal-item__note">*{t.frenchDate}</small>
+          ) : null}
         </span>
       </span>
       <button

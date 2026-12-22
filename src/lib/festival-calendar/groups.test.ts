@@ -5,7 +5,6 @@ import {
   CALENDARS,
   DEFAULT_CALENDARS,
   calendarsFrom,
-  flagOf,
   toggleCalendar,
 } from "./groups";
 
@@ -38,22 +37,28 @@ describe("the calendars", () => {
     );
   });
 
-  it("adds and removes, keeping the offered order", () => {
-    expect(toggleCalendar(["islamic"], "africa")).toEqual([
-      "islamic",
-      "africa",
-    ]);
-    expect(toggleCalendar(["africa"], "islamic")).toEqual([
-      "islamic",
-      "africa",
-    ]);
-    expect(toggleCalendar(["islamic", "africa"], "islamic")).toEqual([
-      "africa",
+  it("turns the calendars there were before into where their festivals are now", () => {
+    expect(
+      calendarsFrom(JSON.stringify(["east-asia", "south-asia", "christian"]))
+    ).toEqual(["christian", "hindu", "region-asia"]);
+    expect(calendarsFrom(JSON.stringify(["africa"]))).toEqual([
+      "orthodox",
+      "region-africa",
+      "cultural",
     ]);
   });
 
-  it("draws a flag from a country code", () => {
-    expect(flagOf("KH")).toBe("🇰🇭");
-    expect(flagOf("MX")).toBe("🇲🇽");
+  it("adds and removes, keeping the offered order", () => {
+    expect(toggleCalendar(["islamic"], "cultural")).toEqual([
+      "islamic",
+      "cultural",
+    ]);
+    expect(toggleCalendar(["cultural"], "islamic")).toEqual([
+      "islamic",
+      "cultural",
+    ]);
+    expect(toggleCalendar(["islamic", "cultural"], "islamic")).toEqual([
+      "cultural",
+    ]);
   });
 });
