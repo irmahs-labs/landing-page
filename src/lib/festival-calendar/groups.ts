@@ -26,92 +26,40 @@ export const SECTIONS = [
 
 type SectionId = (typeof SECTIONS)[number]["id"];
 
+/** The calendars under one heading: id, emoji, and name in English and French. */
+const under = (
+  section: SectionId,
+  calendars: readonly (readonly [CalendarId, string, string, string])[]
+): CalendarKind[] =>
+  calendars.map(([id, emoji, en, fr]) => ({
+    emoji,
+    id,
+    name: { en, fr },
+    section,
+  }));
+
 /** Every calendar, in the order they are offered. */
 export const CALENDARS: readonly CalendarKind[] = [
-  {
-    emoji: "☸️",
-    id: "buddhist",
-    name: { en: "Buddhist", fr: "Bouddhisme" },
-    section: "belief",
-  },
-  {
-    emoji: "✝️",
-    id: "christian",
-    name: { en: "Christian", fr: "Christianisme" },
-    section: "belief",
-  },
-  {
-    emoji: "🕉️",
-    id: "hindu",
-    name: { en: "Hindu", fr: "Hindouisme" },
-    section: "belief",
-  },
-  {
-    emoji: "☪️",
-    id: "islamic",
-    name: { en: "Islamic", fr: "Islam" },
-    section: "belief",
-  },
-  {
-    emoji: "✡️",
-    id: "jewish",
-    name: { en: "Jewish", fr: "Judaïsme" },
-    section: "belief",
-  },
-  {
-    emoji: "☦️",
-    id: "orthodox",
-    name: { en: "Orthodox Christian", fr: "Christianisme orthodoxe" },
-    section: "belief",
-  },
-  {
-    emoji: "🪯",
-    id: "sikh",
-    name: { en: "Sikh", fr: "Sikhisme" },
-    section: "belief",
-  },
-  {
-    emoji: "☯️",
-    id: "taoist",
-    name: { en: "Taoist", fr: "Taoïsme" },
-    section: "belief",
-  },
-  {
-    emoji: "⚛️",
-    id: "atheist",
-    name: { en: "Atheist & humanist", fr: "Athéisme et humanisme" },
-    section: "belief",
-  },
-  {
-    emoji: "🌍",
-    id: "region-africa",
-    name: { en: "Africa", fr: "Afrique" },
-    section: "region",
-  },
-  {
-    emoji: "🌏",
-    id: "region-asia",
-    name: { en: "Asia", fr: "Asie" },
-    section: "region",
-  },
-  {
-    emoji: "🌎",
-    id: "region-latin-america",
-    name: { en: "Latin America", fr: "Amérique latine" },
-    section: "region",
-  },
-  {
-    emoji: "🎊",
-    id: "cultural",
-    name: { en: "Cultural traditions", fr: "Traditions culturelles" },
-    section: "everyone",
-  },
-  {
-    emoji: "🛍️",
-    id: "commercial",
-    name: { en: "Commercial holidays", fr: "Fêtes commerciales" },
-    section: "everyone",
-  },
+  ...under("belief", [
+    ["buddhist", "☸️", "Buddhist", "Bouddhisme"],
+    ["christian", "✝️", "Christian", "Christianisme"],
+    ["hindu", "🕉️", "Hindu", "Hindouisme"],
+    ["islamic", "☪️", "Islamic", "Islam"],
+    ["jewish", "✡️", "Jewish", "Judaïsme"],
+    ["orthodox", "☦️", "Orthodox Christian", "Christianisme orthodoxe"],
+    ["sikh", "🪯", "Sikh", "Sikhisme"],
+    ["taoist", "☯️", "Taoist", "Taoïsme"],
+    ["atheist", "⚛️", "Atheist & humanist", "Athéisme et humanisme"],
+  ]),
+  ...under("region", [
+    ["region-africa", "🌍", "Africa", "Afrique"],
+    ["region-asia", "🌏", "Asia", "Asie"],
+    ["region-latin-america", "🌎", "Latin America", "Amérique latine"],
+  ]),
+  ...under("everyone", [
+    ["cultural", "🎊", "Cultural traditions", "Traditions culturelles"],
+    ["commercial", "🛍️", "Commercial holidays", "Fêtes commerciales"],
+  ]),
 ];
 
 /** The calendars there were before, and the ones their festivals are in now. */
