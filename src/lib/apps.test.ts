@@ -64,6 +64,13 @@ describe("APPS", () => {
     expect(tools?.shot).toBe("/apps/tools.jpg");
   });
 
+  it("links Irma in Paris at its short address, its repo and screenshot by its full name", () => {
+    const paris = APPS.find((app) => app.name === "Irma in Paris");
+    expect(paris?.href).toBe("https://paris.irmahs.dev");
+    expect(paris?.deploys?.repo).toBe("irmahs-labs/irma-in-paris");
+    expect(paris?.shot).toBe("/apps/irma-in-paris.jpg");
+  });
+
   it("leaves the Album Cover Maker to Tools, where it moved", () => {
     expect(APPS.map((app) => app.href)).not.toContain(
       "https://album-cover-maker.irmahs.dev"

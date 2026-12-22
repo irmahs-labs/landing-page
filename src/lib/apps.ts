@@ -32,28 +32,34 @@ export interface AppLink {
 
 /**
  * An app on its own irmahs.dev subdomain: its repo in irmahs-labs, its
- * Deploy workflow and its screenshot all go by the same name
+ * Deploy workflow and its screenshot all go by the same name. `subdomain`
+ * is for an app whose address is shorter than that name.
  */
 const hosted = (
   slug: string,
-  app: Pick<AppLink, "desc" | "icon" | "name">
+  app: Pick<AppLink, "desc" | "icon" | "name">,
+  subdomain = slug
 ): AppLink => ({
   ...app,
   deploys: { repo: `irmahs-labs/${slug}`, workflow: "deploy.yml" },
-  href: `https://${slug}.irmahs.dev`,
+  href: `https://${subdomain}.irmahs.dev`,
   shot: `/apps/${slug}.jpg`,
 });
 
 export const APPS: readonly AppLink[] = [
-  hosted("irma-in-paris", {
-    desc: {
-      en: "Paris right now: the weather, the next train, and restaurant recommendations",
-      fr: "Paris en ce moment : la météo, le prochain train, et des restaurants recommandés",
+  hosted(
+    "irma-in-paris",
+    {
+      desc: {
+        en: "Paris right now: the weather, the next train, and restaurant recommendations",
+        fr: "Paris en ce moment : la météo, le prochain train, et des restaurants recommandés",
+      },
+      // The app's own logo: a little metro train, seen from the front
+      icon: "M7 3 H17 A3 3 0 0 1 20 6 V15 A3 3 0 0 1 17 18 H7 A3 3 0 0 1 4 15 V6 A3 3 0 0 1 7 3 Z M7 7 H17 V11 H7 Z M8 14.5 H8.01 M16 14.5 H16.01 M8 18 L6 21 M16 18 L18 21",
+      name: "Irma in Paris",
     },
-    // The app's own logo: a little metro train, seen from the front
-    icon: "M7 3 H17 A3 3 0 0 1 20 6 V15 A3 3 0 0 1 17 18 H7 A3 3 0 0 1 4 15 V6 A3 3 0 0 1 7 3 Z M7 7 H17 V11 H7 Z M8 14.5 H8.01 M16 14.5 H16.01 M8 18 L6 21 M16 18 L18 21",
-    name: "Irma in Paris",
-  }),
+    "paris"
+  ),
   hosted("realms", {
     desc: {
       en: "Worlds to step into: the Book of Shadows and the Court of Draconia",

@@ -2,6 +2,10 @@
 
 Every change to irmahs.dev, newest first, one entry per pull request. The release notes Tokkae announces on the page live in [`src/lib/changelog.ts`](src/lib/changelog.ts).
 
+## 22 December 2026
+
+- **#111 Irma in Paris at paris.irmahs.dev:** its tile in `launcher.exe` opens the app at its new, shorter address, and the legal pages, `llms.txt` and the CV's notes give it too. Its repo, its last deploy's date and its screenshot are still found under `irma-in-paris`: `hosted` in `src/lib/apps.ts` takes a subdomain for an app whose address isn't its repo's name.
+
 ## 19 December 2026
 
 - **#110 Fourteen weather icons:** the clock window draws the sky Open-Meteo reports instead of three icons for everything: clear, mostly clear, partly cloudy and showers each with a sun by day and a moon by night, and overcast, fog, drizzle, rain, snow and thunderstorms with one icon each. Before, snow, fog and overcast showed the sun behind a cloud, and drizzle had the thunderstorm's lightning. The icons were drawn with Astra, from Irma's brief, on a 24 × 24 grid in the old icons' outline and pastels; fog's mist bars are white and drizzle's dashes blue, inside the outline as the snowflakes are, so both show in Dark Matcha. `Weather` gains a `sky` (`src/lib/weather.ts`), a code it doesn't know shows the overcast cloud, and the icons live in `src/components/weather-icon.tsx`. Tokkae announces it ("the weather in fourteen icons").
