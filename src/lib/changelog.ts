@@ -15,6 +15,23 @@ export interface ChangelogEntry {
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     changes: [
+      "the calendars are sorted by religion, then by region, then the days everyone shares",
+      "new ones to pick: sikh, taoist, orthodox, humanist, and halloween, black friday & co",
+      "mother's, father's and grandparents' days are on their french dates, with a little star",
+    ],
+    date: "2026-12-22",
+    fr: {
+      changes: [
+        "les calendriers sont rangés par religion, puis par région, puis les jours que tout le monde partage",
+        "des nouveaux à choisir : sikhisme, taoïsme, orthodoxie, humanisme, et halloween, black friday et compagnie",
+        "les fêtes des mères, des pères et des grands-parents sont aux dates françaises, avec une petite étoile",
+      ],
+      title: "plus de fêtes dans le calendrier",
+    },
+    title: "more to celebrate in the calendar",
+  },
+  {
+    changes: [
       "the weather has its own icon for every sky now: fog, drizzle, snow, storms and all",
       "and a sun or a moon wherever the sky lets them peek through",
     ],

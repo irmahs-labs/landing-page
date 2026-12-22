@@ -1659,6 +1659,10 @@ button.account {
   font-size: 12px;
   color: var(--text-muted);
 }
+.cal-item__note {
+  margin-left: 8px;
+  font-size: 11px;
+}
 .ctl.cal-item__add {
   background-color: var(--panel);
 }

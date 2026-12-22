@@ -99,6 +99,13 @@ describe("SideWidget", () => {
     expect(screen.getByRole("heading", { name: "January 2027" })).toBeTruthy();
   });
 
+  it("marks a day whose date is the French one", () => {
+    localStorage.setItem("festival-calendars", JSON.stringify(["commercial"]));
+    render(<SideWidget now={new Date("2027-05-30T12:00:00")} />);
+    expect(screen.getByText("Mother’s Day*")).toBeTruthy();
+    expect(screen.getByText("*French date")).toBeTruthy();
+  });
+
   it("puts a dot for each page when the month has more than fit", () => {
     // Four lines fit; every calendar picked fills more than one page
     localStorage.setItem(
