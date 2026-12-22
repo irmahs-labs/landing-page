@@ -91,7 +91,7 @@ const en: Record<LegalSlug, LegalPage> = {
     sections: [
       {
         blocks: [
-          "irmahs.dev and its subdomains (pantry-spinner, realms, minigames, tools, irma-in-paris, alma-housila and auth) are published by Irma HS, a private individual, on a non-professional basis. Nothing is sold on these sites.",
+          "irmahs.dev and its subdomains (pantry-spinner, realms, minigames, tools, paris, alma-housila and auth) are published by Irma HS, a private individual, on a non-professional basis. Nothing is sold on these sites.",
           "As a non-professional publisher, Irma HS uses the right given by article 1-1 of French law n° 2004-575 of 21 June 2004 (LCEN) to publish only the host’s details below; her identity has been given to the host.",
           `Director of publication: Irma HS. Contact: ${MAIL}.`,
         ],
@@ -312,7 +312,7 @@ const fr: Record<LegalSlug, LegalPage> = {
     sections: [
       {
         blocks: [
-          "irmahs.dev et ses sous-domaines (pantry-spinner, realms, minigames, tools, irma-in-paris, alma-housila et auth) sont édités par Irma HS, personne physique, à titre non professionnel. Rien n’est vendu sur ces sites.",
+          "irmahs.dev et ses sous-domaines (pantry-spinner, realms, minigames, tools, paris, alma-housila et auth) sont édités par Irma HS, personne physique, à titre non professionnel. Rien n’est vendu sur ces sites.",
           "En tant qu’éditrice non professionnelle, Irma HS use du droit prévu à l’article 1-1 de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l’économie numérique (LCEN) de ne publier que les coordonnées de l’hébergeur ci-dessous ; son identité a été communiquée à l’hébergeur.",
           `Directrice de la publication : Irma HS. Contact : ${MAIL}.`,
         ],
