@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { easter, orthodoxEaster } from "./dates";
 import { FESTIVALS, occasionsIn } from "./festivals";
 import type { GroupId } from "./festivals";
+import { CALENDARS } from "./groups";
 
 const startsOf = (id: string, year: number) =>
   FESTIVALS.find((festival) => festival.id === id)
@@ -68,6 +69,38 @@ describe("the festivals' days", () => {
     ["carnaval", 2026, "2026-02-14"],
     ["nowruz", 2025, "2025-03-21"],
     ["nowruz", 2026, "2026-03-21"],
+    ["vaisakhi", 2025, "2025-04-14"],
+    ["vaisakhi", 2026, "2026-04-14"],
+    ["vaisakhi", 2027, "2027-04-14"],
+    ["guru-nanak-gurpurab", 2025, "2025-11-05"],
+    ["guru-nanak-gurpurab", 2026, "2026-11-24"],
+    ["guru-nanak-gurpurab", 2027, "2027-11-14"],
+    ["bandi-chhor-divas", 2026, "2026-11-08"],
+    ["bandi-chhor-divas", 2027, "2027-10-29"],
+    ["hola-mohalla", 2025, "2025-03-14"],
+    ["hola-mohalla", 2026, "2026-03-04"],
+    ["hola-mohalla", 2027, "2027-03-23"],
+    ["jade-emperor", 2026, "2026-02-25"],
+    ["mazu", 2026, "2026-05-09"],
+    ["nine-emperor-gods", 2026, "2026-10-10"],
+    ["orthodox-good-friday", 2026, "2026-04-10"],
+    ["orthodox-pentecost", 2026, "2026-05-31"],
+    ["valentines-day", 2027, "2027-02-14"],
+    ["st-patricks-day", 2027, "2027-03-17"],
+    ["halloween", 2026, "2026-10-31"],
+    ["mothers-day", 2026, "2026-05-31"],
+    // The last Sunday of May was Pentecost
+    ["mothers-day", 2023, "2023-06-04"],
+    ["grandmothers-day", 2026, "2026-03-01"],
+    ["grandfathers-day", 2026, "2026-10-04"],
+    ["fathers-day", 2026, "2026-06-21"],
+    ["canadian-thanksgiving", 2026, "2026-10-12"],
+    ["thanksgiving", 2026, "2026-11-26"],
+    ["thanksgiving", 2027, "2027-11-25"],
+    ["black-friday", 2026, "2026-11-27"],
+    ["cyber-monday", 2026, "2026-11-30"],
+    // The Monday after a Thanksgiving on the 28th is in December
+    ["cyber-monday", 2024, "2024-12-02"],
     ["chaharshanbe-suri", 2026, "2026-03-17"],
     ["yalda", 2025, "2025-12-21"],
     ["enkutatash", 2023, "2023-09-12"],
@@ -134,12 +167,18 @@ describe("the festivals' days", () => {
 
 const groups = (...ids: GroupId[]) => new Set(ids);
 
+/** Christmas 2026, as those calendars show it. */
+const christmas = (...ids: GroupId[]) =>
+  occasionsIn(2026, 12, groups(...ids)).filter(
+    ({ festival }) => festival.id === "christmas"
+  );
+
 describe("occasionsIn", () => {
   it("shows only the chosen groups' festivals, in order", () => {
     const november = occasionsIn(
       2026,
       11,
-      groups("south-asia", "latin-america")
+      groups("hindu", "region-latin-america")
     );
 
     expect(november.map((entry) => entry.festival.id)).toEqual([
@@ -148,8 +187,15 @@ describe("occasionsIn", () => {
     ]);
   });
 
+  it("shows Christmas with the Christian and the commercial calendars, once", () => {
+    expect(christmas("christian")).toHaveLength(1);
+    expect(christmas("commercial")).toHaveLength(1);
+    expect(christmas("christian", "commercial")).toHaveLength(1);
+    expect(christmas("jewish")).toHaveLength(0);
+  });
+
   it("keeps a festival that began the month before", () => {
-    const january = occasionsIn(2026, 1, groups("africa"));
+    const january = occasionsIn(2026, 1, groups("cultural"));
 
     expect(january[0]).toMatchObject({
       end: "2026-01-01",
@@ -161,5 +207,12 @@ describe("occasionsIn", () => {
   it("can find two of one festival in a year", () => {
     // The Islamic year is 11 days short: 1 Muharram fell twice in 2008.
     expect(startsOf("hijri-new-year", 2008)).toHaveLength(2);
+  });
+});
+
+describe("the emoji", () => {
+  // Some browsers show a flag as two letters
+  it.each([...FESTIVALS, ...CALENDARS])("is no flag for $id", ({ emoji }) => {
+    expect(emoji).not.toMatch(/\p{Regional_Indicator}/u);
   });
 });
