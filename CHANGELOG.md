@@ -4,6 +4,7 @@ Every change to irmahs.dev, newest first, one entry per pull request. The releas
 
 ## 22 December 2026
 
+- **#112 Shorter words for every app:** each tile in `launcher.exe` has one plain line, in English and French, that says what the app is without listing what is in it, so a new game or tool doesn't make it out of date. Each app's link preview says the same, and irmahs.dev's own is now "Irma Houver Sing, full-stack software engineer in Paris."
 - **#111 Irma in Paris at paris.irmahs.dev:** its tile in `launcher.exe` opens the app at its new, shorter address, and the legal pages, `llms.txt` and the CV's notes give it too. Its repo, its last deploy's date and its screenshot are still found under `irma-in-paris`: `hosted` in `src/lib/apps.ts` takes a subdomain for an app whose address isn't its repo's name.
 
 ## 19 December 2026
