@@ -68,14 +68,14 @@ describe("SideWidget", () => {
     // The Moon is always on: not one to pick
     expect(screen.queryByRole("button", { name: /Moon/u })).toBeNull();
     act(() => {
-      fireEvent.click(screen.getByRole("button", { name: /South Asian/u }));
-      fireEvent.click(screen.getByRole("button", { name: /East Asian/u }));
+      fireEvent.click(screen.getByRole("button", { name: /Hindu/u }));
+      fireEvent.click(screen.getByRole("button", { name: /Buddhist/u }));
     });
     fireEvent.click(screen.getByRole("button", { name: "done" }));
 
     expect(
       JSON.parse(localStorage.getItem("festival-calendars") ?? "")
-    ).toEqual(["east-asia", "south-asia"]);
+    ).toEqual(["buddhist", "hindu"]);
     expect(
       screen.getByRole("button", { name: /Add Dīwālī to your calendar/u })
     ).toBeTruthy();
@@ -103,7 +103,7 @@ describe("SideWidget", () => {
     // Four lines fit; every calendar picked fills more than one page
     localStorage.setItem(
       "festival-calendars",
-      JSON.stringify(["east-asia", "south-asia"])
+      JSON.stringify(["buddhist", "hindu"])
     );
     render(<SideWidget now={new Date("2026-11-01T12:00:00")} />);
 

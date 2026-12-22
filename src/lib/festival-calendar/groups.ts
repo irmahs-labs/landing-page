@@ -8,49 +8,121 @@ export type CalendarId = GroupId;
 
 export interface CalendarKind {
   id: CalendarId;
+  /** Never a flag: some browsers show those as letters */
   emoji: string;
   name: Words;
+  section: SectionId;
 }
+
+/** The headings the calendars are offered under, in order. */
+export const SECTIONS = [
+  {
+    id: "belief",
+    name: { en: "Religions & beliefs", fr: "Religions et convictions" },
+  },
+  { id: "region", name: { en: "Regions", fr: "Régions" } },
+  { id: "everyone", name: { en: "For everyone", fr: "Pour tout le monde" } },
+] as const satisfies readonly { id: string; name: Words }[];
+
+type SectionId = (typeof SECTIONS)[number]["id"];
 
 /** Every calendar, in the order they are offered. */
 export const CALENDARS: readonly CalendarKind[] = [
   {
-    emoji: "🧧",
-    id: "east-asia",
-    name: { en: "East Asian", fr: "Asie de l’Est" },
+    emoji: "☸️",
+    id: "buddhist",
+    name: { en: "Buddhist", fr: "Bouddhisme" },
+    section: "belief",
   },
-  {
-    emoji: "🛶",
-    id: "southeast-asia",
-    name: {
-      en: "Southeast Asian & Buddhist",
-      fr: "Asie du Sud-Est et bouddhisme",
-    },
-  },
-  {
-    emoji: "🪔",
-    id: "south-asia",
-    name: { en: "South Asian & Hindu", fr: "Asie du Sud et hindouisme" },
-  },
-  { emoji: "☪️", id: "islamic", name: { en: "Islamic", fr: "Islam" } },
-  { emoji: "🕎", id: "jewish", name: { en: "Jewish", fr: "Judaïsme" } },
   {
     emoji: "✝️",
     id: "christian",
     name: { en: "Christian", fr: "Christianisme" },
+    section: "belief",
   },
   {
-    emoji: "💀",
-    id: "latin-america",
-    name: { en: "Latin American", fr: "Amérique latine" },
+    emoji: "🕉️",
+    id: "hindu",
+    name: { en: "Hindu", fr: "Hindouisme" },
+    section: "belief",
   },
   {
-    emoji: "🌱",
-    id: "nowruz",
-    name: { en: "Persian & Nowruz", fr: "Perse et Norouz" },
+    emoji: "☪️",
+    id: "islamic",
+    name: { en: "Islamic", fr: "Islam" },
+    section: "belief",
   },
-  { emoji: "🌍", id: "africa", name: { en: "African", fr: "Afrique" } },
+  {
+    emoji: "✡️",
+    id: "jewish",
+    name: { en: "Jewish", fr: "Judaïsme" },
+    section: "belief",
+  },
+  {
+    emoji: "☦️",
+    id: "orthodox",
+    name: { en: "Orthodox Christian", fr: "Christianisme orthodoxe" },
+    section: "belief",
+  },
+  {
+    emoji: "🪯",
+    id: "sikh",
+    name: { en: "Sikh", fr: "Sikhisme" },
+    section: "belief",
+  },
+  {
+    emoji: "☯️",
+    id: "taoist",
+    name: { en: "Taoist", fr: "Taoïsme" },
+    section: "belief",
+  },
+  {
+    emoji: "⚛️",
+    id: "atheist",
+    name: { en: "Atheist & humanist", fr: "Athéisme et humanisme" },
+    section: "belief",
+  },
+  {
+    emoji: "🌍",
+    id: "region-africa",
+    name: { en: "Africa", fr: "Afrique" },
+    section: "region",
+  },
+  {
+    emoji: "🌏",
+    id: "region-asia",
+    name: { en: "Asia", fr: "Asie" },
+    section: "region",
+  },
+  {
+    emoji: "🌎",
+    id: "region-latin-america",
+    name: { en: "Latin America", fr: "Amérique latine" },
+    section: "region",
+  },
+  {
+    emoji: "🎊",
+    id: "cultural",
+    name: { en: "Cultural traditions", fr: "Traditions culturelles" },
+    section: "everyone",
+  },
+  {
+    emoji: "🛍️",
+    id: "commercial",
+    name: { en: "Commercial holidays", fr: "Fêtes commerciales" },
+    section: "everyone",
+  },
 ];
+
+/** The calendars there were before, and the ones their festivals are in now. */
+const BEFORE = {
+  africa: ["orthodox", "region-africa", "cultural"],
+  "east-asia": ["region-asia"],
+  "latin-america": ["christian", "region-latin-america"],
+  nowruz: ["region-asia"],
+  "south-asia": ["hindu"],
+  "southeast-asia": ["buddhist"],
+} satisfies Record<string, readonly CalendarId[]>;
 
 const IDS = CALENDARS.map((calendar) => calendar.id);
 
@@ -61,9 +133,9 @@ export const DEFAULT_CALENDARS: readonly CalendarId[] = [];
 export const CALENDARS_KEY = "festival-calendars";
 
 /**
- * The calendars a visitor added, from what was saved: unknown ids from an
- * older version are dropped ("moon" among them), and anything unreadable
- * falls back on none.
+ * The calendars a visitor added, from what was saved: one from an older
+ * version becomes those its festivals are in now, unknown ids are dropped
+ * ("moon" among them), and anything unreadable falls back on none.
  */
 export const calendarsFrom = (saved: string | null): CalendarId[] => {
   if (saved === null) {
@@ -73,9 +145,17 @@ export const calendarsFrom = (saved: string | null): CalendarId[] => {
   try {
     const list: unknown = JSON.parse(saved);
 
-    return Array.isArray(list)
-      ? IDS.filter((id) => list.includes(id))
-      : [...DEFAULT_CALENDARS];
+    if (!Array.isArray(list)) {
+      return [...DEFAULT_CALENDARS];
+    }
+
+    return IDS.filter(
+      (id) =>
+        list.includes(id) ||
+        Object.entries(BEFORE).some(
+          ([old, now]) => list.includes(old) && now.some((one) => one === id)
+        )
+    );
   } catch {
     return [...DEFAULT_CALENDARS];
   }
@@ -88,12 +168,4 @@ export const toggleCalendar = (
 ): CalendarId[] =>
   IDS.filter((known) =>
     known === id ? !chosen.includes(id) : chosen.includes(known)
-  );
-
-/** A country's flag, from its ISO code: "KH" → 🇰🇭. */
-export const flagOf = (country: string) =>
-  String.fromCodePoint(
-    ...[...country].map(
-      (letter) => 0x1_f1_e6 + (letter.codePointAt(0) ?? 65) - 65
-    )
   );
