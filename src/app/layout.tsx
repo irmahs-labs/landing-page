@@ -23,8 +23,7 @@ const kantumruy = Kantumruy_Pro({
   weight: ["400", "500", "600"],
 });
 
-const description =
-  "Irma, a fullstack software engineer based in Paris, and her little corner of the web, with her trusty gecko, Tokkae.";
+const description = "Irma Houver Sing, full-stack software engineer in Paris.";
 
 export const metadata: Metadata = {
   description,

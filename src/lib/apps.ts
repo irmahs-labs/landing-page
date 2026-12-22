@@ -51,8 +51,8 @@ export const APPS: readonly AppLink[] = [
     "irma-in-paris",
     {
       desc: {
-        en: "Paris right now: the weather, the next train, and restaurant recommendations",
-        fr: "Paris en ce moment : la météo, le prochain train, et des restaurants recommandés",
+        en: "Transport, weather and places in Paris.",
+        fr: "Transports, météo et adresses à Paris.",
       },
       // The app's own logo: a little metro train, seen from the front
       icon: "M7 3 H17 A3 3 0 0 1 20 6 V15 A3 3 0 0 1 17 18 H7 A3 3 0 0 1 4 15 V6 A3 3 0 0 1 7 3 Z M7 7 H17 V11 H7 Z M8 14.5 H8.01 M16 14.5 H16.01 M8 18 L6 21 M16 18 L18 21",
@@ -62,8 +62,8 @@ export const APPS: readonly AppLink[] = [
   ),
   hosted("realms", {
     desc: {
-      en: "Worlds to step into: the Book of Shadows and the Court of Draconia",
-      fr: "Des mondes où entrer : le Livre des ombres et la Cour de Draconia",
+      en: "A collection of magical worlds.",
+      fr: "Une collection de mondes magiques.",
     },
     // The app's own logo: an arched portal, a star shining through it
     icon: "M6 21 V11 A6 6 0 0 1 18 11 V21 M4 21 H20 M12 11 L12.9 13.1 L15 14 L12.9 14.9 L12 17 L11.1 14.9 L9 14 L11.1 13.1 Z",
@@ -71,8 +71,8 @@ export const APPS: readonly AppLink[] = [
   }),
   hosted("minigames", {
     desc: {
-      en: "Little browser games to play alone or with friends",
-      fr: "De petits jeux dans le navigateur, seul ou entre amis",
+      en: "Games to play alone or with friends.",
+      fr: "Des jeux, en solo ou entre amis.",
     },
     // The app's own logo: a die showing five
     icon: "M7 3 H17 A4 4 0 0 1 21 7 V17 A4 4 0 0 1 17 21 H7 A4 4 0 0 1 3 17 V7 A4 4 0 0 1 7 3 Z M8 8 H8.01 M16 8 H16.01 M12 12 H12.01 M8 16 H8.01 M16 16 H16.01",
@@ -80,8 +80,8 @@ export const APPS: readonly AppLink[] = [
   }),
   hosted("tools", {
     desc: {
-      en: "Small creative tools that run right in your browser",
-      fr: "De petits outils créatifs, directement dans le navigateur",
+      en: "Small tools for everyday and creative things.",
+      fr: "De petits outils créatifs et du quotidien.",
     },
     // The app's own logo: a wrench and a hammer crossed, the wrench's open
     // jaw top left, wide enough not to read as a fork, and the hammer's head
@@ -91,8 +91,8 @@ export const APPS: readonly AppLink[] = [
   }),
   hosted("pantry-spinner", {
     desc: {
-      en: "Pull the lever and let it pick what's for dinner",
-      fr: "Tirez le levier et laissez-le choisir le dîner",
+      en: "Meal ideas from what's in the pantry.",
+      fr: "Des idées de repas avec ce qu’il y a dans le placard.",
     },
     // The app's own logo: a little slot machine, its lever on the right
     icon: "M5 4 H15 A2 2 0 0 1 17 6 V18 A2 2 0 0 1 15 20 H5 A2 2 0 0 1 3 18 V6 A2 2 0 0 1 5 4 Z M5.5 9 H14.5 V14 H5.5 Z M8.5 9 V14 M11.5 9 V14 M7 6.5 H13 M7 17 H13 M17 13 H20 V7 M20 3 A1.5 1.5 0 1 0 20 6 A1.5 1.5 0 1 0 20 3 Z",
@@ -100,8 +100,8 @@ export const APPS: readonly AppLink[] = [
   }),
   hosted("tournament-leaderboard", {
     desc: {
-      en: "Leaderboards, match stats and scoring for seasonal Valorant tournaments",
-      fr: "Classements, stats de match et points pour des tournois Valorant en saisons",
+      en: "Valorant tournament standings and stats.",
+      fr: "Classements et statistiques de tournois Valorant.",
     },
     // The app's own logo: a chevron climbing inside a hexagon
     icon: "M12 2 L21 7 V17 L12 22 L3 17 V7 Z M8 14.5 L12 10.5 L16 14.5",
@@ -110,8 +110,8 @@ export const APPS: readonly AppLink[] = [
   {
     deploys: { repo: "irmahs/Portfolio", workflow: "deploy.yml" },
     desc: {
-      en: "Selected projects, all in one place",
-      fr: "Une sélection de projets, réunis au même endroit",
+      en: "Selected projects.",
+      fr: "Une sélection de projets.",
     },
     href: "https://irmahs.github.io/Portfolio/",
     icon: "M4 5 A2 2 0 0 1 6 3 H20 V19 H6 A2 2 0 0 0 4 21 Z M4 19 A2 2 0 0 1 6 17 H20",
@@ -123,8 +123,8 @@ export const APPS: readonly AppLink[] = [
   // and no deploy date: its repo is private too.
   {
     desc: {
-      en: "A private Paris story",
-      fr: "Une histoire parisienne privée",
+      en: "A private story.",
+      fr: "Une histoire privée.",
     },
     href: "https://alma-housila.irmahs.dev",
     // The app's own logo: our story as a book, with a heart on the cover
