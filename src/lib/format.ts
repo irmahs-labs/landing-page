@@ -23,7 +23,7 @@ export const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`;
 
 export const rand = (a: number, b: number) => a + Math.random() * (b - a);
 
-/** A place in `weights`, the heavier the likelier; never one that weighs 0 */
+/** A place in `weights`, the heavier the likelier; -1 if they all weigh 0 */
 export const weighted = (
   weights: readonly number[],
   random: () => number = Math.random

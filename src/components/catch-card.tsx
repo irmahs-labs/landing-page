@@ -34,8 +34,6 @@ export interface Catch {
   left: number;
   /** The one just caught; null for one that got away, the day's being caught */
   pigeon: Pigeon | null;
-  /** The how-manieth of its kind it is */
-  times: number;
 }
 
 /**
@@ -43,7 +41,7 @@ export interface Catch {
  * itself, unless it is being pointed at. Pressing it opens the collection.
  */
 export const CatchCard = ({
-  caught: { left, pigeon, times },
+  caught: { left, pigeon },
   onDone,
   onOpen,
 }: {
@@ -79,11 +77,6 @@ export const CatchCard = ({
     >
       <span className="catch-card__art">
         <PigeonArt pigeon={pigeon} size={76} />
-        {times > 1 ? (
-          <span aria-hidden="true" className="catch-card__more">
-            +1
-          </span>
-        ) : null}
       </span>
       <span className="catch-card__text">
         <span className="catch-card__name">
@@ -92,19 +85,7 @@ export const CatchCard = ({
         {pigeon ? <RarityMark rarity={pigeon.rarity} /> : t.more}
       </span>
       <span className="catch-card__end">
-        {pigeon ? (
-          <span className="catch-card__count" data-new={times === 1}>
-            {times === 1 ? (
-              t.fresh
-            ) : (
-              <>
-                {/* What it was, until the +1 */}
-                <span aria-hidden="true">×{times - 1}</span>
-                <span>×{times}</span>
-              </>
-            )}
-          </span>
-        ) : null}
+        {pigeon ? <span className="catch-card__new">{t.fresh}</span> : null}
         <TodaysCatches left={left} />
       </span>
     </button>

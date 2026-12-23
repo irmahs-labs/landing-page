@@ -28,20 +28,22 @@ const PHASE = {
   twilight: 0,
 };
 
-const show = () =>
-  render(
-    <div>
-      <Riverfront
-        cityId="paris"
-        now={new Date("2026-12-22T12:00:00Z")}
-        onCatch={onCatch}
-        phase={PHASE}
-        start={start}
-        weather={undefined}
-      />
-      <div className="window">Profile</div>
-    </div>
-  );
+const riverfront = (caught: ReadonlySet<number> = new Set()) => (
+  <div>
+    <Riverfront
+      caught={caught}
+      cityId="paris"
+      now={new Date("2026-12-22T12:00:00Z")}
+      onCatch={onCatch}
+      phase={PHASE}
+      start={start}
+      weather={undefined}
+    />
+    <div className="window">Profile</div>
+  </div>
+);
+
+const show = () => render(riverfront());
 
 describe("Riverfront", () => {
   beforeEach(() => {
@@ -109,6 +111,15 @@ describe("Riverfront", () => {
     expect(onCatch).toHaveBeenCalledOnce();
     act(() => told?.([]));
     expect(screen.queryByRole("button", { name: "A pigeon" })).toBeNull();
+  });
+
+  it("tells the scene which are in the collection, without starting over", () => {
+    const { rerender } = show();
+    const asked = start.mock.lastCall?.[1].caught;
+    expect(asked?.().size).toBe(0);
+    rerender(riverfront(new Set([7])));
+    expect([...(asked?.() ?? [])]).toEqual([7]);
+    expect(start).toHaveBeenCalledOnce();
   });
 
   it("holds still for those who asked for less motion", () => {

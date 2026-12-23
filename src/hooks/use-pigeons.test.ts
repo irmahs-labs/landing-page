@@ -1,6 +1,8 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { PIGEONS } from "@/lib/pigeons";
+
 import { keepPigeon, usePigeons } from "./use-pigeons";
 
 const EVENING = new Date(2026, 11, 23, 21, 0);
@@ -28,17 +30,24 @@ describe("usePigeons", () => {
     });
 
     expect(result.current.left).toBe(2);
-    expect(got("blue-bar")).toEqual({ left: 1, times: 1 });
-    // The same one again counts too
-    expect(got("blue-bar")).toEqual({ left: 0, times: 2 });
+    expect(got("blue-bar")).toEqual({ left: 1 });
+    expect(got("brown-bar")).toEqual({ left: 0 });
     expect(got("white")).toBeNull();
     expect(result.current.left).toBe(0);
-    expect([...result.current.collection.keys()]).toEqual(["blue-bar"]);
+    expect([...result.current.collection.keys()]).toEqual([
+      "blue-bar",
+      "brown-bar",
+    ]);
+    // As the riverfront knows them
+    expect([...result.current.caught].map((i) => PIGEONS[i]?.id)).toEqual([
+      "blue-bar",
+      "brown-bar",
+    ]);
 
     vi.setSystemTime(MORNING);
     rerender({ now: MORNING });
     expect(result.current.left).toBe(2);
-    expect(got("white")).toEqual({ left: 1, times: 1 });
-    expect(result.current.collection.size).toBe(2);
+    expect(got("white")).toEqual({ left: 1 });
+    expect(result.current.collection.size).toBe(3);
   });
 });

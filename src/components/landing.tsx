@@ -83,10 +83,10 @@ export const Landing = () => {
   const open = windows[screen];
   const nowPlaying = useNowPlaying(open.includes("music"));
   const phase = now ? skyPhase(CITIES[cityId], now) : null;
-  const { collection, left } = usePigeons(now);
+  const { caught, collection, left } = usePigeons(now);
   const [picked, setPicked] = useState<string | null>(null);
-  const [caught, setCaught] = useState<(Catch & { nth: number }) | null>(null);
-  const forget = useCallback(() => setCaught(null), []);
+  const [card, setCard] = useState<(Catch & { nth: number }) | null>(null);
+  const forget = useCallback(() => setCard(null), []);
 
   const onCatch = (bird: number) => {
     const pigeon = PIGEONS[bird];
@@ -98,11 +98,10 @@ export const Landing = () => {
         setPicked(pigeon.id);
       }
 
-      setCaught((was) => ({
+      setCard((was) => ({
         left: kept?.left ?? 0,
         nth: (was?.nth ?? 0) + 1,
         pigeon: kept ? pigeon : null,
-        times: kept?.times ?? 0,
       }));
     }
   };
@@ -127,6 +126,7 @@ export const Landing = () => {
     <>
       <Backdrop phase={phase} rainy={Boolean(weather?.rainy)} />
       <Riverfront
+        caught={caught}
         cityId={cityId}
         now={now}
         onCatch={onCatch}
@@ -173,13 +173,13 @@ export const Landing = () => {
         </div>
       </div>
       <output className="catches">
-        {caught ? (
+        {card ? (
           <CatchCard
-            caught={caught}
-            key={caught.nth}
+            caught={card}
+            key={card.nth}
             onDone={forget}
             onOpen={() => {
-              setPicked((was) => caught.pigeon?.id ?? was);
+              setPicked((was) => card.pigeon?.id ?? was);
               setWindows((was) => openWindow(was, "pigeons", screen));
               forget();
             }}

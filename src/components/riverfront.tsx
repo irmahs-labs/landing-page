@@ -76,6 +76,7 @@ const ledgeNow = () => {
  * its own weather. A click on it sends someone for a walk.
  */
 export const Riverfront = ({
+  caught,
   cityId,
   now,
   onCatch,
@@ -83,6 +84,8 @@ export const Riverfront = ({
   start = startRiverfront,
   weather,
 }: {
+  /** The pigeons in the collection, by their place in PIGEONS */
+  caught: ReadonlySet<number>;
   cityId: CityId;
   now: Date | null;
   /** Told of a pigeon pressed, by its place in PIGEONS */
@@ -99,6 +102,8 @@ export const Riverfront = ({
   const scene = useRef<Scene | null>(null);
   // What to show again when the scene starts over
   const showing = useRef<Showing | null>(null);
+  // What the scene asks for when it looks at the clock
+  const kept = useRef(caught);
   const [ready, setReady] = useState(false);
   const [pigeons, setPigeons] = useState<readonly Sitting[]>([]);
   const sunrise = phase ? phase.riseM / 60 : null;
@@ -106,11 +111,16 @@ export const Riverfront = ({
   const today = now ? Math.floor(now.getTime() / DAY_MS) : null;
 
   useEffect(() => {
+    kept.current = caught;
+  }, [caught]);
+
+  useEffect(() => {
     if (!canvas.current) {
       return;
     }
 
     scene.current = start(canvas.current, {
+      caught: () => kept.current,
       clouds: clouds.current,
       ledge: ledgeNow,
       onPigeons: setPigeons,

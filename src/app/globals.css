@@ -1066,42 +1066,13 @@ fieldset {
 .catch-card__end .todays-catches {
   margin-top: auto;
 }
-.catch-card__count {
+.catch-card__new {
   padding: 3px 9px;
   border-radius: 999px;
-  background-color: var(--raised);
-  font: 700 12px/1.3 var(--font);
-  white-space: nowrap;
-}
-/* The old number and the new one, in the same place */
-.catch-card__count[data-new="false"] {
-  display: grid;
-  animation: catch-bump 0.45s 1s var(--ease);
-}
-.catch-card__count > span {
-  grid-area: 1 / 1;
-  justify-self: end;
-  animation: catch-swap 0.12s 1.05s linear backwards;
-}
-.catch-card__count > span:first-child {
-  opacity: 0;
-  animation-direction: reverse;
-}
-/* One more of the same: out of the pigeon, up, and into its number */
-.catch-card__more {
-  position: absolute;
-  right: 6px;
-  top: 4px;
-  color: var(--lime);
-  font: 800 26px/1 var(--font);
-  letter-spacing: -0.03em;
-  text-shadow: 0 2px 8px oklch(16% 0.04 172 / 0.8);
-  opacity: 0;
-  animation: catch-more 1s 0.3s var(--ease);
-}
-.catch-card__count[data-new="true"] {
   background-color: var(--lime);
   color: var(--on-lime);
+  font: 700 12px/1.3 var(--font);
+  white-space: nowrap;
 }
 /* Light passing over the two rarest kinds */
 .catch-card:is([data-rarity="epic"], [data-rarity="legendary"])::after {
@@ -1141,40 +1112,6 @@ fieldset {
     transform: translateY(0) scale(1.04, 0.95);
   }
 }
-@keyframes catch-more {
-  0% {
-    opacity: 0;
-    transform: translateY(40px) scale(0.4);
-  }
-  25% {
-    opacity: 1;
-    transform: translateY(10px) scale(1.25);
-  }
-  40%,
-  65% {
-    opacity: 1;
-    transform: translateY(6px) scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-14px) scale(0.9);
-  }
-}
-@keyframes catch-swap {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes catch-bump {
-  40% {
-    background-color: var(--lime);
-    color: var(--on-lime);
-    transform: scale(1.35);
-  }
-}
 @keyframes catch-shine {
   to {
     translate: 100% 0;
@@ -1183,15 +1120,8 @@ fieldset {
 @media (prefers-reduced-motion: reduce) {
   .catch-card,
   .catch-card .pigeon-art,
-  .catch-card__count[data-new="false"],
-  .catch-card__count > span,
-  .catch-card__more,
   .catch-card::after {
     animation: none;
-  }
-  /* It just says so */
-  .catch-card__more {
-    opacity: 1;
   }
 }
 @media (max-width: 759px) {

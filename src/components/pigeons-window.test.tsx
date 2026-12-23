@@ -102,7 +102,7 @@ describe("CatchCard", () => {
 
     render(
       <CatchCard
-        caught={{ left: 1, pigeon, times: 1 }}
+        caught={{ left: 1, pigeon }}
         onDone={onDone}
         onOpen={vi.fn()}
       />
@@ -118,35 +118,10 @@ describe("CatchCard", () => {
     expect(onDone).toHaveBeenCalledOnce();
   });
 
-  it("adds one to the count of a pigeon caught before", () => {
-    const [pigeon = null] = PIGEONS;
-
-    const { rerender } = render(
-      <CatchCard
-        caught={{ left: 1, pigeon, times: 1 }}
-        onDone={vi.fn()}
-        onOpen={vi.fn()}
-      />
-    );
-
-    expect(screen.queryByText("+1")).toBeNull();
-    rerender(
-      <CatchCard
-        caught={{ left: 0, pigeon, times: 4 }}
-        onDone={vi.fn()}
-        onOpen={vi.fn()}
-      />
-    );
-    expect(screen.getByText("+1")).toBeTruthy();
-    expect(screen.getByText("×4")).toBeTruthy();
-    // The number it had, which only shows until then
-    expect(screen.getByText("×3").getAttribute("aria-hidden")).toBe("true");
-  });
-
   it("says when one got away, without saying which it was", () => {
     render(
       <CatchCard
-        caught={{ left: 0, pigeon: null, times: 0 }}
+        caught={{ left: 0, pigeon: null }}
         onDone={vi.fn()}
         onOpen={vi.fn()}
       />

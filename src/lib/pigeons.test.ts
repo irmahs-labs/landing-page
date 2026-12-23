@@ -116,11 +116,12 @@ describe("pickPigeon", () => {
   const landings = 20_000;
 
   const picks = Array.from({ length: landings }, (_, i) =>
-    pickPigeon([], () => (i + 0.5) / landings)
+    pickPigeon(new Set(), () => (i + 0.5) / landings)
   );
 
   const seen = (pattern: string) =>
-    picks.filter((i) => PIGEONS[i]?.pattern === pattern).length / landings;
+    picks.filter((i) => i !== null && PIGEONS[i]?.pattern === pattern).length /
+    landings;
 
   it("brings every pigeon", () => {
     expect(new Set(picks).size).toBe(PIGEONS.length);
@@ -136,12 +137,14 @@ describe("pickPigeon", () => {
     expect(seen("almond")).toBeCloseTo(seen("bar"));
   });
 
-  it("never brings one that is already there", () => {
-    const there = [...PIGEONS.keys()].filter((i) => i !== 20);
+  it("never brings one that is taken, and none once they all are", () => {
+    const all = new Set(PIGEONS.keys());
+    const there = new Set([...all].filter((i) => i !== 20));
 
     for (const chance of [0, 0.3, 0.999]) {
       expect(pickPigeon(there, () => chance)).toBe(20);
-      expect(pickPigeon([0, 7], () => chance)).not.toBe(0);
+      expect(pickPigeon(new Set([0, 7]), () => chance)).not.toBe(0);
+      expect(pickPigeon(all, () => chance)).toBeNull();
     }
   });
 });

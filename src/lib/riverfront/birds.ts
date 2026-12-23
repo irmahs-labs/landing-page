@@ -1,8 +1,10 @@
 import { PIGEONS } from "@/lib/pigeons";
 
+import { contextOf } from "./art";
 import { pick, SCENE, TAU } from "./math";
 import { advanceFlock, isNear, QUAY } from "./roosts";
 import type { View } from "./sky";
+import { LAMP_STRIP } from "./world";
 import type { Context, World } from "./world";
 
 /** How each passing flock flies, as places behind the leader */
@@ -105,11 +107,11 @@ const hopAt = (time: number, slot: number) => {
 const drawEscape = (
   c: Context,
   { birds, closed, flock, time }: World,
-  slot: number,
-  { height, x, y }: Perch
+  { bird, perch, slot }: { bird: number; perch: Perch; slot: number }
 ) => {
+  const { height, x, y } = perch;
   const roost = pick(flock.roosts, slot);
-  const { away, bird } = roost;
+  const { away } = roost;
   const off = closed || roost.leaving;
   const side = x < SCENE.width / 2 ? -1 : 1;
   const near = isNear(slot);
@@ -137,15 +139,15 @@ const drawEscape = (
 
 const drawPigeon = (c: Context, world: World, slot: number, perch: Perch) => {
   const { away, bird } = pick(world.flock.roosts, slot);
-  const art = world.birds.perched[bird];
+  const art = bird === null ? undefined : world.birds.perched[bird];
 
   // Gone, or its picture is still on its way
-  if (away === 1 || !art) {
+  if (bird === null || away === 1 || !art) {
     return;
   }
 
   if (away > 0) {
-    drawEscape(c, world, slot, perch);
+    drawEscape(c, world, { bird, perch, slot });
 
     return;
   }
@@ -214,4 +216,17 @@ export const drawPigeons = (
       drawPigeon(c, world, slot, perch);
     }
   }
+};
+
+/**
+ * The big ones hide the reflections behind them, as boats do: those are drawn
+ * last, and would shine through.
+ */
+export const shadeReflections = (world: World, perches: Perches) => {
+  const c = contextOf(world.lamps);
+  c.save();
+  c.translate(0, -LAMP_STRIP.top);
+  c.globalCompositeOperation = "destination-out";
+  drawPigeons(c, world, perches, "near");
+  c.restore();
 };
