@@ -27,7 +27,7 @@ import {
 } from "./lights";
 import { clamp, SCENE } from "./math";
 import { advanceRiver, drawRiver, reflectSky } from "./river";
-import { isNear, keepCaught, startle } from "./roosts";
+import { isNear, startle } from "./roosts";
 import { discAt, drawMoon, drawSky, drawTint } from "./sky";
 import type { View } from "./sky";
 import { drawTrees } from "./trees";
@@ -232,7 +232,6 @@ export interface Preview {
 export const startRiverfront = (
   canvas: HTMLCanvasElement,
   {
-    caught,
     clouds,
     ledge,
     onPigeons,
@@ -240,8 +239,6 @@ export const startRiverfront = (
     preview = {},
     still,
   }: {
-    /** The pigeons in the collection now, by their place in PIGEONS */
-    caught: () => ReadonlySet<number>;
     /** An empty layer over the canvas, for the way between the cities */
     clouds: HTMLElement | null;
     /** Where on the page the near pigeons sit when the flowers don't show */
@@ -522,7 +519,6 @@ export const startRiverfront = (
 
     const { day, state } = nowIn(showing);
     Object.assign(world, state);
-    keepCaught(world.flock, caught(), world.time);
 
     if (world.stand?.day !== day) {
       void openStand(world, day);

@@ -178,17 +178,14 @@ const WEIGHTS = PIGEONS.map(({ pattern, rarity }) => {
 });
 
 /**
- * The next pigeon to land, by its place in PIGEONS: any but `taken`, those
- * already there or in the collection. Null once none is left.
+ * The next pigeon to land, by its place in PIGEONS: any but those already
+ * there, so the same one is never seen twice at once.
  */
 export const pickPigeon = (
-  taken: ReadonlySet<number>,
+  there: readonly number[],
   random?: () => number
-): number | null => {
-  const bird = weighted(
-    WEIGHTS.map((weight, i) => (taken.has(i) ? 0 : weight)),
+): number =>
+  weighted(
+    WEIGHTS.map((weight, i) => (there.includes(i) ? 0 : weight)),
     random
   );
-
-  return bird < 0 ? null : bird;
-};

@@ -11,15 +11,14 @@ import {
   writeCollection,
   writeToday,
 } from "@/lib/pigeon-collection";
-import { PIGEONS } from "@/lib/pigeons";
 import { store } from "@/lib/storage";
 
 import { saveStored, useStored } from "./use-stored-choice";
 
 /**
- * Adds a pigeon to the collection: how many are left today, or null if today's
- * are all caught. Read from what is saved right now, as another tab may have
- * caught some.
+ * Adds a pigeon to the collection: how often it has been caught now and how
+ * many are left today, or null if today's are all caught. Read from what is
+ * saved right now, as another tab may have caught some.
  */
 export const keepPigeon = (id: string, city: CityId) => {
   const at = new Date();
@@ -39,7 +38,7 @@ export const keepPigeon = (id: string, city: CityId) => {
   saveStored(TODAY_KEY, writeToday(left, at));
   saveStored(COLLECTION_KEY, writeCollection(next));
 
-  return { left };
+  return { left, times: next.get(id)?.times ?? 1 };
 };
 
 /** The pigeons caught in this browser, and how many more can be today */
@@ -48,12 +47,5 @@ export const usePigeons = (now: Date | null) => {
   const today = useStored(TODAY_KEY);
   const collection = useMemo(() => readCollection(saved), [saved]);
 
-  /** By their place in PIGEONS, as the riverfront knows them */
-  const caught = useMemo(
-    () =>
-      new Set(PIGEONS.flatMap(({ id }, i) => (collection.has(id) ? [i] : []))),
-    [collection]
-  );
-
-  return { caught, collection, left: now ? leftToday(today, now) : PER_DAY };
+  return { collection, left: now ? leftToday(today, now) : PER_DAY };
 };

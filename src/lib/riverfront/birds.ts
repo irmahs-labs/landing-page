@@ -107,11 +107,11 @@ const hopAt = (time: number, slot: number) => {
 const drawEscape = (
   c: Context,
   { birds, closed, flock, time }: World,
-  { bird, perch, slot }: { bird: number; perch: Perch; slot: number }
+  slot: number,
+  { height, x, y }: Perch
 ) => {
-  const { height, x, y } = perch;
   const roost = pick(flock.roosts, slot);
-  const { away } = roost;
+  const { away, bird } = roost;
   const off = closed || roost.leaving;
   const side = x < SCENE.width / 2 ? -1 : 1;
   const near = isNear(slot);
@@ -139,15 +139,15 @@ const drawEscape = (
 
 const drawPigeon = (c: Context, world: World, slot: number, perch: Perch) => {
   const { away, bird } = pick(world.flock.roosts, slot);
-  const art = bird === null ? undefined : world.birds.perched[bird];
+  const art = world.birds.perched[bird];
 
   // Gone, or its picture is still on its way
-  if (bird === null || away === 1 || !art) {
+  if (away === 1 || !art) {
     return;
   }
 
   if (away > 0) {
-    drawEscape(c, world, { bird, perch, slot });
+    drawEscape(c, world, slot, perch);
 
     return;
   }
