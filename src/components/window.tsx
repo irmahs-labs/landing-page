@@ -132,13 +132,19 @@ export const Window = ({
       top: rect.top - offset.current.y,
     };
 
+    // Between the top bar and the dock, so it can always be grabbed again
+    const top = el.offsetParent?.getBoundingClientRect().top ?? 0;
+
+    const bottom =
+      document.querySelector(".dock")?.getBoundingClientRect().top ??
+      window.innerHeight;
+
     const grab = {
       x: e.clientX - offset.current.x,
       y: e.clientY - offset.current.y,
     };
 
     const move = (ev: PointerEvent) => {
-      // Keep the title bar on screen, so the window can always be grabbed again
       const x = clamp(
         ev.clientX - grab.x,
         80 - rect.width - home.left,
@@ -147,8 +153,8 @@ export const Window = ({
 
       const y = clamp(
         ev.clientY - grab.y,
-        -home.top,
-        window.innerHeight - 32 - home.top
+        top - home.top,
+        bottom - bar.offsetHeight - home.top
       );
 
       offset.current = { x, y };

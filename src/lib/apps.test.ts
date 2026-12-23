@@ -25,7 +25,9 @@ describe("APPS", () => {
       expect(app.name.trim()).not.toBe("");
       expect(app.desc.en.trim()).not.toBe("");
       expect(app.desc.fr.trim()).not.toBe("");
-      expect(app.icon.startsWith("M")).toBe(true);
+      expect(existsSync(path.join(process.cwd(), "public", app.icon))).toBe(
+        true
+      );
     }
   });
 

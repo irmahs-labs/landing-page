@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { memo, useMemo, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 
 import { saveStored, subscribeStored } from "@/hooks/use-stored-choice";
@@ -400,28 +400,29 @@ const ChooseButton = ({
  * pressing a day shows that day alone, and pressing it again brings the list
  * back.
  */
-const Month = ({
+const MonthView = ({
   chosen,
-  now,
-  onChoose,
+  moment,
+  setPicking,
   timeZone,
 }: {
   chosen: readonly CalendarId[];
-  now: Date;
-  onChoose: () => void;
+  /** Any moment of today: the same one until tomorrow */
+  moment: Date;
+  setPicking: (picking: boolean) => void;
   timeZone: string;
 }) => {
   const language = useLanguage();
   const t = useCopy(COPY);
   const [offset, setOffset] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
-  const today = dayKey(now, timeZone);
-  const { month, year } = wallTimeAt(now, timeZone);
+  const today = dayKey(moment, timeZone);
+  const { month, year } = wallTimeAt(moment, timeZone);
   const shown = monthAfter(year, month, offset);
   const first = keyOf(shown.year, shown.month, 1);
   const groups = useMemo(() => new Set<GroupId>(chosen), [chosen]);
 
-  // A month at most: cheap enough to work out each render
+  // A month at most: cheap enough to work out when something changes
   const occasions = occasionsIn(shown.year, shown.month, groups);
   const moons = moonMonth(shown.year, shown.month, timeZone);
   const all = agendaFrom(first, occasions, moons);
@@ -521,7 +522,7 @@ const Month = ({
         )}
       </div>
       <div className="cal-foot">
-        <ChooseButton chosen={chosen} onChoose={onChoose} />
+        <ChooseButton chosen={chosen} onChoose={() => setPicking(true)} />
         {offset === 0 ? null : (
           <button
             className="btn cal-done"
@@ -535,6 +536,9 @@ const Month = ({
     </>
   );
 };
+
+/** Drawn again when something in it changes, not at every tick of the clock */
+const Month = memo(MonthView);
 
 /**
  * The Festival Calendar, which came over from Mini Games: a month of the
@@ -551,6 +555,13 @@ export const CalendarWindow = ({
   const chosen = useChosenCalendars();
   const timeZone = useMemo(() => localTimeZone(), []);
   const [picking, setPicking] = useState(false);
+  // The clock ticks every second, and a month is too much to redraw as often
+  const today = now ? dayKey(now, timeZone) : null;
+  const [day, setDay] = useState(now);
+
+  if (now && today !== (day && dayKey(day, timeZone))) {
+    setDay(now);
+  }
 
   let body: ReactNode = <div aria-busy="true" className="cal-loading" />;
 
@@ -562,12 +573,12 @@ export const CalendarWindow = ({
         onToggle={toggleSaved}
       />
     );
-  } else if (now) {
+  } else if (day) {
     body = (
       <Month
         chosen={chosen}
-        now={now}
-        onChoose={() => setPicking(true)}
+        moment={day}
+        setPicking={setPicking}
         timeZone={timeZone}
       />
     );

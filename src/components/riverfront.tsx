@@ -59,6 +59,7 @@ export const Riverfront = ({
   const t = useCopy(COPY);
   const still = useReducedMotion();
   const canvas = useRef<HTMLCanvasElement>(null);
+  const clouds = useRef<HTMLDivElement>(null);
   const scene = useRef<Scene | null>(null);
   // What to show again when the scene starts over
   const showing = useRef<Showing | null>(null);
@@ -73,6 +74,7 @@ export const Riverfront = ({
     }
 
     scene.current = start(canvas.current, {
+      clouds: clouds.current,
       onReady: () => setReady(true),
       preview: previewOf(),
       still,
@@ -125,6 +127,9 @@ export const Riverfront = ({
         data-ready={ready || undefined}
         ref={canvas}
       />
+      <div aria-hidden="true" className="riverfront__sky">
+        <div className="riverfront__clouds" ref={clouds} />
+      </div>
       {still ? null : (
         <button
           className="btn riverfront__walk"

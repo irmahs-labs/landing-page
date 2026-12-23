@@ -302,11 +302,14 @@ const glowInParis = ({ b, g, r, x, y }: Pixel) => {
     return r > b + 8 && r > g * 0.96 ? 0.34 + (0.65 * r) / 255 : 0;
   }
 
+  if (y >= 623 || b <= r + 42 || b <= g + 13 || g <= 42 || b <= 95) {
+    return 0;
+  }
+
   const sill = SILLS.find(([right]) => x < right)?.[1] ?? 0;
-  const glass = b > r + 42 && b > g + 13 && g > 42 && b > 95;
   const window = Math.floor(x / 23) * 37 + Math.floor(y / 24) * 13;
 
-  return glass && y > sill && y < 623 && window % 11 < 7 ? PANE : 0;
+  return y > sill && window % 11 < 7 ? PANE : 0;
 };
 
 /** A window of one of the towers, or of the long low building. */
@@ -348,12 +351,21 @@ const LIT_HEIGHT = 700;
 const lightPixels = (city: CityId, data: Uint8ClampedArray) => {
   const glowOf = city === "paris" ? glowInParis : glowInPhnomPenh;
   const panes: [number, number][] = [];
+  // Over a million of them: one object for all is ten times as fast
+  const pixel: Pixel = { b: 0, g: 0, r: 0, x: 0, y: 0 };
 
   for (let i = 0; i < data.length; i += 4) {
     const x = (i / 4) % SCENE.width;
     const y = Math.floor(i / 4 / SCENE.width);
-    const [r = 0, g = 0, b = 0, alpha = 0] = data.subarray(i, i + 4);
-    const glow = alpha < 110 ? 0 : glowOf({ b, g, r, x, y });
+    const g = data[i + 1] ?? 0;
+    const b = data[i + 2] ?? 0;
+    const alpha = data[i + 3] ?? 0;
+    pixel.r = data[i] ?? 0;
+    pixel.g = g;
+    pixel.b = b;
+    pixel.x = x;
+    pixel.y = y;
+    const glow = alpha < 110 ? 0 : glowOf(pixel);
     const pane = glow === PANE;
     data[i] = 255;
     data[i + 1] = pane ? 211 : 127 + g * 0.37;
@@ -405,12 +417,18 @@ const litBuildings = (city: CityId, painting: HTMLImageElement): Art => {
 
 const lit = new Map<CityId, Art>();
 
-export const drawLitBuildings = (c: Context, { art, city, light }: World) => {
+/** The city's lit windows, worked out the first time they are asked for. */
+export const lightBuildings = ({ art, city }: Pick<World, "art" | "city">) => {
   const layer = lit.get(city) ?? litBuildings(city, art.background);
   lit.set(city, layer);
+
+  return layer;
+};
+
+export const drawLitBuildings = (c: Context, world: World) => {
   c.save();
-  c.globalAlpha = light.lamps;
-  c.drawImage(layer, 0, 0);
+  c.globalAlpha = world.light.lamps;
+  c.drawImage(lightBuildings(world), 0, 0);
   c.restore();
 };
 

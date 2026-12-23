@@ -24,15 +24,17 @@ const isOpenHere = (name: string) =>
   screen.getByRole("region", { name }).dataset.tablet;
 
 describe("Landing", () => {
-  it("opens on four windows, and three on a tablet", () => {
+  it("opens on the profile and the weather alone", () => {
     render(<Landing />);
     expect(isOpen("Profile")).toBe("true");
     expect(isOpen("Local time and weather")).toBe("true");
-    expect(isOpen("Now playing on Spotify")).toBe("true");
-    expect(isOpen("Festival calendar")).toBe("true");
+    expect(isOpen("Now playing on Spotify")).toBe("false");
+    expect(isOpen("Festival calendar")).toBe("false");
     expect(isOpen("Ask about me")).toBe("false");
     expect(isOpen("Projects")).toBe("false");
-    expect(isOpenHere("Now playing on Spotify")).toBe("true");
+    expect(isOpenHere("Profile")).toBe("true");
+    expect(isOpenHere("Local time and weather")).toBe("true");
+    expect(isOpenHere("Now playing on Spotify")).toBe("false");
     expect(isOpenHere("Ask about me")).toBe("false");
   });
 

@@ -12,12 +12,15 @@ import {
 } from "./birds";
 import { advanceBoats, drawBoats } from "./boats";
 import { hourIn, weekdayIn } from "./clock";
-import { isAsleep, isClosing, lightAt } from "./daylight";
+import { isAsleep, isClosing, lightAt, skyColors } from "./daylight";
+import { HALFWAY, setSail } from "./journey";
+import type { Page, SkyLight, Voyage } from "./journey";
 import {
   drawLampStrip,
   drawLanterns,
   drawLitBuildings,
   drawStreetLamps,
+  lightBuildings,
   reflectQuay,
 } from "./lights";
 import { clamp, SCENE } from "./math";
@@ -181,6 +184,13 @@ const frameOf = (canvas: HTMLCanvasElement) => {
   return { left, scale, top, view };
 };
 
+/** What colours the clouds over a city */
+const skyOver = ({ air, light }: Pick<World, "air" | "light">): SkyLight => {
+  const [top = "", middle = "", horizon = ""] = skyColors(light, air);
+
+  return [[top, middle, horizon], light.darkness];
+};
+
 /** The city's hour and day, unless a preview asks for others */
 export interface Preview {
   day?: number;
@@ -194,10 +204,17 @@ export interface Preview {
 export const startRiverfront = (
   canvas: HTMLCanvasElement,
   {
+    clouds,
     onReady,
     preview = {},
     still,
-  }: { onReady: () => void; preview?: Preview; still: boolean }
+  }: {
+    /** An empty layer over the canvas, for the way between the cities */
+    clouds: HTMLElement | null;
+    onReady: () => void;
+    preview?: Preview;
+    still: boolean;
+  }
 ): Riverfront | null => {
   const c = canvas.getContext("2d");
 
@@ -207,7 +224,12 @@ export const startRiverfront = (
 
   const worlds = new Map<CityId, World>();
   const loading = new Set<string>();
+  // How often each load failed in a row, and when to try it again
+  const failures = new Map<string, { again: number; times: number }>();
   let showing: Showing | null = null;
+  // The city on screen: the one left behind until the clouds hide it
+  let shown: CityId | null = null;
+  let voyage: Voyage | null = null;
   let stopped = false;
   let last = 0;
   let checkedAt = 0;
@@ -235,7 +257,10 @@ export const startRiverfront = (
 
   /** Runs `load` once at a time under its name; a failure can be tried again */
   const once = async (name: string, load: () => Promise<void>) => {
-    if (loading.has(name)) {
+    if (
+      loading.has(name) ||
+      performance.now() < (failures.get(name)?.again ?? 0)
+    ) {
       return;
     }
 
@@ -243,15 +268,19 @@ export const startRiverfront = (
 
     try {
       await load();
+      failures.delete(name);
     } catch {
-      // Offline: the plain sky stays, and the next look tries again
+      // Offline: what is there stays, and is tried again ever less often
+      const times = (failures.get(name)?.times ?? 0) + 1;
+      const wait = Math.min(60_000, 1000 * 2 ** times);
+      failures.set(name, { again: performance.now() + wait, times });
     } finally {
       loading.delete(name);
     }
   };
 
   const draw = () => {
-    const world = showing && worlds.get(showing.city);
+    const world = shown && worlds.get(shown);
 
     if (!world || !canvas.width) {
       return;
@@ -262,13 +291,100 @@ export const startRiverfront = (
     paint(c, world, view, world.stand?.day ?? 0);
   };
 
+  /** The canvas on the page, for the clouds over it */
+  const pageNow = (): Page => ({
+    height: canvas.clientHeight,
+    scale: Math.max(
+      canvas.clientWidth / SCENE.width,
+      canvas.clientHeight / SCENE.height
+    ),
+    width: canvas.clientWidth,
+  });
+
+  /** Where the clouds are to go: on, back, or halfway to wait */
+  const goalOf = ({ to }: Voyage, city: CityId) => {
+    if (city !== to) {
+      return 0;
+    }
+
+    if (worlds.has(city)) {
+      return 1;
+    }
+
+    // A city that won't load isn't worth waiting for in the clouds
+    return (failures.get(city)?.times ?? 0) > 1 ? 0 : HALFWAY;
+  };
+
+  /** Off to the city asked for, through the clouds if they can be shown */
+  const leave = (next: Showing) => {
+    const world = shown && worlds.get(shown);
+
+    if (still || !clouds || !shown || !world || !canvas.width) {
+      shown = next.city;
+
+      return;
+    }
+
+    if (worlds.has(next.city) || !failures.has(next.city)) {
+      voyage = setSail(clouds, {
+        colors: [skyOver(world), skyOver(nowIn(next).state)],
+        from: shown,
+        page: pageNow(),
+        to: next.city,
+      });
+      voyage.aim(goalOf(voyage, next.city));
+    }
+  };
+
+  /** Keeps the way to the city asked for; true once another one is shown */
+  const travel = () => {
+    if (!showing) {
+      return false;
+    }
+
+    const before = shown;
+
+    if (!voyage) {
+      if (shown !== showing.city) {
+        leave(showing);
+      }
+
+      return shown !== before;
+    }
+
+    const goal = goalOf(voyage, showing.city);
+    voyage.aim(goal);
+
+    if (goal !== HALFWAY && (voyage.hides() || voyage.arrived())) {
+      shown = goal === 1 ? voyage.to : voyage.from;
+    }
+
+    if (voyage.arrived()) {
+      voyage.end();
+      voyage = null;
+    }
+
+    return shown !== before;
+  };
+
   const openCity = (city: CityId) =>
     once(city, async () => {
       const [art, birds] = await Promise.all([loadCity(city), loadBirds()]);
 
+      if (stopped) {
+        return;
+      }
+
       if (showing && !worlds.has(city)) {
         const { state } = nowIn({ ...showing, city });
-        worlds.set(city, createWorld(city, art, birds, state));
+        const world = createWorld(city, art, birds, state);
+
+        // Slow work, better done before the clouds open on it
+        if (state.light.lamps) {
+          lightBuildings(world);
+        }
+
+        worlds.set(city, world);
       }
 
       check();
@@ -280,7 +396,7 @@ export const startRiverfront = (
     once(`${world.city}-${day}`, async () => {
       const art = await loadVendor(world.city, day);
 
-      if (art) {
+      if (art && !stopped) {
         world.stand = createStand(art, day);
         check();
         draw();
@@ -317,7 +433,10 @@ export const startRiverfront = (
   const tick = (now: number) => {
     request = requestAnimationFrame(tick);
 
-    if (now - last < FRAME) {
+    // The city changes the moment the clouds hide it
+    const changed = travel();
+
+    if (!changed && now - last < FRAME) {
       return;
     }
 
@@ -329,11 +448,15 @@ export const startRiverfront = (
       check();
     }
 
-    const world = showing && worlds.get(showing.city);
+    const world = shown && worlds.get(shown);
 
     if (world) {
       advance(world, step);
-      draw();
+
+      // Nobody sees it behind the clouds
+      if (changed || !voyage?.hides()) {
+        draw();
+      }
     }
   };
 
@@ -341,6 +464,7 @@ export const startRiverfront = (
     const zoom = Math.min(MAX_ZOOM, window.devicePixelRatio);
     canvas.width = Math.round(canvas.clientWidth * zoom);
     canvas.height = Math.round(canvas.clientHeight * zoom);
+    voyage?.fit(pageNow());
     draw();
   };
 
@@ -379,6 +503,7 @@ export const startRiverfront = (
   return {
     show: (next) => {
       showing = next;
+      travel();
       check();
       draw();
     },
@@ -387,11 +512,12 @@ export const startRiverfront = (
       cancelAnimationFrame(request);
       clearInterval(clock);
       observer.disconnect();
+      voyage?.end();
     },
     walk: (screenX) => {
-      const world = showing && worlds.get(showing.city);
+      const world = shown && worlds.get(shown);
 
-      if (!world || world.asleep || still) {
+      if (!world || voyage || world.asleep || still) {
         return;
       }
 

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 
+import { useNow } from "@/hooks/use-now";
 import type { NowPlayingState } from "@/hooks/use-now-playing";
 import { coverSrc } from "@/lib/cover";
 import { fmtSeconds } from "@/lib/format";
@@ -233,17 +234,57 @@ const stateClass = (waiting: boolean, playing: boolean | null) => {
   return playing ? "" : " is-paused";
 };
 
+/** How far the song is. It moves on between Spotify's answers, on its own clock. */
+const Progress = ({ data, fetchedAt }: NowPlayingState) => {
+  const now = useNow();
+  const track = data && "title" in data ? data : null;
+
+  if (!track) {
+    return (
+      <div className="progress">
+        <div className="bar">
+          <div className="bar-fill stripes" />
+        </div>
+        <div className="times">
+          <span>-:--</span>
+          <span>-:--</span>
+        </div>
+      </div>
+    );
+  }
+
+  const dur = Math.floor(track.durationMs / 1000);
+
+  const sincePoll =
+    track.playing && now ? Math.max(0, now.getTime() - fetchedAt) : 0;
+
+  const pos = Math.min(dur, Math.floor((track.progressMs + sincePoll) / 1000));
+
+  return (
+    <div className="progress">
+      <div className="bar">
+        <div
+          className="bar-fill stripes"
+          style={{ width: `${dur ? ((pos / dur) * 100).toFixed(1) : 0}%` }}
+        />
+      </div>
+      <div className="times">
+        <span>{fmtSeconds(pos)}</span>
+        <span>{fmtSeconds(dur)}</span>
+      </div>
+    </div>
+  );
+};
+
 /**
- * What's playing on Spotify right now, from `nowPlaying`; `now` drives the
- * progress between polls. The cover and the title open the song on Spotify in a new tab.
+ * What's playing on Spotify right now, from `nowPlaying`. The cover and the
+ * title open the song on Spotify in a new tab.
  */
 export const Player = ({
   frame,
-  now,
   nowPlaying,
 }: {
   frame?: WindowFrame;
-  now: Date | null;
   /** Spotify's last answer, kept by the desktop so reopening is instant */
   nowPlaying: NowPlayingState;
 }) => {
@@ -256,15 +297,6 @@ export const Player = ({
   const playing = Boolean(track?.playing);
   const url = track ? (track.url ?? "https://open.spotify.com") : null;
   const { song, steps: songs } = useTokkaeSong(!track);
-
-  let pos = 0;
-  let dur = 0;
-
-  if (track) {
-    dur = Math.floor(track.durationMs / 1000);
-    const sincePoll = playing && now ? now.getTime() - fetchedAt : 0;
-    pos = Math.min(dur, Math.floor((track.progressMs + sincePoll) / 1000));
-  }
 
   const state = stateClass(waiting, track ? playing : null);
 
@@ -305,22 +337,7 @@ export const Player = ({
           )}
         </div>
 
-        <div className="progress">
-          <div className="bar">
-            <div
-              className="bar-fill stripes"
-              style={
-                track
-                  ? { width: `${dur ? ((pos / dur) * 100).toFixed(1) : 0}%` }
-                  : undefined
-              }
-            />
-          </div>
-          <div className="times">
-            <span>{track ? fmtSeconds(pos) : "-:--"}</span>
-            <span>{track ? fmtSeconds(dur) : "-:--"}</span>
-          </div>
-        </div>
+        <Progress data={data} fetchedAt={fetchedAt} />
 
         <Controls playing={playing} songs={songs} t={t} />
       </div>

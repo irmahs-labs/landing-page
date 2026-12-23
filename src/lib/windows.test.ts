@@ -10,17 +10,41 @@ describe("toggleWindow", () => {
     expect(opened.tablet).toEqual(AT_FIRST.tablet);
     expect(toggleWindow(opened, "profile", "desktop").desktop).toEqual([
       "weather",
-      "music",
-      "calendar",
       "projects",
     ]);
   });
 
-  it("shows one window at a time on a phone, beside the weather", () => {
-    const chat = toggleWindow(AT_FIRST, "chat", "phone");
-    expect(chat.phone).toEqual(["weather", "chat"]);
-    expect(toggleWindow(chat, "chat", "phone").phone).toEqual(["weather"]);
-    expect(chat.desktop).toEqual(AT_FIRST.desktop);
+  it("opens a phone's window over the profile, one at a time", () => {
+    const music = toggleWindow(AT_FIRST, "music", "phone");
+    expect(music.phone).toEqual(["weather", "profile", "music"]);
+    expect(music.desktop).toEqual(AT_FIRST.desktop);
+    expect(toggleWindow(music, "calendar", "phone").phone).toEqual([
+      "weather",
+      "profile",
+      "calendar",
+    ]);
+    expect(toggleWindow(music, "music", "phone")).toEqual(AT_FIRST);
+  });
+
+  it("brings a phone's profile out from under a window", () => {
+    const music = toggleWindow(AT_FIRST, "music", "phone");
+    expect(toggleWindow(music, "profile", "phone")).toEqual(AT_FIRST);
+    expect(toggleWindow(AT_FIRST, "profile", "phone").phone).toEqual([
+      "weather",
+    ]);
+  });
+
+  it("opens the chat over a phone's window, which is there again after", () => {
+    const chatting = toggleWindow(AT_FIRST, "chat", "phone");
+    expect(chatting.phone).toEqual(["weather", "profile", "chat"]);
+    expect(toggleWindow(chatting, "chat", "phone")).toEqual(AT_FIRST);
+    // Any window asked for from the dock comes out from under the chat
+    expect(toggleWindow(chatting, "profile", "phone")).toEqual(AT_FIRST);
+    expect(toggleWindow(chatting, "music", "phone").phone).toEqual([
+      "weather",
+      "profile",
+      "music",
+    ]);
   });
 
   it("puts the weather away on a phone without touching the open window", () => {

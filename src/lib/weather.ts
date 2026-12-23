@@ -15,7 +15,7 @@ export type WeatherSky =
   | "snow"
   | "thunderstorm";
 
-/** What Open-Meteo measured, for the riverfront; what it left out is missing */
+/** What Open-Meteo measured, for the riverfront and the wind; what it left out is missing */
 export interface WeatherReport {
   /** Clouds over the sky, in % */
   cloud?: number;

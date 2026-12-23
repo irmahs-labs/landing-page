@@ -56,6 +56,7 @@ src/
   hooks/        clock, viewport, reduced motion, saved choices, session, Spotify
   lib/          apps, socials, cities, sky maths, weather, Spotify, the chat bot, changelog, Tokkae
 public/apps/    the apps' screenshots
+public/icons/   the dock's, the weather's and the cities' icons, made by scripts/irmaos-icons.mjs
 cv/             the built-in CV, until one is uploaded from the page
 ```
 

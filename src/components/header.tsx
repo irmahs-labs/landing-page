@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { useCopy } from "@/lib/language";
 
 import { AccountButton } from "./account-button";
-import { EyeIcon, SiteIcon } from "./icons";
+import { Art, EyeIcon } from "./icons";
 import { LanguageToggle } from "./language-toggle";
 
 const COPY = {
@@ -45,7 +45,7 @@ const Online = ({ count }: { count: number }) => {
 export const Header = ({ children, online = null }: HeaderProps) => (
   <header className="top-bar">
     <div className="top-bar__home">
-      <SiteIcon size={34} />
+      <Art size={38} src="/icons/gecko.webp" />
       <h1 className="top-bar__name">irmahs.dev</h1>
     </div>
     {children}

@@ -4,8 +4,10 @@ import { LOCALES, useLanguage } from "@/lib/language";
 import type { Language } from "@/lib/language";
 import type { SkyPhase } from "@/lib/sky";
 import type { Weather } from "@/lib/weather";
+import { windOf } from "@/lib/wind";
 
 import { WeatherIcon } from "./weather-icon";
+import { WindFlower } from "./wind-flower";
 import { Window } from "./window";
 import type { WindowFrame } from "./window";
 
@@ -54,6 +56,7 @@ export const ClockWindow = ({
   const { tz } = CITIES[cityId];
   const language = useLanguage();
   const t = COPY[language];
+  const wind = windOf(weather?.report, language);
 
   return (
     <Window
@@ -62,7 +65,8 @@ export const ClockWindow = ({
       label={t.label}
       title={t.title}
     >
-      <div className="clock">
+      {/* Another city: its time and weather come in anew */}
+      <div className="clock" key={cityId}>
         <div className="clock__side">
           <span className="clock__place">{NAMES[cityId]}</span>
           <span className="clock__date">
@@ -73,7 +77,7 @@ export const ClockWindow = ({
                   { day: "numeric", month: "short", weekday: "short" },
                   now
                 )
-              : " "}
+              : "\u00A0"}
           </span>
           <span className="clock__time">
             {now
@@ -94,7 +98,23 @@ export const ClockWindow = ({
           <span className="clock__temp">
             {weather ? `${weather.temp}C` : "--°C"}
           </span>
-          <span className="clock__sky">{weather?.cond[language] ?? " "}</span>
+          <span className="clock__sky">
+            {weather?.cond[language] ?? "\u00A0"}
+          </span>
+          {/* Its line is kept while the weather is on its way */}
+          {(wind ?? !weather) && (
+            <span className="clock__wind">
+              {wind ? (
+                <>
+                  <WindFlower from={wind.point} />
+                  <span aria-hidden="true">{wind.speed}</span>
+                  <span className="sr-only">{wind.spoken}</span>
+                </>
+              ) : (
+                "\u00A0"
+              )}
+            </span>
+          )}
         </div>
       </div>
     </Window>

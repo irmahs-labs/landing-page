@@ -186,6 +186,23 @@ fieldset {
 .riverfront[data-ready] {
   opacity: 1;
 }
+/* The clouds between the two cities, which cross it on a layer of their own */
+.riverfront__sky {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.riverfront__clouds {
+  position: relative;
+  height: 100%;
+}
+.riverfront__clouds canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
 /* For the keyboard: a click anywhere on the scene does the same */
 .riverfront__walk {
   position: fixed;
@@ -202,7 +219,8 @@ fieldset {
 /* ---------- frosted glass ---------- */
 .top-bar,
 .window,
-.dock,
+.dock::before,
+.chat-button,
 .legal-strip,
 .legal__panel {
   background: var(--glass-sheen), var(--glass);
@@ -276,10 +294,6 @@ fieldset {
   margin: 0;
   font: 700 18px/1.1 var(--font);
   letter-spacing: -0.02em;
-}
-.site-icon {
-  flex: none;
-  shape-rendering: crispEdges;
 }
 .segmented,
 .lang-toggle {
@@ -431,11 +445,11 @@ fieldset {
 }
 
 /* Where each window opens: the profile on the left, the weather over the
-   music beside it, the calendar on the right. The chat opens over its button,
-   in the bottom corner. */
+   music on the right, the calendar between them. The chat opens over its
+   button, in the bottom corner. */
 .desktop {
   --left: 132px;
-  --top: 24px;
+  --top: 14px;
   --gap: 16px;
   /* Wider than tall, but never over the clock on a narrow tablet */
   --profile-w: min(calc(100vw - 462px), clamp(400px, 35vw, 520px));
@@ -448,14 +462,14 @@ fieldset {
 }
 .player-window {
   right: var(--edge);
-  top: calc(var(--top) + 194px);
+  top: calc(var(--top) + 209px);
   width: var(--side-w);
 }
 .calendar-window {
   left: calc(50% - 64px);
   top: var(--top);
   width: 340px;
-  height: clamp(420px, calc(100dvh - 232px), 520px);
+  height: clamp(380px, calc(100dvh - 232px), 520px);
 }
 .clock-window {
   right: var(--edge);
@@ -478,10 +492,21 @@ fieldset {
   top: calc(var(--top) + 300px);
   width: 300px;
 }
+/* Too narrow for the chat to stand beside the dock: it stops above it */
+@media (min-width: 760px) and (max-width: 1319px) {
+  .chat-window {
+    bottom: 148px;
+    height: clamp(300px, calc(100dvh - 228px), 440px);
+  }
+}
 @media (min-width: 760px) {
-  /* A window made bigger may need the dock's room: it goes in front */
-  .desktop:has(> .window[data-big]) {
-    z-index: 3;
+  /* The desktop itself takes no clicks, only what is on it: when it goes in
+     front, the dock and the chat's button must still be reached through it */
+  .desktop {
+    pointer-events: none;
+  }
+  .desktop > * {
+    pointer-events: auto;
   }
   /* The green button: the window and all in it grow, from its own corner */
   .window[data-big] {
@@ -495,8 +520,19 @@ fieldset {
     transform-origin: 100% 0;
   }
   .chat-window[data-big] {
-    height: clamp(240px, calc((100dvh - 180px) / 1.25), 440px);
+    height: clamp(240px, calc((100dvh - 228px) / 1.25), 440px);
     transform-origin: 100% 100%;
+  }
+}
+/* A tablet held upright has no third column, but room under the profile */
+@media (min-width: 760px) and (max-width: 1199px) and (min-height: 940px) {
+  .calendar-window {
+    left: var(--left);
+    top: calc(var(--top) + 303px);
+    height: min(520px, calc(100dvh - var(--bar-h) - var(--top) - 451px));
+  }
+  .calendar-window[data-big] {
+    transform-origin: 0 0;
   }
 }
 @media (min-width: 1200px) {
@@ -510,11 +546,8 @@ fieldset {
   }
   .calendar-window {
     left: auto;
-    right: var(--edge);
+    right: calc(var(--edge) + var(--side-w) + var(--gap));
     width: var(--cal-w);
-  }
-  .calendar-window[data-big] {
-    transform-origin: 100% 0;
   }
   /* Four in a row under the profile, clear of the dock */
   .projects-window {
@@ -526,15 +559,6 @@ fieldset {
   .projects-window .project {
     padding: 10px 4px;
     font-size: 13px;
-  }
-  /* Halfway between the profile and the calendar */
-  :is(.clock-window, .player-window) {
-    left: calc(var(--left) + var(--profile-w));
-    right: calc(var(--edge) + var(--cal-w));
-    margin: 0 auto;
-  }
-  :is(.clock-window, .player-window)[data-big] {
-    transform-origin: 50% 0;
   }
 }
 
@@ -630,8 +654,7 @@ fieldset {
   background-color: var(--raised-hover);
 }
 .profile__cv svg,
-.chat-button svg,
-.glyph svg {
+.chat-button svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -648,6 +671,17 @@ fieldset {
   display: grid;
   grid-template-columns: 1fr 1fr;
   padding: 12px 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .clock__side > * {
+    animation: settle 0.5s var(--ease) backwards;
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
 }
 .clock__side {
   min-width: 0;
@@ -681,44 +715,70 @@ fieldset {
   font-weight: 600;
   line-height: 1.1;
 }
+.clock__wind {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  /* Quieter than the sky's name above it, and still readable at noon */
+  color: oklch(89.5% 0.03 165);
+  font-size: 13px;
+  line-height: 1.3;
+}
+.wind-flower {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  /* The petals' tips may pass the line, which stays the text's height */
+  margin-block: -3px;
+  fill: oklch(88% 0.03 165 / 0.5);
+}
+.wind-flower .is-lit {
+  fill: var(--lime);
+}
 .wx {
-  width: 56px;
-  height: 56px;
+  width: 50px;
+  height: 50px;
 }
 
 /* ---------- shortcuts and dock ---------- */
 .glyph {
+  /* The day on the calendar is sized by the icon */
+  container-type: size;
+  position: relative;
   width: var(--glyph, 58px);
   height: var(--glyph, 58px);
   display: grid;
   place-items: center;
-  border: 1px solid oklch(98% 0.03 145 / 0.42);
   border-radius: 27%;
-  background: linear-gradient(
-    150deg,
-    oklch(100% 0 0 / 0.34),
-    oklch(100% 0 0 / 0.08) 55%,
-    oklch(100% 0 0 / 0.16)
+  box-shadow: 0 6px 14px oklch(15% 0.04 200 / 0.28);
+  transition: transform 0.2s var(--ease);
+}
+.glyph img {
+  width: 100%;
+  height: 100%;
+}
+/* The sky has no tile of its own: this is the other icons' green glass */
+.glyph:has(> .wx) {
+  border: 1px solid oklch(66% 0.09 165 / 0.75);
+  background: radial-gradient(
+    circle at 50% 40%,
+    oklch(40% 0.075 162),
+    oklch(32% 0.065 163)
   );
-  box-shadow:
-    0 6px 14px oklch(15% 0.04 200 / 0.22),
-    var(--glass-shine);
-  transition:
-    transform 0.2s var(--ease),
-    background-color 0.2s ease;
 }
-.shortcut .glyph {
-  background-color: var(--glass);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-}
-.glyph svg {
-  width: 52%;
-  height: 52%;
+.glyph .wx {
+  width: 72%;
+  height: 72%;
 }
 .glyph__day {
-  font: 700 calc(var(--glyph, 58px) * 0.42) / 1 var(--font);
+  position: absolute;
+  inset: 63% 0 auto;
+  translate: 0 -50%;
+  color: oklch(47% 0.02 95);
+  font: 750 33cqw/1 var(--font);
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  text-align: center;
 }
 .shortcuts {
   position: absolute;
@@ -755,16 +815,59 @@ fieldset {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 14px 13px;
+  padding: 11px 15px 14px;
+}
+/* The glass is a layer of its own, to stretch with the icons under a mouse
+   (use-magnify.ts) without moving them */
+.dock::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(-1 * var(--reach-right, 0px)) 0
+    calc(-1 * var(--reach-left, 0px));
   border-radius: 24px;
+}
+.dock > * {
+  translate: var(--slide, 0) 0;
 }
 .dock__item {
   position: relative;
+  width: var(--glyph, 58px);
+  height: var(--glyph, 58px);
   padding: 0;
   border: 0;
   border-radius: 27%;
   background: none;
   color: var(--text);
+}
+/* Under a mouse the icons are laid out at their largest and scaled down, each
+   on a layer of its own: sharp at every size, and smooth to swell */
+.dock .glyph {
+  --most: 1;
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: calc(var(--glyph, 58px) * var(--most));
+  height: calc(var(--glyph, 58px) * var(--most));
+  margin-left: calc(var(--glyph, 58px) * var(--most) / -2);
+  box-shadow: 0 calc(6px * var(--most)) calc(14px * var(--most))
+    oklch(15% 0.04 200 / 0.28);
+  transform: scale(calc(var(--zoom, 1) / var(--most)));
+  transform-origin: 50% 100%;
+  transition: none;
+}
+.dock .glyph:has(> .wx) {
+  border-width: calc(1px * var(--most));
+}
+@media (hover: hover) and (min-width: 760px) {
+  .dock > * {
+    will-change: translate;
+  }
+  .dock .glyph {
+    /* ZOOM in lib/dock.ts */
+    --most: 1.75;
+    will-change: transform;
+  }
 }
 .dock__line {
   width: 1px;
@@ -775,7 +878,8 @@ fieldset {
   position: absolute;
   bottom: calc(100% + 16px);
   left: 50%;
-  translate: -50% 0;
+  /* Over its icon, however big */
+  translate: -50% calc((1 - var(--zoom, 1)) * var(--glyph, 58px));
   padding: 5px 11px;
   border-radius: 9px;
   background-color: oklch(22% 0.03 172 / 0.92);
@@ -810,7 +914,7 @@ fieldset {
   .dock__item:hover .dock__name {
     opacity: 1;
   }
-  :is(.dock__item, .shortcut):hover .glyph {
+  .shortcut:hover .glyph {
     transform: translateY(-5px);
   }
 }
@@ -826,11 +930,8 @@ fieldset {
   display: grid;
   place-items: center;
   padding: 0;
-  border: 0;
   border-radius: 50%;
-  background-color: var(--selected);
-  color: var(--on-selected);
-  box-shadow: var(--shadow-window);
+  color: var(--lime);
   transition: transform 0.2s var(--ease);
 }
 .chat-button svg {
@@ -2283,10 +2384,17 @@ button.cal-day[aria-pressed="true"] {
   .window[data-desktop="false"] {
     display: none;
   }
+  /* A window made bigger may need the dock's room: it goes in front */
+  .desktop:has(> .window[data-big]:not([data-desktop="false"])) {
+    z-index: 3;
+  }
 }
 @media (min-width: 760px) and (max-width: 1199px) {
   .window[data-tablet="false"] {
     display: none;
+  }
+  .desktop:has(> .window[data-big]:not([data-tablet="false"])) {
+    z-index: 3;
   }
 }
 /* A tablet held upright: slimmer windows, so the profile and the clock both fit */
@@ -2400,11 +2508,13 @@ button.cal-day[aria-pressed="true"] {
     position: static;
     width: 100%;
     translate: none !important;
+    /* Over the order they were last touched in, which is for a desktop */
+    z-index: auto !important;
   }
   /* The green button: the window fills the screen, down to the dock */
   .desktop > .window[data-big] {
     position: fixed;
-    z-index: 3;
+    z-index: 3 !important;
     inset: calc(var(--bar-h) + 8px) 16px 158px;
     width: auto;
     max-width: 528px;
@@ -2413,10 +2523,12 @@ button.cal-day[aria-pressed="true"] {
   }
   /* The chat stops above its button; over any other window it steps aside */
   .desktop > .chat-window[data-big] {
+    z-index: 4 !important;
     bottom: 214px;
   }
   .os:has(.window[data-big]:not(.chat-window, [data-phone="false"]))
-    .chat-button {
+    .chat-button,
+  .os:has(.calendar-window[data-phone="true"]) .chat-button {
     display: none;
   }
   .profile {
@@ -2483,16 +2595,86 @@ button.cal-day[aria-pressed="true"] {
     align-self: end;
     font-size: 22px;
   }
+  .clock__side:has(.clock__wind) .wx {
+    grid-row: span 3;
+  }
+  /* The speed lines up with the lines above it */
+  .clock__wind {
+    flex-direction: row-reverse;
+  }
   .clock__sky {
     align-self: start;
     /* "Thunderstorms" has to fit */
     font-size: 13px;
   }
-  .calendar-window {
-    height: auto;
+  /* Any other window lies over the profile, where the profile starts. On a
+     short screen it starts higher, to end above the chat button. */
+  .desktop {
+    --stage: 266px;
+    --clear: 214px;
   }
-  .chat-window {
-    height: max(320px, calc(100dvh - 474px));
+  .desktop:has(.clock-window[data-phone="false"]) {
+    --stage: 169px;
+  }
+  .desktop
+    > :is(.player-window, .projects-window, .socials-window, .calendar-window) {
+    position: fixed;
+    z-index: 1 !important;
+    inset: max(
+        var(--bar-h) + 8px,
+        min(var(--stage), 100dvh - var(--clear) - var(--tall))
+      )
+      16px auto;
+    width: auto;
+    max-width: 528px;
+    max-height: calc(100dvh - var(--bar-h) - 8px - var(--clear));
+    margin: 0 auto;
+  }
+  .player-window {
+    --tall: 190px;
+  }
+  .socials-window {
+    --tall: 210px;
+  }
+  .projects-window {
+    --tall: 322px;
+  }
+  /* The calendar needs the chat button's room too, down to the dock */
+  .desktop > .calendar-window {
+    --clear: 158px;
+    --tall: 424px;
+    height: max(var(--tall), 100dvh - var(--clear) - var(--stage));
+  }
+  .calendar-window .side-body {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  /* On the shortest screens the month scrolls, and always shows a festival */
+  .calendar-window .window-body {
+    overflow-y: auto;
+  }
+  .calendar-window .side-body:has(.cal-grid) {
+    flex: 1 0 auto;
+  }
+  .calendar-window .cal-list {
+    flex: 1 0 46px;
+  }
+  .calendar-window .cal-grid td {
+    height: 34px;
+  }
+  /* The chat opens over the window that was there, above its button */
+  .desktop > .chat-window {
+    position: fixed;
+    z-index: 4 !important;
+    inset: auto 16px 214px;
+    width: auto;
+    max-width: 528px;
+    /* From under the weather card where there is room, never past the bar */
+    height: min(
+      clamp(320px, calc(100dvh - 480px), 440px),
+      calc(100dvh - var(--bar-h) - 222px)
+    );
+    margin: 0 auto;
   }
   /* One stack, so the dock rises when the links need a second line */
   .bottom {
@@ -2520,7 +2702,7 @@ button.cal-day[aria-pressed="true"] {
     transform: none;
     justify-content: space-between;
     gap: 4px;
-    padding: 12px 12px 16px;
+    padding: 13px 13px 17px;
     --glyph: clamp(34px, 10.4vw, 48px);
   }
   .dock__line {

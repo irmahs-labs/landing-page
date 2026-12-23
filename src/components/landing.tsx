@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { useNow } from "@/hooks/use-now";
+import { useMinute } from "@/hooks/use-now";
 import { useNowPlaying } from "@/hooks/use-now-playing";
 import { usePresence } from "@/hooks/use-presence";
 import { useScreen } from "@/hooks/use-screen";
@@ -69,7 +69,7 @@ const useWeather = (cityId: CityId) => {
 
 /** The desktop: windows of frosted glass over the city's sky and river */
 export const Landing = () => {
-  const now = useNow();
+  const now = useMinute();
   const online = usePresence();
   const screen = useScreen();
   const [cityId, saveCity] = useStoredChoice("city", CITY_IDS, DEFAULT_CITY);
@@ -113,7 +113,7 @@ export const Landing = () => {
             weather={weather}
           />
           <ProfileWindow frame={frame("profile")} />
-          <Player frame={frame("music")} now={now} nowPlaying={nowPlaying} />
+          <Player frame={frame("music")} nowPlaying={nowPlaying} />
           <ProjectsWindow frame={frame("projects")} />
           <SocialsWindow frame={frame("socials")} />
           <CalendarWindow frame={frame("calendar")} now={now} />
@@ -122,8 +122,10 @@ export const Landing = () => {
         <div className="bottom">
           <ChatButton onToggle={toggle} open={open} />
           <Dock
+            isDay={phase?.isDay ?? true}
             onToggle={toggle}
             open={open}
+            sky={weather?.sky ?? "partly-cloudy"}
             today={now ? now.getDate() : null}
           />
           <Footer />
