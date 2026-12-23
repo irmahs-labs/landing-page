@@ -7,7 +7,7 @@ import { lightAt } from "./daylight";
 import sheets from "./sheets.json";
 import { advanceStand, createStand, isSelling, settleStand } from "./vendor";
 import { lookOf, planTrip, REST, tripAt } from "./walkers";
-import { createWorld } from "./world";
+import { createWorld, settleRiver } from "./world";
 import type { Lane, World } from "./world";
 
 const weather = (code: number, more = {}) => ({
@@ -130,6 +130,19 @@ describe("the boats", () => {
     expect(lane.start).toBeNull();
     advanceLane(lane, timing, { closed: false, time: 90 });
     expect(lane).toEqual({ boat: 2, start: 97 });
+  });
+
+  it("are off the river in the rain when nothing moves, and back after", () => {
+    const world = worldWith(1);
+    const starts = () => world.lanes.map(({ start }) => start);
+    const dry = starts();
+    expect(dry).not.toContain(null);
+    settleRiver({ ...world, closed: true });
+    expect(starts()).toEqual([null, null]);
+    expect(world.flock.away.every((away) => away === 1)).toBe(true);
+    settleRiver(world);
+    expect(starts()).toEqual(dry);
+    expect(world.flock.away.every((away) => away === 0)).toBe(true);
   });
 });
 

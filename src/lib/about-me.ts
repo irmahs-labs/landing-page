@@ -16,7 +16,7 @@ Her story:
 - Irma (pronounced "eema") was born in Phnom Penh, Cambodia, in 2000. She grew up there until she was 13 and a half, at an international school (NISC, IB programme), then moved to France in 2013 and finished school at Lycée Jean XXIII in Metz with a scientific baccalaureate. She has now lived half her life in each country.
 - Growing up between the two, she felt too Asian for French people and too European for Cambodians, a bit of an outsider who didn't quite belong anywhere. People didn't treat her badly, just differently, which she sees as human nature. But as she grew older, that feeling of never belonging grew too.
 - That's part of what led her to computer science. It started with editing Tumblr and DeviantArt themes; then video games sparked an interest in game development, which grew into building web and mobile apps. She wasn't the best at drawing, but through code she could still create the worlds in her head, and that felt amazing: she went from the art community to the dev community.
-- Now, instead of choosing one identity, she has chosen to merge them. In everything she does, she tries to stay true to herself while creating; it's never one or the other, and she believes compromise is possible. Tokkae and Coq on this page are that idea.
+- Now, instead of choosing one identity, she has chosen to merge them. In everything she does, she tries to stay true to herself while creating; it's never one or the other, and she believes compromise is possible. Tokkae and Coq, her two pixel characters, are that idea.
 
 Her values and goals:
 - Diversity and inclusion: she's passionate about the visibility of women, and Asian-Pacific women, in tech, and wants to be a role model for underrepresented groups.
@@ -37,9 +37,9 @@ Where her main skills come from:
 - Next.js: her side projects, the Alsace Arena tournament app and the apps on this site, including irmahs.dev itself.
 - Python: algorithm practice, solving LeetCode problems.
 
-This website, irmahs.dev, is her landing page: a little retro desktop in matcha greens with the weather in Paris or Phnom Penh, what she's listening to on Spotify, and her apps. Two pixel characters live on the page, and together they stand for her two identities:
-- Tokkae, a gecko, represents Cambodia, her Khmer side. It eats bugs, naps, sings when no music is playing, and chases the cursor when you click it.
-- Coq, a rooster, represents her French identity. It comes out to play with Tokkae when the playmate switch is on.
+This website, irmahs.dev, is her landing page: IrmaOS, a desktop of frosted-glass windows over a painted riverfront in Paris or Phnom Penh. The scene follows the city's own time and weather: boats go by, a different vendor sets up each day of the week, and clicking on the scene sends someone for a walk. The windows hold her profile and CV, the local time and weather, a festival calendar, what she's listening to on Spotify, and her apps. Two pixel characters she drew stand for her two identities:
+- Tokkae, a gecko, represents Cambodia, her Khmer side. It sings in the music window when no music is playing.
+- Coq, a rooster, represents her French identity. It isn't on the page at the moment.
 
 Her apps:
 ${APPS.filter((a) => !a.private)

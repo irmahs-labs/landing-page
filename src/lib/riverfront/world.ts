@@ -119,6 +119,22 @@ export interface World {
 /** The lamps' reflections are drawn on their own strip of river */
 export const LAMP_STRIP = { height: 231, top: 710 } as const;
 
+/** When the two boats out as the scene opens had left the edge */
+const UNDER_WAY = [-28, -12] as const;
+
+/** Everyone at once where the weather and the hour want them: out, or gone */
+export const settleRiver = ({
+  closed,
+  flock,
+  lanes,
+}: Pick<World, "closed" | "flock" | "lanes">) => {
+  flock.away.fill(closed ? 1 : 0);
+
+  for (const [i, lane] of lanes.entries()) {
+    lane.start = closed ? null : (UNDER_WAY[i] ?? null);
+  }
+};
+
 export const createWorld = (
   city: CityId,
   art: CityArt,
@@ -138,8 +154,8 @@ export const createWorld = (
   },
   lamps: canvasOf(SCENE.width, LAMP_STRIP.height),
   lanes: [
-    { boat: 0, start: now.closed ? null : -28 },
-    { boat: 1, start: now.closed ? null : -12 },
+    { boat: 0, start: now.closed ? null : UNDER_WAY[0] },
+    { boat: 1, start: now.closed ? null : UNDER_WAY[1] },
   ],
   people: [],
   rainTravel: 0,

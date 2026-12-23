@@ -189,18 +189,19 @@ export const drawFarPigeons = (c: Context, world: World, weekday: number) => {
   }
 };
 
+/** Feet among the flowers, not on the tips of the leaves with only water behind */
 const NEAR = {
   paris: [
-    { faces: -1, height: 55, id: 1, slot: 6, x: 122, y: 851 },
-    { faces: 1, height: 50, id: 0, slot: 7, x: 1545, y: 850 },
+    { faces: -1, height: 55, id: 1, slot: 6, x: 152, y: 876 },
+    { faces: 1, height: 50, id: 0, slot: 7, x: 1520, y: 876 },
   ],
   "phnom-penh": [
-    { faces: -1, height: 53, id: 2, slot: 6, x: 86, y: 817 },
-    { faces: 1, height: 51, id: 3, slot: 7, x: 1558, y: 778 },
+    { faces: -1, height: 53, id: 2, slot: 6, x: 84, y: 886 },
+    { faces: 1, height: 51, id: 3, slot: 7, x: 1566, y: 806 },
   ],
 } as const;
 
-/** The two big ones on the railing, close to us. */
+/** The two big ones on the bushes, close to us. */
 export const drawNearPigeons = (c: Context, world: World, weekday: number) => {
   for (const bird of NEAR[world.city]) {
     drawPigeon(c, world, weekday, bird);

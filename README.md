@@ -1,49 +1,50 @@
 # irmahs.dev
 
-The landing page of Irma Houver Sing: a little retro desktop in matcha greens, live at [irmahs.dev](https://irmahs.dev). It is built from the **Cute Matcha** design system, and Tokkae, a pixel gecko, lives on it.
+The landing page of Irma Houver Sing, live at [irmahs.dev](https://irmahs.dev): **IrmaOS**, a desktop of frosted-glass windows over a painted riverfront, in Paris or in Phnom Penh.
 
 ## What's on the page
 
-- **Windows you can move.** Every window has the same title bar (its name on the left, a filename such as `profile.exe`, `launcher.exe` or `paris.local`; the + − × buttons on the right). On desktop and tablet you can drag it by the title bar, and the window you press comes to the front. Only the apps window resizes. On phones the windows stack instead.
-- **Weather and clock** for Paris or Phnom Penh: local time and date, sunrise and sunset, and the current weather. The sky follows the time of day there, with the sun or moon rising and setting, stars, rain and night tint.
-- **Profile:** name, role, studies, location and languages.
-- **Apps:** Realms, Tools, Irma in Paris, Mini Games, the pantry spinner, the Tournament Leaderboard and the portfolio, each with a screenshot and opening in a new tab, one at a time, paged with ← → arrows. Resize the window from its bottom-right corner and its one app grows with it.
-- **Now playing:** what Irma is listening to on Spotify, with the album cover and progress. When nothing is playing, Tokkae sings into a mic stand in the cover, on loop until music plays, and previous and next pick one of its ten songs, each shown as a track by Tokkae: for you, with joy (a little sun), happily (a rainbow), with love (hearts), heartbroken (a breaking heart), angrily (a thunderstorm), in a rage (little flames), under dark clouds, through tears, and peacefully (flowers drifting down). Clicking the song opens it on Spotify. While music plays, the control buttons are for show.
-- **Ask about me:** a chat button in the bottom-right corner opens `ask_me.bot`, where visitors ask a chat bot about Irma: her work, studies, skills and apps. It answers from her CV and this page ([`src/lib/about-me.ts`](src/lib/about-me.ts)) through [OpenRouter](https://openrouter.ai), called from the server so the API key never reaches the browser. Each visitor can ask 8 questions a minute.
-- **Socials,** under the player: GitHub and LinkedIn, each opening in a new tab, and Irma’s CV to download. Signed in with her own Google account, Irma sees a **replace my CV** button there and uploads a new PDF straight from the page, with no pull request: `PUT /api/cv` takes it only from this site's own page, only if the account service lets her open Alma Housila (the same admin list as Mini Games), and only a PDF under 10 MB. It is kept in the `cv` Docker volume, so it outlasts every deploy; until one is uploaded, the page serves the built-in one in `cv/`.
-- **Playmate:** a switch, top left, that brings Tokkae its friend Coq, a pixel French rooster (see below). Off by default, and the page remembers it.
+- **The riverfront** behind the windows, at the city's own hour and in its own weather (see below). The switch in the top bar changes city, through a bank of clouds.
+- **Windows.** The page opens on the profile and the local time. The others open from the icons on the left and from the dock, whose icons swell under a mouse. On a computer or a tablet a window can be dragged by its title bar. Green makes it bigger, yellow and red put it away. On a phone each window opens over the profile, one at a time, and the chat over that.
+- **Profile:** name, role, languages, whether Irma is available, and her CV to download.
+- **Local time:** the city's time and date, its sky, its temperature and its wind, with a flower whose lit petal is where the wind comes from.
+- **Calendar:** the festivals of the calendars a visitor picks and the Moon's phases, a month at a time.
+- **Now playing:** what Irma is listening to on Spotify, with the album cover and progress. When nothing is playing, Tokkae, a pixel gecko, sings into a mic stand in the cover, on loop until music plays, and previous and next pick one of its ten songs. Clicking the song opens it on Spotify. While music plays, the control buttons are for show.
+- **Apps:** Realms, Tools, Mini Games and Irma in Paris in the dock; the pantry spinner, the Tournament Leaderboard, the portfolio and Alma in the Projects folder. Each opens in a new tab.
+- **Ask about me:** the round button in the bottom-right corner opens a chat bot that answers questions about Irma: her work, studies, skills and apps. It answers from her CV and this page ([`src/lib/about-me.ts`](src/lib/about-me.ts)) through [OpenRouter](https://openrouter.ai), called from the server so the API key never reaches the browser. Each visitor can ask 8 questions a minute.
+- **Socials:** GitHub and LinkedIn, each opening in a new tab. Signed in with her own Google account, Irma sees a **replace my CV** button there and uploads a new PDF straight from the page, with no pull request: `PUT /api/cv` takes it only from this site's own page, only if the account service lets her open Alma Housila (the same admin list as Mini Games), and only a PDF under 10 MB. It is kept in the `cv` Docker volume, so it outlasts every deploy; until one is uploaded, the page serves the built-in one in `cv/`.
 - **Sign in** with Google through the IrmaHS Labs account service ([irmahs-labs/auth](https://github.com/irmahs-labs/auth)). The session is shared by every `*.irmahs.dev` site.
-- **Tokkae**, described below.
 
-## Tokkae
+## The riverfront
 
-Tokkae is a pixel gecko from the brand canvas (a 12 × 13 sprite in an 18 × 17 frame).
+One canvas, drawn in the browser from Irma's pictures ([`src/lib/riverfront/`](src/lib/riverfront), started by [`scene.ts`](src/lib/riverfront/scene.ts)).
 
-- **When someone arrives,** it walks in from one side, waves, and opens `patch_notes.txt` with the latest entry of the in-app changelog.
-- **On its own,** it eats bugs, naps, waves, types at a little PC and jumps onto the tops of windows, walking about for 6 to 12 seconds between each, so it does something new only every ten seconds or so.
-- **It leaves your cursor alone** unless you bother it.
-- **Click it, or pick it up and drop it,** and it gets angry and chases your cursor for ten seconds, jumping up to the window it's over or hopping down off one. Then it gets sleepy for a moment and goes back to its routine.
-- **With the playmate switch on,** Coq comes out to play, struts about and faces Tokkae whenever they play together, standing on its right. Every so often, instead of its own routine, Tokkae plays with it. Each of these is equally likely:
-  - **Hearts:** side by side, hearts rising from both of them.
-  - **A picnic:** Coq pecking at seeds, Tokkae catching bugs.
-  - **Tag** for ten seconds, with Tokkae or Coq as "it", 50/50.
-  - **A nap together:** Tokkae asleep, Coq circling it.
-- **Turning the playmate on** puts a "!" over Tokkae, and it runs to say hello to Coq, which crows. **Turning it off** makes it cry for two seconds before it carries on. Both wait while it's announcing, angry or being held.
-- **With reduced motion,** it stands still in the corner and only shows the patch notes, and there's no buddy.
+- **The hour:** the sky, the sun or the Moon in its real phase, and the lamps and windows that light up at night follow the city's own sunrise and sunset.
+- **The weather:** clouds, fog, rain, snow and storms come from the same answer as the local time window, and the trees sway with the wind.
+- **Life on the bank:** boats, pigeons and a vendor, a different one each day of the week. When it rains the vendor packs up and leaves, and the boats sail off. A click on the scene sends someone for a walk.
+- **It sleeps** from 2:20 AM until sunrise, on each city's own clock.
+- **Between the cities,** a bank of clouds in both skies' colours ([`journey.ts`](src/lib/riverfront/journey.ts)) crosses on a layer of its own, which the browser moves by itself, so nothing else on the page makes it stutter. It waits for a city that is still loading.
+- **With reduced motion** the scene holds still, and the city changes at once.
 
-The sprite and its animations are in [`src/lib/tokkae.ts`](src/lib/tokkae.ts). Its behaviour is a small class with no React in it, in [`src/lib/tokkae-brain.ts`](src/lib/tokkae-brain.ts), and its buddy's in [`src/lib/tokkae-buddy.ts`](src/lib/tokkae-buddy.ts). Coq's frames, copied from the Tokkae design system's sheets, and which one it plays when, are in [`src/lib/coq.ts`](src/lib/coq.ts). [`src/components/tokkae.tsx`](src/components/tokkae.tsx) draws it and runs the animation loop.
+While developing, `?weather=63&time=21.5&day=4` shows rain, half past nine in the evening and Friday's vendor.
+
+The pictures in `public/riverfront/` and `public/icons/` are made from Irma's artwork by `scripts/riverfront-art.mjs` and `scripts/irmaos-icons.mjs`.
+
+## Tokkae and Coq, for later
+
+The walking Tokkae, its friend Coq and the patch notes are not on this version of the page. Their code is kept for when they come back: [`tokkae-brain.ts`](src/lib/tokkae-brain.ts), [`tokkae-buddy.ts`](src/lib/tokkae-buddy.ts), [`coq.ts`](src/lib/coq.ts), [`tokkae.tsx`](src/components/tokkae.tsx) and [`playmate-switch.tsx`](src/components/playmate-switch.tsx).
 
 ## Changelogs
 
 There are two:
 
 - [`CHANGELOG.md`](CHANGELOG.md): a summary of every pull request, for people working on the site.
-- [`src/lib/changelog.ts`](src/lib/changelog.ts): the release notes Tokkae announces, written in Tokkae's voice. **Add an entry at the top when you ship something visitors will notice.** Tokkae always reads the first one.
+- [`src/lib/changelog.ts`](src/lib/changelog.ts): the release notes Tokkae used to announce, in its voice. Nothing shows them until the patch notes come back.
 
 ## Stack
 
 - [Next.js 16](https://nextjs.org) (App Router) with React 19 and strict TypeScript. This version of Next.js is newer than most AI assistants know: read the guides in `node_modules/next/dist/docs/` before changing framework code.
-- Plain CSS in [`src/app/globals.css`](src/app/globals.css), with Cute Matcha's role tokens (Light Matcha) as CSS custom properties, and the page's own names for them as the design system lists.
+- Plain CSS in [`src/app/globals.css`](src/app/globals.css), with the glass, the colours and the sizes as CSS custom properties. The riverfront is Canvas 2D, with no library.
 - [Ultracite](https://www.ultracite.ai) (oxlint, oxfmt and the anti-slop rules) for linting and formatting.
 - Docker for deployment, behind Caddy from [irmahs-labs/proxy](https://github.com/irmahs-labs/proxy).
 
@@ -52,9 +53,9 @@ There are two:
 ```
 src/
   app/          layout, page, global styles, tab icon, /api/now-playing, /api/chat, /api/cv, the CV download
-  components/   the page's pieces: windows, header controls, scene, Tokkae
-  hooks/        clock, viewport, reduced motion, saved choices, session, Spotify
-  lib/          apps, socials, cities, sky maths, weather, Spotify, the chat bot, changelog, Tokkae
+  components/   the page's pieces: windows, top bar, dock, riverfront
+  hooks/        clock, screen size, reduced motion, the dock, saved choices, session, Spotify
+  lib/          apps, socials, cities, sky maths, weather, the riverfront, the calendar, Spotify, the chat bot
 public/apps/    the apps' screenshots
 public/icons/   the dock's, the weather's and the cities' icons, made by scripts/irmaos-icons.mjs
 cv/             the built-in CV, until one is uploaded from the page
@@ -109,7 +110,8 @@ The tests sit next to what they test, as `*.test.ts` and `*.test.tsx` under `src
 - **Data:** every app links over https and has a screenshot in `public/`, and the changelog is dated and in order.
 - **Pure logic:** the sky maths, weather codes, Spotify's answers and its ten-second cache, the now-playing route and its fallback, the chat route (what it sends OpenRouter, malformed questions, the rate limit and its fallback), the CV routes (who may replace it, other sites' pages, PDFs only, the size limit, and the built-in fallback), and the sign-in link.
 - **Tokkae and Coq:** their frames, how Tokkae reacts and how often it plays each game, and how Coq moves, faces and picks its animation.
-- **Components,** with React Testing Library: the apps window paging one app at a time, the playmate switch, Tokkae and Coq, the player, the singing emote, the chat and the windows.
+- **The riverfront:** its light through the day, who is out in which weather, and the clouds between the cities.
+- **Components,** with React Testing Library: the desktop and its windows, the dock, the calendar, the player, the singing emote and the chat.
 
 They fake `fetch`, timers and `ResizeObserver` but never mock the app's own modules.
 

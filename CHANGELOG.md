@@ -2,6 +2,15 @@
 
 Every change to irmahs.dev, newest first, one entry per pull request. The release notes Tokkae announces on the page live in [`src/lib/changelog.ts`](src/lib/changelog.ts).
 
+## 23 December 2026
+
+- **#115 IrmaOS:** a whole new landing page for the New Year, a desktop of frosted-glass windows over a painted riverfront in Paris or Phnom Penh.
+  - **The riverfront** (`src/lib/riverfront/`) is one canvas drawn from Irma's pictures at the city's own hour and in its own weather: the sun or the Moon in its phase, lamps and lit windows at night, rain, snow, fog and storms, trees that sway with the wind, boats, pigeons and a vendor for each day of the week. In the rain the vendor packs up and the boats leave. A click sends someone for a walk. It sleeps from 2:20 AM until sunrise. Changing city sails through a bank of clouds on a layer the browser moves by itself.
+  - **The windows** open from the icons and from a dock whose icons swell under a mouse; the profile and the local time are open to start with. On a phone each opens over the profile, one at a time. The calendar is a month at a time, with an emoji for each festival. The local time gives the wind, with a flower whose lit petal is where it comes from.
+  - **Ask about me** is a round button in the corner. The icons are Irma's own, made for the web by `scripts/irmaos-icons.mjs`, and the scene's pictures by `scripts/riverfront-art.mjs`.
+  - **Gone, for now:** the walking Tokkae, Coq and the playmate switch, the patch notes, and the light and dark switch. The code of all but the last is kept.
+  - The link preview, `llms.txt`, the README and what the chat bot knows of the page describe the new one.
+
 ## 22 December 2026
 
 - **#113 Festival calendars by religion, region and occasion:** the calendars to pick mixed regions with religions. A festival now goes to its religion if it has one (Buddhist, Christian, Hindu, Islamic, Jewish, Orthodox Christian, Sikh, Taoist, and atheist & humanist), else to its region (Africa, Asia, Latin America), else to cultural traditions, or to commercial holidays once it is mostly for the shops; Christmas and the Ghost Festival show in two (`alsoIn` in `src/lib/festival-calendar/festivals.ts`). New days: four Sikh festivals, five Taoist, three humanist, Orthodox Good Friday and Pentecost, New Year's Day, St. Patrick's Day, Valentine's Day, Halloween, both Thanksgivings, Singles' Day, Black Friday, Cyber Monday, Boxing Day, and Mother's, Father's, Grandma's and Grandpa's Days on their French dates, marked with an asterisk. No emoji is a flag any more, as some browsers show those as letters. A saved pick of an old calendar becomes the new ones its festivals are in (`BEFORE` in `groups.ts`). Tokkae announces it ("more to celebrate in the calendar").

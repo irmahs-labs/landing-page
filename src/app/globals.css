@@ -217,7 +217,7 @@ fieldset {
 }
 
 /* ---------- frosted glass ---------- */
-.top-bar,
+.top-bar::before,
 .window,
 .dock::before,
 .chat-button,
@@ -278,6 +278,14 @@ fieldset {
   align-items: center;
   gap: 12px;
   padding: 0 var(--edge);
+}
+/* Its glass on its own: glass inside glass can't blur what is behind it, and
+   the account pop-up hangs from the bar */
+.top-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   border-width: 0 0 1px;
 }
 .top-bar__home,
@@ -1078,7 +1086,8 @@ button.account {
 }
 .account-window {
   position: absolute;
-  top: calc(100% + 10px);
+  /* As far under the bar as the windows are */
+  top: calc(100% + 26px);
   right: 0;
   width: min(430px, calc(100vw - 32px));
   /* Wider than the pill it hangs from */

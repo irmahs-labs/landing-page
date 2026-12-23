@@ -49,7 +49,7 @@ import {
   drawRainOnRiver,
   drawWinterBank,
 } from "./weather-fx";
-import { createWorld } from "./world";
+import { createWorld, settleRiver } from "./world";
 import type { Context, World } from "./world";
 
 /** What the riverfront shows */
@@ -112,14 +112,15 @@ const paint = (c: Context, world: World, view: View, weekday: number) => {
     drawStand(c, world);
     drawPeople(c, world, view);
     drawBoats(c, world);
-
-    // The railing they stand on is off a phone's screen
-    if (view.left <= 45) {
-      drawNearPigeons(c, world, weekday);
-    }
   }
 
   c.drawImage(art.foreground, 0, 0, SCENE.width, SCENE.height);
+
+  // The bushes they sit on are off a phone's screen
+  if (!asleep && view.left <= 45) {
+    drawNearPigeons(c, world, weekday);
+  }
+
   drawTrees(c, world, "front");
   drawTint(c, world);
 
@@ -424,9 +425,12 @@ export const startRiverfront = (
       void openStand(world, day);
     }
 
-    if (still && world.stand) {
-      settleStand(world.stand, state.closed);
-      world.flock.away.fill(state.closed ? 1 : 0);
+    if (still) {
+      settleRiver(world);
+
+      if (world.stand) {
+        settleStand(world.stand, state.closed);
+      }
     }
   };
 

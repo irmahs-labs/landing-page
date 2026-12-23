@@ -4,7 +4,7 @@
 
 ## Apps
 
-- [Landing Page](https://irmahs.dev): a retro desktop with Irma's apps, profile, CV, a festival calendar, what she's listening to, and a chat bot that answers questions about her.
+- [Landing Page](https://irmahs.dev): a desktop of glass windows over a painted riverfront in Paris or Phnom Penh, with Irma's apps, profile, CV, a festival calendar, what she's listening to, and a chat bot that answers questions about her.
 - [Pantry Spinner](https://pantry-spinner.irmahs.dev): "What's in my pantry?", a slot machine that picks dinner from the food you have.
 - [Realms](https://realms.irmahs.dev): worlds to step into. The Book of Shadows (birth chart, numerology, lunar zodiac, moon and sabbats, tarot, Potion Brewing, Spell Creator, a compatibility calculator) and the Court of Draconia.
 - [Mini Games](https://minigames.irmahs.dev): small browser games: Wheel of Fortune, Super Tic-Tac-Toe (online), Ouk Chaktrang (Cambodian chess, with bots and online play), The Arena, the Magic 8 Ball, and quizzes.
