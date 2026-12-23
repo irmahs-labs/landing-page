@@ -294,7 +294,10 @@ const SILLS = [
   [Infinity, 558],
 ] as const;
 
-const PANE = 0.95;
+/** Told apart from what glows by itself, which is never over 1 */
+const PANE = 2;
+
+const PANE_GLOW = 0.95;
 
 /** How much a pixel of the painting glows at night: a pane, stone, or none. */
 const glowInParis = ({ b, g, r, x, y }: Pixel) => {
@@ -366,11 +369,11 @@ const lightPixels = (city: CityId, data: Uint8ClampedArray) => {
     pixel.x = x;
     pixel.y = y;
     const glow = alpha < 110 ? 0 : glowOf(pixel);
-    const pane = glow === PANE;
+    const pane = glow > 1;
     data[i] = 255;
     data[i + 1] = pane ? 211 : 127 + g * 0.37;
     data[i + 2] = pane ? 122 : 34 + b * 0.26;
-    data[i + 3] = alpha * glow;
+    data[i + 3] = alpha * (pane ? PANE_GLOW : glow);
 
     if (pane && x % 5 === 0 && y % 7 === 0) {
       panes.push([x, y]);

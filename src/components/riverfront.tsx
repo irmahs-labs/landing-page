@@ -121,14 +121,15 @@ export const Riverfront = ({
 
   return (
     <>
-      <canvas
-        aria-hidden="true"
-        className="riverfront"
-        data-ready={ready || undefined}
-        ref={canvas}
-      />
-      <div aria-hidden="true" className="riverfront__sky">
-        <div className="riverfront__clouds" ref={clouds} />
+      <div aria-hidden="true">
+        <canvas
+          className="riverfront"
+          data-ready={ready || undefined}
+          ref={canvas}
+        />
+        <div className="riverfront__sky">
+          <div className="riverfront__clouds" ref={clouds} />
+        </div>
       </div>
       {still ? null : (
         <button
