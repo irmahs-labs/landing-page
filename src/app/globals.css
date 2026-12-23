@@ -1752,11 +1752,14 @@ button.cal-day[aria-pressed="true"] {
   top: -34px;
   right: 0;
 }
-/* Scrolls when the window is short; the title and "done" stay put */
+/* Scrolls when the window is short; the title and "done" stay put. The padding
+   keeps the focus rings from being cut at the edges. */
 .cal-picker__sections {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  margin: -4px;
+  padding: 4px;
   display: flex;
   flex-direction: column;
   gap: 12px;
