@@ -6,6 +6,7 @@ export const WINDOW_IDS = [
   "calendar",
   "projects",
   "socials",
+  "pigeons",
   "chat",
 ] as const;
 
@@ -74,6 +75,19 @@ const isCovered = (open: readonly WindowId[], id: WindowId, screen: Screen) => {
       layerOf(other) === "top" ||
       (id === "profile" && layerOf(other) === "over")
   );
+};
+
+/** Opens a window, or brings it out if another one covers it; never closes it */
+export const openWindow = (
+  open: OpenWindows,
+  id: WindowId,
+  screen: Screen
+): OpenWindows => {
+  const here = open[screen];
+
+  return here.includes(id) && !isCovered(here, id, screen)
+    ? open
+    : { ...open, [screen]: withWindow(without(here, id), id, screen) };
 };
 
 /**

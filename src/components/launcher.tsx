@@ -18,6 +18,7 @@ const COPY = {
     dock: "Dock",
     music: "Music",
     newTab: "(opens in a new tab)",
+    pigeons: "Pigeons",
     profile: "Profile",
     projects: "Projects",
     shortcuts: "Shortcuts",
@@ -30,6 +31,7 @@ const COPY = {
     dock: "Dock",
     music: "Musique",
     newTab: "(s’ouvre dans un nouvel onglet)",
+    pigeons: "Pigeons",
     profile: "Profil",
     projects: "Projets",
     shortcuts: "Raccourcis",
@@ -64,6 +66,7 @@ export const Shortcuts = ({ onToggle, open }: LauncherProps) => {
     { icon: "/icons/projects.webp", id: "projects", name: t.projects },
     { icon: "/icons/socials.webp", id: "socials", name: t.socials },
     { icon: "/icons/music.webp", id: "music", name: t.music },
+    { icon: "/icons/pigeons.webp", id: "pigeons", name: t.pigeons },
   ] as const;
 
   return (

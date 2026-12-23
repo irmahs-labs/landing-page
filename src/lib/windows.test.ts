@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { AT_FIRST, toggleWindow } from "./windows";
+import { AT_FIRST, openWindow, toggleWindow } from "./windows";
 
 describe("toggleWindow", () => {
   it("opens and closes any number of windows on a desktop", () => {
@@ -54,5 +54,27 @@ describe("toggleWindow", () => {
       "profile",
       "weather",
     ]);
+  });
+});
+
+describe("openWindow", () => {
+  it("opens the collection and leaves it open when asked again", () => {
+    for (const screen of ["desktop", "phone"] as const) {
+      const open = openWindow(AT_FIRST, "pigeons", screen);
+      expect(open[screen]).toContain("pigeons");
+      expect(openWindow(open, "pigeons", screen)).toBe(open);
+    }
+  });
+
+  it("brings a covered one out on a phone", () => {
+    const covered = openWindow(
+      openWindow(AT_FIRST, "pigeons", "phone"),
+      "chat",
+      "phone"
+    );
+
+    expect(openWindow(covered, "pigeons", "phone").phone.at(-1)).toBe(
+      "pigeons"
+    );
   });
 });

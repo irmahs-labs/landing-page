@@ -15,8 +15,12 @@ export interface Air {
   grain: boolean;
   gray: boolean;
   gust: number;
+  /** How many hailstones, and their radius */
   hail: number;
+  hailSize: number;
   haze: number;
+  /** Seconds from one flash of lightning to the next, in a storm */
+  lull: number;
   showers: boolean;
   /** Where the wind blows along the river: 1 is left to right */
   side: -1 | 1;
@@ -67,9 +71,11 @@ const COVERS = new Map([
 ]);
 
 const HAIL = new Map([
-  [96, 54],
-  [99, 135],
+  [96, { hail: 54, hailSize: 1.45 }],
+  [99, { hail: 135, hailSize: 2.3 }],
 ]);
+
+const NO_HAIL = { hail: 0, hailSize: 0 };
 
 const windOf = (storm: boolean, wet: boolean, amount: number) => {
   if (storm) {
@@ -115,6 +121,7 @@ const airFrom = (report: WeatherReport): Air => {
   const from = Math.sin(((report.windFrom ?? 90) * Math.PI) / 180);
 
   return {
+    ...(HAIL.get(code) ?? NO_HAIL),
     amount,
     cover,
     drizzle: code >= 51 && code <= 57,
@@ -122,8 +129,8 @@ const airFrom = (report: WeatherReport): Air => {
     grain: code === 77,
     gray: code >= 3,
     gust: Math.max(speed, report.gust ?? speed * 1.35),
-    hail: HAIL.get(code) ?? 0,
     haze: clamp(hazeOf(fog, report.visibility)),
+    lull: code >= 97 ? 5 : 8,
     showers: code >= 80 && code <= 86,
     side: from < 0 ? 1 : -1,
     snow,

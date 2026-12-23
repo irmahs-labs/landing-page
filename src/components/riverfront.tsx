@@ -7,17 +7,18 @@ import type { CityId } from "@/lib/cities";
 import { moonAngle } from "@/lib/festival-calendar/sky/sky";
 import { useCopy } from "@/lib/language";
 import { startRiverfront } from "@/lib/riverfront/scene";
-import type { Riverfront as Scene, Showing } from "@/lib/riverfront/scene";
+import type {
+  Riverfront as Scene,
+  Showing,
+  Sitting,
+} from "@/lib/riverfront/scene";
 import type { SkyPhase } from "@/lib/sky";
 import type { Weather } from "@/lib/weather";
 
 const COPY = {
-  en: { walk: "Send someone for a walk" },
-  fr: { walk: "Envoyer quelqu’un se promener" },
+  en: { pigeon: "A pigeon", walk: "Send someone for a walk" },
+  fr: { pigeon: "Un pigeon", walk: "Envoyer quelqu’un se promener" },
 };
-
-/** The bare desktop: what lies between the windows, not the windows */
-const OPEN_GROUND = "html, body, .os, .desktop, .bottom, .riverfront";
 
 const DAY_MS = 86_400_000;
 
@@ -38,6 +39,35 @@ const previewOf = () => {
   return { code: read("weather"), day: read("day"), hour: read("time") };
 };
 
+/** No smaller to press than this, however far the pigeon */
+const LEAST = 24;
+
+/** Whether a window lies over a place on the page */
+const isCovered = (x: number, y: number) =>
+  Boolean(document.elementFromPoint(x, y)?.closest(".window"));
+
+/** The top of the dock, for two pigeons where the flowers don't show */
+const ledgeNow = () => {
+  const dock = document.querySelector(".dock")?.getBoundingClientRect();
+
+  if (!dock) {
+    return [];
+  }
+
+  // On a phone the chat's button is over the right-hand end
+  const [first, second] = dock.left < 40 ? [0.1, 0.34] : [0.07, 0.93];
+
+  return [
+    { faces: -1 as const, height: 46, x: first, y: dock.top + 1 },
+    { faces: 1 as const, height: 43, x: second, y: dock.top + 1 },
+  ].map((perch) => {
+    const x = dock.left + perch.x * dock.width;
+
+    // Only its feet would show under the window
+    return isCovered(x, perch.y - perch.height) ? null : { ...perch, x };
+  });
+};
+
 /**
  * Irma's painted riverfront behind the windows, at the city's own hour and in
  * its own weather. A click on it sends someone for a walk.
@@ -45,12 +75,15 @@ const previewOf = () => {
 export const Riverfront = ({
   cityId,
   now,
+  onCatch,
   phase,
   start = startRiverfront,
   weather,
 }: {
   cityId: CityId;
   now: Date | null;
+  /** Told of a pigeon pressed, by its place in PIGEONS */
+  onCatch: (bird: number) => void;
   phase: SkyPhase | null;
   /** What draws the scene; tests pass their own */
   start?: typeof startRiverfront;
@@ -64,6 +97,7 @@ export const Riverfront = ({
   // What to show again when the scene starts over
   const showing = useRef<Showing | null>(null);
   const [ready, setReady] = useState(false);
+  const [pigeons, setPigeons] = useState<readonly Sitting[]>([]);
   const sunrise = phase ? phase.riseM / 60 : null;
   const sunset = phase ? phase.setM / 60 : null;
   const today = now ? Math.floor(now.getTime() / DAY_MS) : null;
@@ -75,6 +109,8 @@ export const Riverfront = ({
 
     scene.current = start(canvas.current, {
       clouds: clouds.current,
+      ledge: ledgeNow,
+      onPigeons: setPigeons,
       onReady: () => setReady(true),
       preview: previewOf(),
       still,
@@ -108,15 +144,13 @@ export const Riverfront = ({
   }, [cityId, sunrise, sunset, today, weather]);
 
   useEffect(() => {
-    const onClick = ({ clientX, target }: MouseEvent) => {
-      if (target instanceof Element && target.matches(OPEN_GROUND)) {
-        scene.current?.walk(clientX);
-      }
-    };
+    // On the scene itself, which the windows let clicks through to between
+    // them: iPhones send a tap only to what listens for one
+    const ground = canvas.current;
+    const onClick = ({ clientX }: MouseEvent) => scene.current?.walk(clientX);
+    ground?.addEventListener("click", onClick);
 
-    document.addEventListener("click", onClick);
-
-    return () => document.removeEventListener("click", onClick);
+    return () => ground?.removeEventListener("click", onClick);
   }, []);
 
   return (
@@ -131,6 +165,33 @@ export const Riverfront = ({
           <div className="riverfront__clouds" ref={clouds} />
         </div>
       </div>
+      {pigeons.map(({ height, slot, x, y }) => {
+        const size = Math.max(LEAST, height);
+
+        return (
+          <button
+            aria-label={t.pigeon}
+            className="riverfront__pigeon"
+            key={slot}
+            onClick={() => {
+              const bird = scene.current?.startle(slot) ?? null;
+
+              if (bird !== null) {
+                onCatch(bird);
+              }
+            }}
+            style={{
+              height: size,
+              left: x - size / 2,
+              top: y - height / 2 - size / 2,
+              width: size,
+            }}
+            // The small ones are too many to step through one by one
+            tabIndex={size > LEAST ? 0 : -1}
+            type="button"
+          />
+        );
+      })}
       {still ? null : (
         <button
           className="btn riverfront__walk"

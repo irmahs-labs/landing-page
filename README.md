@@ -10,6 +10,7 @@ The landing page of Irma Houver Sing, live at [irmahs.dev](https://irmahs.dev): 
 - **Local time:** the city's time and date, its sky, its temperature and its wind, with a flower whose lit petal is where the wind comes from.
 - **Calendar:** the festivals of the calendars a visitor picks and the Moon's phases, a month at a time.
 - **Now playing:** what Irma is listening to on Spotify, with the album cover and progress. When nothing is playing, Tokkae, a pixel gecko, sings into a mic stand in the cover, on loop until music plays, and previous and next pick one of its ten songs. Clicking the song opens it on Spotify. While music plays, the control buttons are for show.
+- **Pigeons:** a click on a pigeon of the riverfront catches it, with a pop-up, and keeps it in the Pigeons folder. There are 145 to find, from common to legendary, and the pure white one is the rarest. Two can be caught a day, the same one twice included; after that they get away until midnight. Catching one again adds one to its count, with a "+1". The folder shows each one caught with its rarity, how many times, and the city and day of the first; the others stay outlines. The collection is kept in that browser only.
 - **Apps:** Realms, Tools, Mini Games and Irma in Paris in the dock; the pantry spinner, the Tournament Leaderboard, the portfolio and Alma in the Projects folder. Each opens in a new tab.
 - **Ask about me:** the round button in the bottom-right corner opens a chat bot that answers questions about Irma: her work, studies, skills and apps. It answers from her CV and this page ([`src/lib/about-me.ts`](src/lib/about-me.ts)) through [OpenRouter](https://openrouter.ai), called from the server so the API key never reaches the browser. Each visitor can ask 8 questions a minute.
 - **Socials:** GitHub and LinkedIn, each opening in a new tab. Signed in with her own Google account, Irma sees a **replace my CV** button there and uploads a new PDF straight from the page, with no pull request: `PUT /api/cv` takes it only from this site's own page, only if the account service lets her open Alma Housila (the same admin list as Mini Games), and only a PDF under 10 MB. It is kept in the `cv` Docker volume, so it outlasts every deploy; until one is uploaded, the page serves the built-in one in `cv/`.
@@ -22,13 +23,14 @@ One canvas, drawn in the browser from Irma's pictures ([`src/lib/riverfront/`](s
 - **The hour:** the sky, the sun or the Moon in its real phase, and the lamps and windows that light up at night follow the city's own sunrise and sunset.
 - **The weather:** clouds, fog, rain, snow and storms come from the same answer as the local time window, and the trees sway with the wind.
 - **Life on the bank:** boats, pigeons and a vendor, a different one each day of the week. When it rains the vendor packs up and leaves, and the boats sail off. A click on the scene sends someone for a walk.
+- **The pigeons** ([`roosts.ts`](src/lib/riverfront/roosts.ts)) come and go by themselves, each one drawn by its rarity ([`pigeons.ts`](src/lib/pigeons.ts)), which is its pattern's, whatever its colour, and never the same one twice at once. Six stand on the quay and two in the flowers, or on the dock where the screen is too narrow for the flowers. They leave when it rains and when the scene sleeps.
 - **It sleeps** from 2:20 AM until sunrise, on each city's own clock.
 - **Between the cities,** a bank of clouds in both skies' colours ([`journey.ts`](src/lib/riverfront/journey.ts)) crosses on a layer of its own, which the browser moves by itself, so nothing else on the page makes it stutter. It waits for a city that is still loading.
 - **With reduced motion** the scene holds still, and the city changes at once.
 
 While developing, `?weather=63&time=21.5&day=4` shows rain, half past nine in the evening and Friday's vendor.
 
-The pictures in `public/riverfront/` and `public/icons/` are made from Irma's artwork by `scripts/riverfront-art.mjs` and `scripts/irmaos-icons.mjs`.
+The pictures in `public/riverfront/` and `public/icons/` are made from Irma's artwork by `scripts/riverfront-art.mjs` and `scripts/irmaos-icons.mjs`, and those of the collection in `public/pigeons/` by `scripts/pigeon-pictures.mjs`.
 
 ## Tokkae and Coq, for later
 
@@ -111,6 +113,7 @@ The tests sit next to what they test, as `*.test.ts` and `*.test.tsx` under `src
 - **Pure logic:** the sky maths, weather codes, Spotify's answers and its ten-second cache, the now-playing route and its fallback, the chat route (what it sends OpenRouter, malformed questions, the rate limit and its fallback), the CV routes (who may replace it, other sites' pages, PDFs only, the size limit, and the built-in fallback), and the sign-in link.
 - **Tokkae and Coq:** their frames, how Tokkae reacts and how often it plays each game, and how Coq moves, faces and picks its animation.
 - **The riverfront:** its light through the day, who is out in which weather, and the clouds between the cities.
+- **The pigeons:** how rare each one is, never two alike at once, two catches a day, and what is kept in the browser.
 - **Components,** with React Testing Library: the desktop and its windows, the dock, the calendar, the player, the singing emote and the chat.
 
 They fake `fetch`, timers and `ResizeObserver` but never mock the app's own modules.

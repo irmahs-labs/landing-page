@@ -5,9 +5,15 @@ import type { Art, VendorArt } from "./art";
 import { advanceLane } from "./boats";
 import { lightAt } from "./daylight";
 import sheets from "./sheets.json";
-import { advanceStand, createStand, isSelling, settleStand } from "./vendor";
-import { lookOf, planTrip, REST, tripAt } from "./walkers";
-import { createWorld, settleRiver } from "./world";
+import {
+  advanceStand,
+  createStand,
+  isSelling,
+  isServing,
+  settleStand,
+} from "./vendor";
+import { lookOf, planTrip, tripAt, umbrellaAt } from "./walkers";
+import { createWorld, REST, settleRiver } from "./world";
 import type { Lane, World } from "./world";
 
 const weather = (code: number, more = {}) => ({
@@ -69,6 +75,31 @@ describe("airOf", () => {
     expect(airOf(weather(0, { windFrom: 90 })).side).toBe(-1);
   });
 
+  it("gets stronger from light to heavy, of every kind", () => {
+    const amounts = (...codes: number[]) =>
+      codes.map((code) => airOf(weather(code, { rain: 2 })).amount);
+
+    for (const kind of [
+      amounts(51, 53, 55),
+      amounts(61, 63, 65),
+      amounts(80, 81, 82),
+      amounts(71, 73, 75),
+      amounts(95, 96, 99),
+    ]) {
+      expect(kind).toEqual(kind.toSorted((a, b) => a - b));
+      expect(new Set(kind).size).toBe(3);
+    }
+
+    // Whatever the rain gauge says, the worst storm flashes the most
+    const [mild, worst] = [95, 99].map((code) =>
+      airOf(weather(code, { rain: 0.5 }))
+    );
+
+    expect(worst?.lull).toBeLessThan(mild?.lull ?? 0);
+    expect(worst?.hail).toBeGreaterThan(airOf(weather(96)).hail);
+    expect(worst?.hailSize).toBeGreaterThan(airOf(weather(96)).hailSize);
+  });
+
   it("starts with a few clouds until the weather is known", () => {
     expect(airOf(undefined)).toMatchObject({ gray: false, wet: false });
   });
@@ -106,6 +137,18 @@ describe("the vendor", () => {
     expect(stand?.x).toBe(0);
   });
 
+  it("faces a customer for as long as they stay", () => {
+    const { stand } = worldWith(0);
+
+    if (stand) {
+      expect(isServing(stand, 10)).toBe(false);
+      stand.saleAt = 10;
+      expect(isServing(stand, 10)).toBe(true);
+      expect(isServing(stand, 10 + REST - 0.1)).toBe(true);
+      expect(isServing(stand, 10 + REST)).toBe(false);
+    }
+  });
+
   it("stands in place at once when nothing may move", () => {
     const { stand } = worldWith(0);
 
@@ -139,10 +182,10 @@ describe("the boats", () => {
     expect(dry).not.toContain(null);
     settleRiver({ ...world, closed: true });
     expect(starts()).toEqual([null, null]);
-    expect(world.flock.away.every((away) => away === 1)).toBe(true);
+    expect(world.flock.roosts.every(({ away }) => away === 1)).toBe(true);
     settleRiver(world);
     expect(starts()).toEqual(dry);
-    expect(world.flock.away.every((away) => away === 0)).toBe(true);
+    expect(world.flock.roosts.every(({ away }) => away === 0)).toBe(true);
   });
 });
 
@@ -176,10 +219,37 @@ describe("the walkers", () => {
   });
 });
 
+describe("the umbrellas", () => {
+  const time = 100;
+
+  const openAt = (dry: number, code = 0) =>
+    [0, 1, 2, 3, 4].map((seed) =>
+      umbrellaAt({ bornAt: 50, seed }, { air: airOf(weather(code)), dry, time })
+    );
+
+  it("are all up in the rain, and close one after another once it stops", () => {
+    expect(openAt(0, 63)).toEqual([1, 1, 1, 1, 1]);
+    expect(openAt(0)).toEqual([1, 1, 1, 1, 1]);
+    const midway = openAt(0.9);
+    expect(midway).toEqual(midway.toSorted((a, b) => a - b));
+    expect(midway[0]).toBe(0);
+    expect(midway[4]).toBe(1);
+    expect(openAt(2.5)).toEqual([0, 0, 0, 0, 0]);
+  });
+
+  it("stay at home with whoever comes after the rain", () => {
+    const air = airOf(weather(0));
+    expect(umbrellaAt({ bornAt: 99.8, seed: 4 }, { air, dry: 0.5, time })).toBe(
+      0
+    );
+    expect(openAt(Infinity)).toEqual([0, 0, 0, 0, 0]);
+  });
+});
+
 describe("the pictures", () => {
   it("are all on their sheets", () => {
     const cells = new Map(Object.entries(sheets.sheets));
-    expect(cells.get("pigeons")).toHaveLength(37);
+    expect(cells.get("pigeons")).toHaveLength(145);
     expect(cells.get("flight")).toHaveLength(9);
 
     for (const city of ["paris", "phnom-penh"] as const) {

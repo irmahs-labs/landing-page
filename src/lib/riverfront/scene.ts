@@ -4,12 +4,8 @@ import type { Weather } from "@/lib/weather";
 
 import { airOf } from "./air";
 import { loadBirds, loadCity, loadVendor } from "./art";
-import {
-  advanceBirds,
-  drawFarPigeons,
-  drawFlyingFlock,
-  drawNearPigeons,
-} from "./birds";
+import { advanceBirds, drawFlyingFlock, drawPigeons, perchesIn } from "./birds";
+import type { Perch } from "./birds";
 import { advanceBoats, drawBoats } from "./boats";
 import { hourIn, weekdayIn } from "./clock";
 import { isAsleep, isClosing, lightAt, skyColors } from "./daylight";
@@ -25,6 +21,7 @@ import {
 } from "./lights";
 import { clamp, SCENE } from "./math";
 import { advanceRiver, drawRiver, reflectSky } from "./river";
+import { startle } from "./roosts";
 import { discAt, drawMoon, drawSky, drawTint } from "./sky";
 import type { View } from "./sky";
 import { drawTrees } from "./trees";
@@ -65,9 +62,22 @@ export interface Showing {
 
 export interface Riverfront {
   show: (showing: Showing) => void;
+  /** Sends a pigeon off its roost, and says which; null if it just left */
+  startle: (slot: number) => number | null;
   stop: () => void;
   /** Sends someone for a walk from a place on the screen */
   walk: (screenX: number) => void;
+}
+
+/** A pigeon on its feet, and where on the page */
+export interface Sitting {
+  /** Its place in PIGEONS */
+  bird: number;
+  height: number;
+  slot: number;
+  /** Its feet */
+  x: number;
+  y: number;
 }
 
 /** 25 frames a second is plenty for a scene behind the windows */
@@ -75,7 +85,12 @@ const FRAME = 40;
 const MAX_ZOOM = 1.5;
 
 /** Everything in its order, from the sky to the rain in front. */
-const paint = (c: Context, world: World, view: View, weekday: number) => {
+const paint = (
+  c: Context,
+  world: World,
+  view: View,
+  perches: readonly (Perch | null)[]
+) => {
   const { air, art, asleep, closed, light } = world;
   const disc = discAt(world, view);
   drawSky(c, world, disc);
@@ -102,7 +117,7 @@ const paint = (c: Context, world: World, view: View, weekday: number) => {
   }
 
   if (!asleep) {
-    drawFarPigeons(c, world, weekday);
+    drawPigeons(c, world, perches, "far");
   }
 
   drawWinterBank(c, world);
@@ -116,9 +131,8 @@ const paint = (c: Context, world: World, view: View, weekday: number) => {
 
   c.drawImage(art.foreground, 0, 0, SCENE.width, SCENE.height);
 
-  // The bushes they sit on are off a phone's screen
-  if (!asleep && view.left <= 45) {
-    drawNearPigeons(c, world, weekday);
+  if (!asleep) {
+    drawPigeons(c, world, perches, "near");
   }
 
   drawTrees(c, world, "front");
@@ -206,12 +220,18 @@ export const startRiverfront = (
   canvas: HTMLCanvasElement,
   {
     clouds,
+    ledge,
+    onPigeons,
     onReady,
     preview = {},
     still,
   }: {
     /** An empty layer over the canvas, for the way between the cities */
     clouds: HTMLElement | null;
+    /** Where on the page the near pigeons sit when the flowers don't show */
+    ledge: () => readonly (Perch | null)[];
+    /** Told of the pigeons to be caught each time one comes, goes or moves */
+    onPigeons: (sitting: readonly Sitting[]) => void;
     onReady: () => void;
     preview?: Preview;
     still: boolean;
@@ -236,6 +256,9 @@ export const startRiverfront = (
   let checkedAt = 0;
   let request = 0;
   let nextPerson = Math.floor(Math.random() * 60);
+  // The ledge as last measured, and the pigeons last told of
+  let shelf: readonly (Perch | null)[] = [];
+  let told = "";
 
   const nowIn = ({ city, moon, sunrise, sunset, weather }: Showing) => {
     const { tz } = CITIES[city];
@@ -280,6 +303,46 @@ export const startRiverfront = (
     }
   };
 
+  /** Tells the page which pigeons sit where, if that changed */
+  const tell = (
+    world: World,
+    view: View,
+    perches: readonly (Perch | null)[]
+  ) => {
+    const zoom = canvas.clientWidth / (view.right - view.left);
+    const { asleep, closed, flock } = world;
+    const open = !asleep && !closed && !voyage;
+
+    const sitting = perches.flatMap((perch, slot) => {
+      const roost = flock.roosts[slot];
+
+      if (!open || !perch || roost?.away !== 0) {
+        return [];
+      }
+
+      const { height, x, y } = perch;
+
+      return x > view.left && x < view.right
+        ? [
+            {
+              bird: roost.bird,
+              height: Math.round(height * zoom),
+              slot,
+              x: Math.round((x - view.left) * zoom),
+              y: Math.round((y - view.top) * zoom),
+            },
+          ]
+        : [];
+    });
+
+    const news = sitting.map((bird) => Object.values(bird).join(",")).join(" ");
+
+    if (news !== told) {
+      told = news;
+      onPigeons(sitting);
+    }
+  };
+
   const draw = () => {
     const world = shown && worlds.get(shown);
 
@@ -288,8 +351,25 @@ export const startRiverfront = (
     }
 
     const { left, scale, top, view } = frameOf(canvas);
+    const zoom = canvas.clientWidth / (view.right - view.left);
+
+    const perches = perchesIn(
+      world.city,
+      view,
+      shelf.map(
+        (perch) =>
+          perch && {
+            faces: perch.faces,
+            height: perch.height / zoom,
+            x: view.left + perch.x / zoom,
+            y: view.top + perch.y / zoom,
+          }
+      )
+    );
+
     c.setTransform(scale, 0, 0, scale, left, top);
-    paint(c, world, view, world.stand?.day ?? 0);
+    paint(c, world, view, perches);
+    tell(world, view, perches);
   };
 
   /** The canvas on the page, for the clouds over it */
@@ -410,6 +490,7 @@ export const startRiverfront = (
       return;
     }
 
+    shelf = ledge();
     const world = worlds.get(showing.city);
 
     if (!world) {
@@ -469,6 +550,7 @@ export const startRiverfront = (
     canvas.width = Math.round(canvas.clientWidth * zoom);
     canvas.height = Math.round(canvas.clientHeight * zoom);
     voyage?.fit(pageNow());
+    shelf = ledge();
     draw();
   };
 
@@ -510,6 +592,23 @@ export const startRiverfront = (
       travel();
       check();
       draw();
+    },
+    startle: (slot) => {
+      const world = shown && worlds.get(shown);
+      const roost = world ? world.flock.roosts[slot] : undefined;
+
+      if (!world || !roost || roost.away > 0) {
+        return null;
+      }
+
+      startle(roost, world.time);
+
+      if (still) {
+        roost.away = 1;
+        draw();
+      }
+
+      return roost.bird;
     },
     stop: () => {
       stopped = true;

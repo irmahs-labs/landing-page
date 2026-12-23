@@ -4,8 +4,9 @@ import { loadSheet } from "./art";
 import type { Art } from "./art";
 import { drawStanding, drawWalking, stepAt } from "./gait";
 import type { Walker } from "./gait";
-import { pick, SCENE, TAU } from "./math";
+import { clamp, pick, SCENE, TAU } from "./math";
 import { groundOf, isSelling, PERSON, VENDOR_X } from "./vendor";
+import { REST } from "./world";
 import type { Activity, Context, Outfit, Trip, Wardrobe, World } from "./world";
 
 const OUTFITS = ["business", "casual", "dressy"] as const;
@@ -37,9 +38,6 @@ const SKINS = [
   "#b97748",
   "#af673f",
 ] as const;
-
-/** How long a stop lasts, in seconds */
-export const REST = 7;
 
 /** The twenty people and three outfits take turns, never in step. */
 export const lookOf = (city: CityId, seed: number) => ({
@@ -329,11 +327,37 @@ const drawLaptop = (c: Context) => {
   c.fillRect(-6, -6, 2, 1);
 };
 
-/** Only the top of the umbrella, over someone sitting or busy. */
-const drawShelter = (c: Context, umbrella: Art, sitting: boolean) => {
+/** One umbrella closes so many seconds after another, each this quickly */
+const NEXT_ONE = 0.4;
+const FOLD = 0.35;
+
+/**
+ * How open someone's umbrella is, 0 to 1. All are up while it rains; once it
+ * stops they close one after another, and whoever comes later has none.
+ */
+export const umbrellaAt = (
+  { bornAt, seed }: Pick<Trip, "bornAt" | "seed">,
+  { air, dry, time }: Pick<World, "air" | "dry" | "time">
+) => {
+  if (air.wet) {
+    return 1;
+  }
+
+  return bornAt > time - dry
+    ? 0
+    : 1 - clamp((dry - (seed % 5) * NEXT_ONE) / FOLD);
+};
+
+/** Only the top of the umbrella, over someone sitting or folding it away. */
+const drawShelter = (
+  c: Context,
+  umbrella: Art,
+  { open, sitting }: { open: number; sitting: boolean }
+) => {
   const top = sitting ? -24 : -27;
   const width = (27.2 * umbrella.width) / umbrella.height;
   c.save();
+  c.scale(open, 1);
   c.beginPath();
   c.rect(-16, top, 32, 5.6);
   c.clip();
@@ -369,7 +393,7 @@ const drawBody = (
   const skin = pick(SKINS, person);
   const step = stepAt(x, PERSON, direction, seed);
   const umbrella = pick(wardrobe.umbrella, person);
-  const { wet } = world.air;
+  const open = umbrellaAt(trip, world);
 
   const walker: Walker = {
     art: postureOf(wardrobe, trip, state),
@@ -379,7 +403,7 @@ const drawBody = (
     wear: outfit,
   };
 
-  if (wet && state !== "work") {
+  if (open === 1 && state !== "work") {
     const covered = { ...walker, art: umbrella, rain: true };
 
     if (state === "walk") {
@@ -391,8 +415,8 @@ const drawBody = (
     return;
   }
 
-  if (wet) {
-    drawShelter(c, umbrella, true);
+  if (open) {
+    drawShelter(c, umbrella, { open, sitting: state === "work" });
   }
 
   if (state !== "walk") {
@@ -468,7 +492,7 @@ const settle = (scene: Scene, world: World, taken: Set<number>): Scene => {
     return scene;
   }
 
-  if (world.air.wet) {
+  if (umbrellaAt(trip, world) === 1) {
     return state === "work" ? scene : { ...scene, state: "admire" };
   }
 

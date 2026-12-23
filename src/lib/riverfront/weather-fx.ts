@@ -1,7 +1,7 @@
 import { canvasOf, contextOf } from "./art";
 import type { Art } from "./art";
 import { SCENE, speckle, TAU, wrap } from "./math";
-import { clipToRiver } from "./river";
+import { clipToRiver, SHORE } from "./river";
 import { drawTrail, lightningAt } from "./sky";
 import type { Context, World } from "./world";
 
@@ -23,7 +23,7 @@ const rainOf = ({ air, time }: World) => {
 const driftOf = ({ air, wind }: World) =>
   air.side * Math.min(210, wind * (air.snow ? 1.5 : 4));
 
-/** Moves the wind, the clouds and the rain on. */
+/** Moves the wind, the clouds and the rain on, and times the dry spell. */
 export const advanceAir = (world: World) => {
   const { air, step, time } = world;
   const gust = (0.5 + 0.5 * Math.sin(time * 0.79)) ** 5;
@@ -31,10 +31,23 @@ export const advanceAir = (world: World) => {
   world.windPhase += step * (0.4 + Math.min(1.7, world.wind / 27));
   world.cloudTravel -= (step * air.side * world.wind) / 12;
   world.rainTravel -= step * driftOf(world);
+  world.dry = air.wet ? 0 : world.dry + step;
 };
 
 const heightOf = (i: number, time: number, speed: number) =>
   wrap(i * 231 + time * speed, SCENE.height);
+
+/** The soft glow a flash leaves on the river, around its bright streak. */
+const drawHalo = (c: Context, flash: number) => {
+  const [left, right] = [490, 940];
+  const halo = c.createLinearGradient(left, 0, right, 0);
+  halo.addColorStop(0, "#788aff00");
+  halo.addColorStop(0.5, "#c8d6ffcc");
+  halo.addColorStop(1, "#788aff00");
+  c.globalAlpha = flash;
+  c.fillStyle = halo;
+  c.fillRect(left, SHORE, right - left, SCENE.height - SHORE);
+};
 
 const landingOf = (i: number) => 744 + ((i * 137) % 185);
 
@@ -78,6 +91,7 @@ export const drawRainOnRiver = (c: Context, world: World) => {
 
   if (flash) {
     c.globalCompositeOperation = "screen";
+    drawHalo(c, flash);
     drawTrail(c, world, {
       core: "#ffffff",
       edge: "#c3dbff",
@@ -139,7 +153,7 @@ const drawHail = (c: Context, { air, rainTravel, time }: World) => {
         : floor - 13 * Math.sin((Math.PI * (fallen - floor)) / 150);
 
     c.beginPath();
-    c.arc(wrap(i * 681 - rainTravel, SCENE.width), y, 1.8, 0, TAU);
+    c.arc(wrap(i * 681 - rainTravel, SCENE.width), y, air.hailSize, 0, TAU);
     c.fill();
   }
 };
