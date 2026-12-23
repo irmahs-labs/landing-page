@@ -30,6 +30,31 @@ describe("fetchWeather", () => {
     });
   });
 
+  it("keeps what the riverfront needs, without what wasn't measured", async () => {
+    vi.stubGlobal("fetch", () =>
+      Promise.resolve(
+        Response.json({
+          current: {
+            cloud_cover: 80,
+            snow_depth: null,
+            temperature_2m: 9,
+            weather_code: 61,
+            wind_direction_10m: 270,
+            wind_speed_10m: 22,
+          },
+        })
+      )
+    );
+    const wx = await fetchWeather("paris");
+    expect(wx?.report).toMatchObject({
+      cloud: 80,
+      code: 61,
+      wind: 22,
+      windFrom: 270,
+    });
+    expect(wx?.report?.snowDepth).toBeUndefined();
+  });
+
   it("shows a dash for a code it doesn't know", async () => {
     vi.stubGlobal("fetch", () => Promise.resolve(answer(30, 1234)));
     const wx = await fetchWeather("phnom-penh");

@@ -4,8 +4,11 @@ import { describe, expect, it, vi } from "vitest";
 import { ChatWindow } from "./chat-window";
 
 const open = () => {
-  render(<ChatWindow />);
-  fireEvent.click(screen.getByRole("button", { name: /ask about me/u }));
+  render(
+    <ChatWindow
+      frame={{ desktop: true, onHide: vi.fn(), phone: false, tablet: true }}
+    />
+  );
 };
 
 const ask = (question: string) => {
@@ -16,11 +19,9 @@ const ask = (question: string) => {
 };
 
 describe("ChatWindow", () => {
-  it("opens from its button and closes again", () => {
+  it("puts the cursor in the question once open", () => {
     open();
-    expect(screen.getByRole("region", { name: "Ask about me" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /close chat/u }));
-    expect(screen.queryByRole("region", { name: "Ask about me" })).toBeNull();
+    expect(document.activeElement).toBe(screen.getByLabelText("Your question"));
   });
 
   it("sends the question and shows the answer", async () => {

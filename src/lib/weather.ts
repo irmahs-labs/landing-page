@@ -15,11 +15,32 @@ export type WeatherSky =
   | "snow"
   | "thunderstorm";
 
+/** What Open-Meteo measured, for the riverfront and the wind; what it left out is missing */
+export interface WeatherReport {
+  /** Clouds over the sky, in % */
+  cloud?: number;
+  /** The WMO weather code */
+  code: number;
+  /** Gusts, in km/h */
+  gust?: number;
+  /** Rain or snow, in mm */
+  rain?: number;
+  /** Snow on the ground, in metres */
+  snowDepth?: number;
+  /** How far one can see, in metres */
+  visibility?: number;
+  /** Wind, in km/h */
+  wind?: number;
+  /** Where the wind comes from, in degrees */
+  windFrom?: number;
+}
+
 export interface Weather {
   at: number;
   /** The sky in words, in each of the site's languages */
   cond: Record<Language, string>;
   rainy: boolean;
+  report?: WeatherReport;
   sky: WeatherSky;
   temp: string;
 }
@@ -53,8 +74,33 @@ const describe = (code: number): Pick<Weather, "cond" | "rainy" | "sky"> => {
 };
 
 interface OpenMeteoResponse {
-  current: { temperature_2m: number; weather_code: number };
+  current: {
+    cloud_cover?: number | null;
+    precipitation?: number | null;
+    snow_depth?: number | null;
+    temperature_2m: number;
+    visibility?: number | null;
+    weather_code: number;
+    wind_direction_10m?: number | null;
+    wind_gusts_10m?: number | null;
+    wind_speed_10m?: number | null;
+  };
 }
+
+/** Every measure asked for, besides those the clock window shows */
+const MEASURES =
+  "temperature_2m,weather_code,cloud_cover,precipitation,snow_depth,visibility,wind_speed_10m,wind_direction_10m,wind_gusts_10m";
+
+const reportOf = (current: OpenMeteoResponse["current"]): WeatherReport => ({
+  cloud: current.cloud_cover ?? undefined,
+  code: current.weather_code,
+  gust: current.wind_gusts_10m ?? undefined,
+  rain: current.precipitation ?? undefined,
+  snowDepth: current.snow_depth ?? undefined,
+  visibility: current.visibility ?? undefined,
+  wind: current.wind_speed_10m ?? undefined,
+  windFrom: current.wind_direction_10m ?? undefined,
+});
 
 /**
  * The weather in a city, from Open-Meteo. Only the server calls this
@@ -62,7 +108,7 @@ interface OpenMeteoResponse {
  */
 export const fetchWeather = async (id: CityId): Promise<Weather | null> => {
   const c = CITIES[id];
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,weather_code&timezone=auto`;
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=${MEASURES}&timezone=auto`;
 
   try {
     const res = await fetch(url);
@@ -77,6 +123,7 @@ export const fetchWeather = async (id: CityId): Promise<Weather | null> => {
     return {
       ...describe(data.current.weather_code),
       at: Date.now(),
+      report: reportOf(data.current),
       temp: `${Math.round(data.current.temperature_2m)}°`,
     };
   } catch {

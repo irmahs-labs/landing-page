@@ -138,12 +138,10 @@ describe("SocialsWindow", () => {
     expect(screen.getByText("PDF · 110 KB")).toBeTruthy();
   });
 
-  it("is titled like a file, as every window is", () => {
+  it("has its name in the title bar", () => {
     cvApi(false);
     render(<SocialsWindow />);
     const region = screen.getByRole("region", { name: "Socials" });
-    expect(region.querySelector(".titlebar-text")?.textContent).toBe(
-      "socials.lnk"
-    );
+    expect(region.querySelector(".titlebar-text")?.textContent).toBe("Socials");
   });
 });

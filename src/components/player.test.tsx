@@ -7,7 +7,7 @@ import type { NowPlaying } from "@/lib/spotify";
 import { Player } from "./player";
 
 /** The player as the slot gives it Spotify's answers, asking while it shows */
-const Playing = () => <Player now={null} nowPlaying={useNowPlaying(true)} />;
+const Playing = () => <Player nowPlaying={useNowPlaying(true)} />;
 
 /** What /api/now-playing answers, for the player's polling */
 const nowPlaying = (body: NowPlaying) =>
@@ -61,7 +61,7 @@ describe("Player", () => {
     render(<Playing />);
     await screen.findByText("A song");
 
-    for (const name of ["Shuffle", "Previous track", "Next track", "Repeat"]) {
+    for (const name of ["Previous track", "Next track"]) {
       expect(screen.getByRole("button", { name }).getAttribute("title")).toBe(
         "coming soon"
       );

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 
+import { useNow } from "@/hooks/use-now";
 import type { NowPlayingState } from "@/hooks/use-now-playing";
 import { coverSrc } from "@/lib/cover";
 import { fmtSeconds } from "@/lib/format";
@@ -12,24 +13,18 @@ import { SONGS } from "@/lib/tokkae";
 
 import { TokkaeEmote } from "./tokkae-emote";
 import { Window } from "./window";
+import type { WindowFrame } from "./window";
 
 const ICONS = {
-  heart:
-    "M12 20 C12 20 3.5 14.5 3.5 8.8 A4.3 4.3 0 0 1 12 7 A4.3 4.3 0 0 1 20.5 8.8 C20.5 14.5 12 20 12 20 Z",
   next: "M6 6 L15 12 L6 18 Z M18 6 V18",
   pause: "M9 6 V18 M15 6 V18",
   play: "M8 5.5 L18.5 12 L8 18.5 Z",
   prev: "M18 6 L9 12 L18 18 Z M6 6 V18",
-  repeat:
-    "M4 11 V9 A3 3 0 0 1 7 6 H19 M16 3 L19 6 L16 9 M20 13 V15 A3 3 0 0 1 17 18 H5 M8 21 L5 18 L8 15",
-  shuffle:
-    "M3 7 H7 C11 7 13 17 17 17 H21 M18 14 L21 17 L18 20 M3 17 H7 C8.5 17 9.6 15.6 10.6 14 M13.4 10 C14.4 8.4 15.5 7 17 7 H21 M18 4 L21 7 L18 10",
 };
 
 const COPY = {
   en: {
     label: "Now playing on Spotify",
-    like: "Like",
     nextSong: "Next song",
     nextTrack: "Next track",
     open: "Open in Spotify",
@@ -37,14 +32,12 @@ const COPY = {
     play: "Play",
     prevSong: "Previous song",
     prevTrack: "Previous track",
-    repeat: "Repeat",
-    shuffle: "Shuffle",
     sings: (mood: string) => `Sings ${mood}`,
     soon: "coming soon",
+    title: "Now playing",
   },
   fr: {
     label: "En écoute sur Spotify",
-    like: "J’aime",
     nextSong: "Chanson suivante",
     nextTrack: "Titre suivant",
     open: "Ouvrir dans Spotify",
@@ -52,10 +45,9 @@ const COPY = {
     play: "Lecture",
     prevSong: "Chanson précédente",
     prevTrack: "Titre précédent",
-    repeat: "Répéter",
-    shuffle: "Aléatoire",
     sings: (mood: string) => `Chante ${mood}`,
     soon: "bientôt",
+    title: "En écoute",
   },
 };
 
@@ -118,7 +110,6 @@ const Controls = ({
   t: Copy;
 }) => (
   <div className="controls">
-    <Control d={ICONS.shuffle} label={t.shuffle} soon={t.soon} />
     <Control
       d={ICONS.prev}
       filled
@@ -140,7 +131,6 @@ const Controls = ({
       onClick={songs?.next}
       soon={t.soon}
     />
-    <Control d={ICONS.repeat} label={t.repeat} soon={t.soon} />
   </div>
 );
 
@@ -244,20 +234,59 @@ const stateClass = (waiting: boolean, playing: boolean | null) => {
   return playing ? "" : " is-paused";
 };
 
+/** How far the song is. It moves on between Spotify's answers, on its own clock. */
+const Progress = ({ data, fetchedAt }: NowPlayingState) => {
+  const now = useNow();
+  const track = data && "title" in data ? data : null;
+
+  if (!track) {
+    return (
+      <div className="progress">
+        <div className="bar">
+          <div className="bar-fill stripes" />
+        </div>
+        <div className="times">
+          <span>-:--</span>
+          <span>-:--</span>
+        </div>
+      </div>
+    );
+  }
+
+  const dur = Math.floor(track.durationMs / 1000);
+
+  const sincePoll =
+    track.playing && now ? Math.max(0, now.getTime() - fetchedAt) : 0;
+
+  const pos = Math.min(dur, Math.floor((track.progressMs + sincePoll) / 1000));
+
+  return (
+    <div className="progress">
+      <div className="bar">
+        <div
+          className="bar-fill stripes"
+          style={{ width: `${dur ? ((pos / dur) * 100).toFixed(1) : 0}%` }}
+        />
+      </div>
+      <div className="times">
+        <span>{fmtSeconds(pos)}</span>
+        <span>{fmtSeconds(dur)}</span>
+      </div>
+    </div>
+  );
+};
+
 /**
- * What's playing on Spotify right now, from `nowPlaying`; `now` drives the
- * progress between polls. The cover and the title open the song on Spotify in a new tab.
+ * What's playing on Spotify right now, from `nowPlaying`. The cover and the
+ * title open the song on Spotify in a new tab.
  */
 export const Player = ({
-  now,
+  frame,
   nowPlaying,
-  pick,
 }: {
-  now: Date | null;
-  /** Spotify's last answer, kept by the slot so switching back is instant */
+  frame?: WindowFrame;
+  /** Spotify's last answer, kept by the desktop so reopening is instant */
   nowPlaying: NowPlayingState;
-  /** The switch to the calendar, at the top of the window */
-  pick?: ReactNode;
 }) => {
   const { data, fetchedAt } = nowPlaying;
   // Until Spotify first answers, an empty cover: not Tokkae for a blink
@@ -269,25 +298,16 @@ export const Player = ({
   const url = track ? (track.url ?? "https://open.spotify.com") : null;
   const { song, steps: songs } = useTokkaeSong(!track);
 
-  let pos = 0;
-  let dur = 0;
-
-  if (track) {
-    dur = Math.floor(track.durationMs / 1000);
-    const sincePoll = playing && now ? now.getTime() - fetchedAt : 0;
-    pos = Math.min(dur, Math.floor((track.progressMs + sincePoll) / 1000));
-  }
-
   const state = stateClass(waiting, track ? playing : null);
 
   return (
     <Window
       className={`player-window${state}`}
       label={t.label}
-      title="now_playing.mp3"
+      frame={frame}
+      title={t.title}
     >
       <div className="player-body">
-        {pick}
         <Cover
           image={track?.image ?? null}
           song={song.anim}
@@ -315,30 +335,9 @@ export const Player = ({
               <span className="track-artist">Tokkae</span>
             </div>
           )}
-          <Control
-            className="btn ctl like"
-            d={ICONS.heart}
-            label={t.like}
-            soon={t.soon}
-          />
         </div>
 
-        <div className="progress">
-          <div className="bar">
-            <div
-              className="bar-fill stripes"
-              style={
-                track
-                  ? { width: `${dur ? ((pos / dur) * 100).toFixed(1) : 0}%` }
-                  : undefined
-              }
-            />
-          </div>
-          <div className="times">
-            <span>{track ? fmtSeconds(pos) : "-:--"}</span>
-            <span>{track ? fmtSeconds(dur) : "-:--"}</span>
-          </div>
-        </div>
+        <Progress data={data} fetchedAt={fetchedAt} />
 
         <Controls playing={playing} songs={songs} t={t} />
       </div>

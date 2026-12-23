@@ -17,7 +17,7 @@ const COPY = {
 };
 
 /**
- * The header's EN/FR pill, beside the theme toggle: the page's language
+ * The header's EN/FR pill, beside the account: the page's language
  * pressed, the other one a press away. The profile's language pills switch
  * the same choice.
  */

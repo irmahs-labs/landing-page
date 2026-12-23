@@ -74,12 +74,12 @@ describe("AccountButton", () => {
     );
   });
 
-  it("opens profile.txt with just the profile and sign out for anyone but an admin", async () => {
+  it("opens your profile with just the profile and sign out for anyone but an admin", async () => {
     const fetch = serve(USER, null);
     render(<AccountButton />);
     const profile = await openProfile();
 
-    expect(within(profile).getByText("profile.txt")).toBeTruthy();
+    expect(within(profile).getByText("Your profile")).toBeTruthy();
     expect(within(profile).getByText("irma@example.com")).toBeTruthy();
     expect(
       within(profile).getByRole("button", { name: /sign out/u })

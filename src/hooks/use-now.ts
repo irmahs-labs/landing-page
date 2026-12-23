@@ -6,13 +6,21 @@ const subscribe = (onTick: () => void) => {
   return () => clearInterval(id);
 };
 
-// Whole seconds, so the snapshot only changes once per tick
-const snapshot = () => Math.floor(Date.now() / 1000);
 const serverSnapshot = () => null;
 
-/** The current time, ticking every second; null while rendering on the server */
-export const useNow = () => {
-  const seconds = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
+/** The current time in whole steps, so it only changes once per step */
+const useTimeIn = (stepMs: number) => {
+  const steps = useSyncExternalStore(
+    subscribe,
+    () => Math.floor(Date.now() / stepMs),
+    serverSnapshot
+  );
 
-  return seconds === null ? null : new Date(seconds * 1000);
+  return steps === null ? null : new Date(steps * stepMs);
 };
+
+/** The current time, ticking every second; null while rendering on the server */
+export const useNow = () => useTimeIn(1000);
+
+/** The same to the minute, for a page that shows no seconds */
+export const useMinute = () => useTimeIn(60_000);

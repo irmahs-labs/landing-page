@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { chooseLanguage } from "@/lib/language";
+import { CVS } from "@/lib/socials";
 
 import { LanguageToggle } from "./language-toggle";
 import { ProfileWindow } from "./profile-window";
@@ -26,20 +27,19 @@ describe("LanguageToggle", () => {
     expect(screen.getByRole("group", { name: "Langue" })).toBeDefined();
   });
 
-  it("follows the profile's language pills, and they follow it", () => {
+  it("puts the profile, and the CV it offers, in the same language", () => {
     render(
       <>
         <LanguageToggle />
         <ProfileWindow />
       </>
     );
-    // The profile's French pill puts the page, the header included, in French
-    fireEvent.click(screen.getByRole("button", { name: "FR, French" }));
-    expect(pressed("FR, Français")).toEqual(["true", "true"]);
-    expect(screen.getByText("Développeuse fullstack")).toBeDefined();
-    // And the header's English button brings the profile back to English
-    fireEvent.click(screen.getByRole("button", { name: "EN, English" }));
-    expect(pressed("EN, English")).toEqual(["true", "true"]);
-    expect(screen.getByText("Fullstack Software Engineer")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "FR, Français" }));
+    expect(screen.getByText("Ingénieure logiciel créative")).toBeDefined();
+    expect(
+      screen
+        .getByRole("link", { name: "Télécharger mon CV" })
+        .getAttribute("href")
+    ).toBe(CVS.fr.href);
   });
 });
