@@ -5,6 +5,8 @@ import type { Art, BirdArt, CityArt, VendorArt } from "./art";
 import { canvasOf } from "./art";
 import type { Light } from "./daylight";
 import { SCENE } from "./math";
+import { createFlock, settleFlock } from "./roosts";
+import type { Flock } from "./roosts";
 
 export type Context = CanvasRenderingContext2D;
 
@@ -13,16 +15,6 @@ export interface Lane {
   boat: number;
   /** When it left the edge; none while the river is closed */
   start: number | null;
-}
-
-/** The pigeons on the bank, and those passing over */
-export interface Flock {
-  /** Each pigeon's way off, 0 on the ground to 1 gone */
-  away: number[];
-  changedAt: number;
-  scared: boolean;
-  /** The passing flocks' own clock, which stops when they shelter */
-  time: number;
 }
 
 type DrivePhase =
@@ -96,6 +88,8 @@ export interface World {
   /** Rain, or nearly bedtime: the bank empties */
   closed: boolean;
   cloudTravel: number;
+  /** Seconds since the rain stopped: none while it falls */
+  dry: number;
   flock: Flock;
   asleep: boolean;
   lanes: [Lane, Lane];
@@ -116,6 +110,9 @@ export interface World {
   windPhase: number;
 }
 
+/** How long someone stays at their stop, in seconds */
+export const REST = 7;
+
 /** The lamps' reflections are drawn on their own strip of river */
 export const LAMP_STRIP = { height: 231, top: 710 } as const;
 
@@ -128,7 +125,7 @@ export const settleRiver = ({
   flock,
   lanes,
 }: Pick<World, "closed" | "flock" | "lanes">) => {
-  flock.away.fill(closed ? 1 : 0);
+  settleFlock(flock, closed);
 
   for (const [i, lane] of lanes.entries()) {
     lane.start = closed ? null : (UNDER_WAY[i] ?? null);
@@ -146,12 +143,9 @@ export const createWorld = (
   birds,
   city,
   cloudTravel: 0,
-  flock: {
-    away: Array.from({ length: 8 }, () => (now.closed ? 1 : 0)),
-    changedAt: 0,
-    scared: now.closed,
-    time: 0,
-  },
+  // Long ago: nobody has an umbrella left to close
+  dry: Infinity,
+  flock: createFlock(now.closed),
   lamps: canvasOf(SCENE.width, LAMP_STRIP.height),
   lanes: [
     { boat: 0, start: now.closed ? null : UNDER_WAY[0] },

@@ -1,28 +1,33 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useMinute } from "@/hooks/use-now";
 import { useNowPlaying } from "@/hooks/use-now-playing";
+import { keepPigeon, usePigeons } from "@/hooks/use-pigeons";
 import { usePresence } from "@/hooks/use-presence";
 import { useScreen } from "@/hooks/use-screen";
 import { useStoredChoice } from "@/hooks/use-stored-choice";
 import { CITIES, CITY_IDS, DEFAULT_CITY } from "@/lib/cities";
 import type { CityId } from "@/lib/cities";
+import { PIGEONS } from "@/lib/pigeons";
 import { skyPhase } from "@/lib/sky";
 import { loadWeather } from "@/lib/weather";
 import type { Weather } from "@/lib/weather";
-import { AT_FIRST, toggleWindow } from "@/lib/windows";
+import { AT_FIRST, openWindow, toggleWindow } from "@/lib/windows";
 import type { WindowId } from "@/lib/windows";
 
 import { Backdrop } from "./backdrop";
 import { CalendarWindow } from "./calendar-window";
+import { CatchCard } from "./catch-card";
+import type { Catch } from "./catch-card";
 import { ChatWindow } from "./chat-window";
 import { CityToggle } from "./city-toggle";
 import { ClockWindow } from "./clock-window";
 import { Footer } from "./footer";
 import { Header } from "./header";
 import { ChatButton, Dock, Shortcuts } from "./launcher";
+import { PigeonsWindow } from "./pigeons-window";
 import { Player } from "./player";
 import { ProfileWindow } from "./profile-window";
 import { ProjectsWindow } from "./projects-window";
@@ -78,6 +83,29 @@ export const Landing = () => {
   const open = windows[screen];
   const nowPlaying = useNowPlaying(open.includes("music"));
   const phase = now ? skyPhase(CITIES[cityId], now) : null;
+  const { collection, left } = usePigeons(now);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [caught, setCaught] = useState<(Catch & { nth: number }) | null>(null);
+  const forget = useCallback(() => setCaught(null), []);
+
+  const onCatch = (bird: number) => {
+    const pigeon = PIGEONS[bird];
+
+    if (pigeon) {
+      const kept = keepPigeon(pigeon.id, cityId);
+
+      if (kept) {
+        setPicked(pigeon.id);
+      }
+
+      setCaught((was) => ({
+        left: kept?.left ?? 0,
+        nth: (was?.nth ?? 0) + 1,
+        pigeon: kept ? pigeon : null,
+        times: kept?.times ?? 0,
+      }));
+    }
+  };
 
   const toggle = (id: WindowId) =>
     setWindows((was) => toggleWindow(was, id, screen));
@@ -98,7 +126,13 @@ export const Landing = () => {
   return (
     <>
       <Backdrop phase={phase} rainy={Boolean(weather?.rainy)} />
-      <Riverfront cityId={cityId} now={now} phase={phase} weather={weather} />
+      <Riverfront
+        cityId={cityId}
+        now={now}
+        onCatch={onCatch}
+        phase={phase}
+        weather={weather}
+      />
       <div className="os">
         <Header online={online}>
           <CityToggle current={cityId} onPick={saveCity} />
@@ -117,6 +151,13 @@ export const Landing = () => {
           <ProjectsWindow frame={frame("projects")} />
           <SocialsWindow frame={frame("socials")} />
           <CalendarWindow frame={frame("calendar")} now={now} />
+          <PigeonsWindow
+            collection={collection}
+            frame={frame("pigeons")}
+            left={left}
+            onPick={setPicked}
+            picked={picked}
+          />
           <ChatWindow frame={frame("chat")} />
         </main>
         <div className="bottom">
@@ -131,6 +172,20 @@ export const Landing = () => {
           <Footer />
         </div>
       </div>
+      <output className="catches">
+        {caught ? (
+          <CatchCard
+            caught={caught}
+            key={caught.nth}
+            onDone={forget}
+            onOpen={() => {
+              setPicked((was) => caught.pigeon?.id ?? was);
+              setWindows((was) => openWindow(was, "pigeons", screen));
+              forget();
+            }}
+          />
+        ) : null}
+      </output>
     </>
   );
 };

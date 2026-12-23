@@ -5,6 +5,7 @@ import { drawStanding, drawWalking, rigOf, stepAt } from "./gait";
 import type { Walker } from "./gait";
 import { bulbsOf, drawStallLights } from "./lights";
 import { clamp } from "./math";
+import { REST } from "./world";
 import type { Context, Stand, World } from "./world";
 
 export const PERSON = 39;
@@ -161,14 +162,17 @@ const drawShutter = (c: Context, shut: number, width: number, up: number) => {
 const handoffAt = ({ saleAt }: Stand, time: number) =>
   saleAt === null ? 0 : Math.max(0, 1 - Math.abs(time - saleAt - 3.1) / 1.1);
 
-/** Standing by the stall: swaying a little, or turning to a customer. */
+/** Turned to a customer, for as long as they stay */
+export const isServing = ({ saleAt }: Stand, time: number) =>
+  saleAt !== null && time - saleAt < REST;
+
+/** Standing by the stall: swaying a little, or serving a customer. */
 const drawAtWork = (c: Context, walker: Walker, stand: Stand, time: number) => {
   const music = stand.day === SUNDAY;
   const beat = Math.sin(time * (music ? 4 : 2.5));
-  const handoff = handoffAt(stand, time);
 
-  if (handoff) {
-    c.translate(-5 * handoff, 0);
+  if (isServing(stand, time)) {
+    c.translate(-5 * handoffAt(stand, time), 0);
     c.scale(-1, 1);
   }
 

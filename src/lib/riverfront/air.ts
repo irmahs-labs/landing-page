@@ -15,8 +15,12 @@ export interface Air {
   grain: boolean;
   gray: boolean;
   gust: number;
+  /** How many hailstones, and their radius */
   hail: number;
+  hailSize: number;
   haze: number;
+  /** Seconds from one flash of lightning to the next, in a storm */
+  lull: number;
   showers: boolean;
   /** Where the wind blows along the river: 1 is left to right */
   side: -1 | 1;
@@ -66,9 +70,14 @@ const COVERS = new Map([
   [2, 42],
 ]);
 
-const HAIL = new Map([
-  [96, 54],
-  [99, 135],
+/** What sets one storm apart from another */
+const CALM = { hail: 0, hailSize: 0, lull: 8 };
+
+const STORMS = new Map([
+  [95, CALM],
+  [96, { ...CALM, hail: 54, hailSize: 1.45 }],
+  [97, { ...CALM, lull: 5 }],
+  [99, { hail: 135, hailSize: 2.3, lull: 5 }],
 ]);
 
 const windOf = (storm: boolean, wet: boolean, amount: number) => {
@@ -98,7 +107,7 @@ const hazeOf = (fog: boolean, visibility: number | undefined) => {
 /** Every measure the report left out, as that kind of weather usually is. */
 const airFrom = (report: WeatherReport): Air => {
   const { code } = report;
-  const storm = code >= 95;
+  const storm = STORMS.has(code);
   const snow = [71, 73, 75, 77, 85, 86].includes(code);
   const wet = storm || (code >= 51 && code <= 82 && !snow);
   const fog = code === 45 || code === 48;
@@ -115,6 +124,7 @@ const airFrom = (report: WeatherReport): Air => {
   const from = Math.sin(((report.windFrom ?? 90) * Math.PI) / 180);
 
   return {
+    ...(STORMS.get(code) ?? CALM),
     amount,
     cover,
     drizzle: code >= 51 && code <= 57,
@@ -122,7 +132,6 @@ const airFrom = (report: WeatherReport): Air => {
     grain: code === 77,
     gray: code >= 3,
     gust: Math.max(speed, report.gust ?? speed * 1.35),
-    hail: HAIL.get(code) ?? 0,
     haze: clamp(hazeOf(fog, report.visibility)),
     showers: code >= 80 && code <= 86,
     side: from < 0 ? 1 : -1,

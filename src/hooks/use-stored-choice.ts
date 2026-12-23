@@ -21,6 +21,14 @@ export const saveStored = (key: string, value: string) => {
   window.dispatchEvent(new Event(EVENT));
 };
 
+/** What is saved under a key: nothing on the server and until hydration */
+export const useStored = (key: string) =>
+  useSyncExternalStore(
+    subscribeStored,
+    () => store.get(key),
+    () => null
+  );
+
 /**
  * One of `options`, remembered in localStorage. Renders `fallback` on the
  * server and until hydration, then the saved value.
@@ -30,11 +38,8 @@ export const useStoredChoice = <T extends string>(
   options: readonly T[],
   fallback: T
 ) => {
-  const value = useSyncExternalStore(
-    subscribeStored,
-    () => options.find((o) => o === store.get(key)) ?? fallback,
-    () => fallback
-  );
+  const saved = useStored(key);
+  const value = options.find((o) => o === saved) ?? fallback;
 
   const set = useCallback((next: T) => saveStored(key, next), [key]);
 

@@ -6,6 +6,7 @@ export const WINDOW_IDS = [
   "calendar",
   "projects",
   "socials",
+  "pigeons",
   "chat",
 ] as const;
 
@@ -76,6 +77,19 @@ const isCovered = (open: readonly WindowId[], id: WindowId, screen: Screen) => {
   );
 };
 
+/** Opens a window, or brings it out if another one covers it; never closes it */
+export const openWindow = (
+  open: OpenWindows,
+  id: WindowId,
+  screen: Screen
+): OpenWindows => {
+  const here = open[screen];
+
+  return here.includes(id) && !isCovered(here, id, screen)
+    ? open
+    : { ...open, [screen]: withWindow(here, id, screen) };
+};
+
 /**
  * Opens a window, or closes it if it was open. On a phone, asking for a window
  * that another one covers brings it out from under instead.
@@ -85,13 +99,10 @@ export const toggleWindow = (
   id: WindowId,
   screen: Screen
 ): OpenWindows => {
-  const here = open[screen];
+  const opened = openWindow(open, id, screen);
 
-  return {
-    ...open,
-    [screen]:
-      here.includes(id) && !isCovered(here, id, screen)
-        ? without(here, id)
-        : withWindow(here, id, screen),
-  };
+  // Nothing to open: it was already there to see
+  return opened === open
+    ? { ...open, [screen]: without(open[screen], id) }
+    : opened;
 };

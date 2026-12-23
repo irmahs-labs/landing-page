@@ -203,6 +203,18 @@ fieldset {
   width: 100%;
   height: 100%;
 }
+/* Laid over each pigeon that can be caught */
+.riverfront__pigeon {
+  position: fixed;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  touch-action: manipulation;
+}
+.riverfront__pigeon:focus-visible {
+  z-index: 60;
+}
 /* For the keyboard: a click anywhere on the scene does the same */
 .riverfront__walk {
   position: fixed;
@@ -220,6 +232,7 @@ fieldset {
 .top-bar::before,
 .window,
 .dock::before,
+.catch-card,
 .chat-button,
 .legal-strip,
 .legal__panel {
@@ -265,6 +278,18 @@ fieldset {
   flex: 1;
   /* Dragged windows stack among themselves, under the bar and the dock */
   isolation: isolate;
+}
+/* Only what is on the desktop takes clicks. Between the windows they reach the
+   riverfront and its pigeons, and the dock when the desktop goes in front. */
+.os,
+.desktop,
+.bottom {
+  pointer-events: none;
+}
+.os > .top-bar,
+.desktop > *,
+.bottom > * {
+  pointer-events: auto;
 }
 
 /* ---------- the top bar ---------- */
@@ -418,6 +443,12 @@ fieldset {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.titlebar-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: 8px;
+}
 .titlebar-end,
 .win-buttons {
   flex: none;
@@ -473,11 +504,17 @@ fieldset {
   top: calc(var(--top) + 209px);
   width: var(--side-w);
 }
-.calendar-window {
+.calendar-window,
+.pigeons-window {
+  --tall: 520px;
   left: calc(50% - 64px);
   top: var(--top);
   width: 340px;
-  height: clamp(380px, calc(100dvh - 232px), 520px);
+  height: clamp(380px, calc(100dvh - 232px), var(--tall));
+}
+/* In the calendar's place, and a little taller */
+.pigeons-window {
+  --tall: 572px;
 }
 .clock-window {
   right: var(--edge);
@@ -508,20 +545,12 @@ fieldset {
   }
 }
 @media (min-width: 760px) {
-  /* The desktop itself takes no clicks, only what is on it: when it goes in
-     front, the dock and the chat's button must still be reached through it */
-  .desktop {
-    pointer-events: none;
-  }
-  .desktop > * {
-    pointer-events: auto;
-  }
   /* The green button: the window and all in it grow, from its own corner */
   .window[data-big] {
     scale: 1.25;
     transform-origin: 0 0;
   }
-  .calendar-window[data-big] {
+  :is(.calendar-window, .pigeons-window)[data-big] {
     transform-origin: 50% 0;
   }
   :is(.clock-window, .player-window)[data-big] {
@@ -534,12 +563,13 @@ fieldset {
 }
 /* A tablet held upright has no third column, but room under the profile */
 @media (min-width: 760px) and (max-width: 1199px) and (min-height: 940px) {
-  .calendar-window {
+  .calendar-window,
+  .pigeons-window {
     left: var(--left);
     top: calc(var(--top) + 303px);
-    height: min(520px, calc(100dvh - var(--bar-h) - var(--top) - 451px));
+    height: min(var(--tall), 100dvh - var(--bar-h) - var(--top) - 451px);
   }
-  .calendar-window[data-big] {
+  :is(.calendar-window, .pigeons-window)[data-big] {
     transform-origin: 0 0;
   }
 }
@@ -552,7 +582,8 @@ fieldset {
         var(--gap)
     );
   }
-  .calendar-window {
+  .calendar-window,
+  .pigeons-window {
     left: auto;
     right: calc(var(--edge) + var(--side-w) + var(--gap));
     width: var(--cal-w);
@@ -747,6 +778,428 @@ fieldset {
   width: 50px;
   height: 50px;
 }
+@media (prefers-reduced-motion: no-preference) {
+  /* On its own properties, clear of the ones it settles in with */
+  .clock__side > .wx {
+    animation:
+      settle 0.5s var(--ease) backwards,
+      float 4s steps(10) infinite;
+  }
+}
+/* Eased by hand and moved 20 times a second, as often as the riverfront: at
+   every frame, the glass behind it would be frosted again for nothing */
+@keyframes float {
+  12.5%,
+  87.5% {
+    transform: translateY(-1.3%) rotate(0.5deg);
+  }
+  25%,
+  75% {
+    transform: translateY(-5%) rotate(2deg);
+  }
+  37.5%,
+  62.5% {
+    transform: translateY(-8.7%) rotate(3.5deg);
+  }
+  50% {
+    transform: translateY(-10%) rotate(4deg);
+  }
+}
+
+/* ---------- the pigeon collection ---------- */
+[data-rarity] {
+  --rarity: oklch(87% 0.03 160);
+}
+[data-rarity="uncommon"] {
+  --rarity: oklch(85% 0.16 142);
+}
+[data-rarity="rare"] {
+  --rarity: oklch(82% 0.11 228);
+}
+[data-rarity="epic"] {
+  --rarity: oklch(80% 0.13 312);
+}
+[data-rarity="legendary"] {
+  --rarity: oklch(89% 0.14 88);
+}
+.pigeon-art {
+  display: block;
+  flex: none;
+}
+/* One small pigeon for each the day allows */
+.todays-catches {
+  display: inline-flex;
+  gap: 3px;
+}
+.todays-catches i {
+  width: 18px;
+  height: 18px;
+  background-color: oklch(100% 0 0 / 0.26);
+  -webkit-mask: url("/pigeons/unknown.webp") center / contain no-repeat;
+  mask: url("/pigeons/unknown.webp") center / contain no-repeat;
+}
+.todays-catches i[data-lit="true"] {
+  background-color: var(--lime);
+}
+@media (max-width: 359px) {
+  /* Room for the window's name beside them */
+  .titlebar-meta {
+    gap: 6px;
+    margin-right: 2px;
+  }
+  .titlebar-meta .todays-catches {
+    gap: 1px;
+  }
+  .titlebar-meta .todays-catches i {
+    width: 14px;
+    height: 14px;
+  }
+}
+.gems {
+  display: inline-flex;
+  gap: 3px;
+}
+.gems i {
+  width: 6px;
+  height: 6px;
+  rotate: 45deg;
+  border-radius: 1.5px;
+  background-color: var(--rarity);
+}
+.rarity {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--rarity);
+  font-weight: 650;
+}
+.pigeons-window .window-body {
+  overflow: hidden;
+}
+/* The pigeon picked, by the river it was caught at */
+.postcard {
+  position: relative;
+  flex: none;
+  height: 132px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px 0 20px;
+  border-bottom: 2px solid var(--rarity);
+  --night: transparent;
+  --view: url("/pigeons/paris.webp");
+  /* The flowers fade out behind the words */
+  --veil: linear-gradient(
+    90deg,
+    transparent 22%,
+    oklch(23% 0.05 200 / 0.84) 38%,
+    oklch(23% 0.05 200 / 0.9)
+  );
+  background:
+    var(--veil),
+    linear-gradient(var(--night), var(--night)),
+    var(--view) 0 100% / cover;
+}
+.postcard[data-city="phnom-penh"] {
+  --view: url("/pigeons/phnom-penh.webp");
+}
+/* By night, for one that hasn't been met */
+.postcard[data-caught="false"] {
+  --night: oklch(46% 0.07 225 / 0.72);
+}
+.postcard__text {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.postcard__name,
+.catch-card__name {
+  font: 700 17px/1.2 var(--font);
+  letter-spacing: -0.01em;
+}
+.postcard__name {
+  text-wrap: balance;
+}
+.postcard__times {
+  margin-left: 7px;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 650;
+}
+.postcard__when {
+  color: var(--text-muted);
+}
+/* A row for each pattern, a column for each colour, the white one under all */
+.flock {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: minmax(44px, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding: 12px;
+  list-style: none;
+}
+.flock li:last-child {
+  grid-column: 1 / -1;
+}
+.flock__pigeon {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 0 6px;
+  border: 1px solid oklch(100% 0 0 / 0.1);
+  border-radius: 12px;
+  background-color: oklch(16% 0.03 172 / 0.3);
+}
+.flock__pigeon .pigeon-art {
+  width: auto;
+  height: 100%;
+  max-height: 46px;
+  min-height: 0;
+  object-fit: contain;
+}
+.flock__pigeon .gems {
+  gap: 2px;
+}
+.flock__pigeon .gems i {
+  width: 4px;
+  height: 4px;
+  border-radius: 1px;
+}
+/* In the corner over its tail, clear of the bird */
+.flock__times {
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  color: var(--text);
+  font: 700 11px/1.2 var(--font);
+  text-shadow:
+    0 0 3px oklch(16% 0.04 172),
+    0 1px 2px oklch(16% 0.04 172);
+}
+.flock__pigeon[data-caught="false"] > * {
+  opacity: 0.6;
+}
+.flock__pigeon[data-caught="true"] {
+  border-color: color-mix(in oklch, var(--rarity) 45%, transparent);
+  background-color: color-mix(in oklch, var(--rarity) 16%, transparent);
+}
+.flock__pigeon:hover {
+  background-color: color-mix(in oklch, var(--rarity) 28%, transparent);
+}
+.flock__pigeon[aria-pressed="true"] {
+  border-color: var(--rarity);
+  box-shadow: 0 0 0 1px var(--rarity);
+}
+.flock__pigeon[data-rarity="legendary"] {
+  background-image: radial-gradient(
+    60% 120% at 50% 100%,
+    color-mix(in oklch, var(--rarity) 26%, transparent),
+    transparent
+  );
+}
+
+/* A pigeon just caught, over the dock */
+.catches {
+  position: fixed;
+  z-index: 6;
+  left: 16px;
+  right: 16px;
+  bottom: 158px;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+.catch-card {
+  position: relative;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  overflow: hidden;
+  padding: 10px 18px 10px 12px;
+  border-color: color-mix(in oklch, var(--rarity) 70%, transparent);
+  border-radius: 24px;
+  color: var(--text);
+  text-align: left;
+  pointer-events: auto;
+  animation: catch-in 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) backwards;
+}
+.catch-card__art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  border-radius: 18px;
+  background: radial-gradient(
+    circle at 50% 55%,
+    color-mix(in oklch, var(--rarity) 60%, transparent),
+    color-mix(in oklch, var(--rarity) 12%, transparent) 72%
+  );
+}
+.catch-card .pigeon-art {
+  animation: catch-hop 0.6s 0.25s var(--ease) backwards;
+}
+.catch-card__text {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+.catch-card__end {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 4px 0;
+}
+.catch-card__end .todays-catches {
+  margin-top: auto;
+}
+.catch-card__count {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background-color: var(--raised);
+  font: 700 12px/1.3 var(--font);
+  white-space: nowrap;
+}
+/* The old number and the new one, in the same place */
+.catch-card__count[data-new="false"] {
+  display: grid;
+  animation: catch-bump 0.45s 1s var(--ease);
+}
+.catch-card__count > span {
+  grid-area: 1 / 1;
+  justify-self: end;
+  animation: catch-swap 0.12s 1.05s linear backwards;
+}
+.catch-card__count > span:first-child {
+  opacity: 0;
+  animation-direction: reverse;
+}
+/* One more of the same: out of the pigeon, up, and into its number */
+.catch-card__more {
+  position: absolute;
+  right: 6px;
+  top: 4px;
+  color: var(--lime);
+  font: 800 26px/1 var(--font);
+  letter-spacing: -0.03em;
+  text-shadow: 0 2px 8px oklch(16% 0.04 172 / 0.8);
+  opacity: 0;
+  animation: catch-more 1s 0.3s var(--ease);
+}
+.catch-card__count[data-new="true"] {
+  background-color: var(--lime);
+  color: var(--on-lime);
+}
+/* Light passing over the two rarest kinds */
+.catch-card:is([data-rarity="epic"], [data-rarity="legendary"])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    color-mix(in oklch, var(--rarity) 45%, transparent) 50%,
+    transparent 60%
+  );
+  translate: -100% 0;
+  pointer-events: none;
+  animation: catch-shine 1.4s 0.4s ease-out 2;
+}
+.catch-card[data-rarity="legendary"] {
+  box-shadow:
+    0 0 44px color-mix(in oklch, var(--rarity) 50%, transparent),
+    var(--shadow-window),
+    var(--glass-shine);
+}
+@keyframes catch-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.86);
+  }
+}
+@keyframes catch-hop {
+  0% {
+    transform: translateY(0) scale(1.06, 0.9);
+  }
+  45% {
+    transform: translateY(-14px) scale(0.97, 1.04);
+  }
+  80% {
+    transform: translateY(0) scale(1.04, 0.95);
+  }
+}
+@keyframes catch-more {
+  0% {
+    opacity: 0;
+    transform: translateY(40px) scale(0.4);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(10px) scale(1.25);
+  }
+  40%,
+  65% {
+    opacity: 1;
+    transform: translateY(6px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.9);
+  }
+}
+@keyframes catch-swap {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes catch-bump {
+  40% {
+    background-color: var(--lime);
+    color: var(--on-lime);
+    transform: scale(1.35);
+  }
+}
+@keyframes catch-shine {
+  to {
+    translate: 100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .catch-card,
+  .catch-card .pigeon-art,
+  .catch-card__count[data-new="false"],
+  .catch-card__count > span,
+  .catch-card__more,
+  .catch-card::after {
+    animation: none;
+  }
+  /* It just says so */
+  .catch-card__more {
+    opacity: 1;
+  }
+}
+@media (max-width: 759px) {
+  /* Over the pigeons on the dock, so the next one can still be reached */
+  .catches {
+    bottom: calc(222px + env(safe-area-inset-bottom));
+  }
+}
 
 /* ---------- shortcuts and dock ---------- */
 .glyph {
@@ -905,6 +1358,9 @@ fieldset {
   content: "";
   position: absolute;
   inset: -4px;
+}
+.dock__item:active .glyph {
+  filter: brightness(0.75);
 }
 /* Open windows have a dot under their icon */
 .dock__item[aria-expanded="true"]::after {
@@ -2463,6 +2919,15 @@ button.cal-day[aria-pressed="true"] {
   .os > .bottom .legal-strip {
     bottom: 6px;
   }
+  /* So the white one's row, under all the others, shows too */
+  .postcard {
+    height: 112px;
+  }
+  .flock {
+    grid-auto-rows: minmax(36px, 1fr);
+    gap: 5px;
+    padding: 10px 12px;
+  }
 }
 /* A phone: the shortcuts, the weather and one window at a time, down the page */
 @media (max-width: 759px) {
@@ -2540,7 +3005,8 @@ button.cal-day[aria-pressed="true"] {
   }
   .os:has(.window[data-big]:not(.chat-window, [data-phone="false"]))
     .chat-button,
-  .os:has(.calendar-window[data-phone="true"]) .chat-button {
+  .os:has(:is(.calendar-window, .pigeons-window)[data-phone="true"])
+    .chat-button {
     display: none;
   }
   .profile {
@@ -2552,7 +3018,7 @@ button.cal-day[aria-pressed="true"] {
   .shortcuts {
     position: static;
     /* Even columns, whatever the length of the name under the icon */
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0;
     width: auto;
   }
@@ -2628,8 +3094,7 @@ button.cal-day[aria-pressed="true"] {
   .desktop:has(.clock-window[data-phone="false"]) {
     --stage: 169px;
   }
-  .desktop
-    > :is(.player-window, .projects-window, .socials-window, .calendar-window) {
+  .desktop > .window:where(:not(.clock-window, .profile-window, .chat-window)) {
     position: fixed;
     z-index: 1 !important;
     inset: max(
@@ -2656,6 +3121,11 @@ button.cal-day[aria-pressed="true"] {
     --clear: 158px;
     --tall: 424px;
     height: max(var(--tall), 100dvh - var(--clear) - var(--stage));
+  }
+  /* So do the pigeons, whose board scrolls where it can't be seen whole */
+  .desktop > .pigeons-window {
+    --clear: 158px;
+    height: var(--tall);
   }
   .calendar-window .side-body {
     gap: 8px;

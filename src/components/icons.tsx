@@ -1,12 +1,14 @@
 interface ArtProps {
   className?: string;
+  /** Fetched only once it is about to show, as in a window still closed */
+  lazy?: boolean;
   /** How big it shows, in pixels: the stylesheet may say otherwise */
   size: number;
   src: string;
 }
 
 /** One of Irma's pictures, beside words that say the same */
-export const Art = ({ className, size, src }: ArtProps) => (
+export const Art = ({ className, lazy, size, src }: ArtProps) => (
   // Already small: next/image would only add a trip to the server
   // oxlint-disable-next-line nextjs/no-img-element
   <img
@@ -14,6 +16,7 @@ export const Art = ({ className, size, src }: ArtProps) => (
     className={className}
     draggable={false}
     height={size}
+    loading={lazy ? "lazy" : undefined}
     src={src}
     width={size}
   />

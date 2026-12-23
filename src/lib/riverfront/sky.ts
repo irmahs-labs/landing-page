@@ -122,9 +122,7 @@ const drawClouds = (c: Context, { air, cloudTravel, light }: World) => {
 
 /** How bright the lightning is right now, 0 most of the time. */
 export const lightningAt = ({ air, time }: World) =>
-  air.storm
-    ? Math.max(0, 1 - wrap(time + 0.12, air.amount === 1 ? 5 : 8) / 0.6) * 0.92
-    : 0;
+  air.storm ? Math.max(0, 1 - wrap(time + 0.12, air.lull) / 0.6) * 0.92 : 0;
 
 const BOLT = [
   [820, 120],

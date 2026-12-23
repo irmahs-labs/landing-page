@@ -1,4 +1,8 @@
-import { clamp, pick, SCENE, TAU } from "./math";
+import { PIGEONS } from "@/lib/pigeons";
+
+import { pick, SCENE, TAU } from "./math";
+import { advanceFlock, isNear, QUAY } from "./roosts";
+import type { View } from "./sky";
 import type { Context, World } from "./world";
 
 /** How each passing flock flies, as places behind the leader */
@@ -37,28 +41,18 @@ const PASS = 19;
 
 const WINGBEAT = [0, 1, 2, 1] as const;
 
-/** The pigeons leave when it rains or gets late, and come back after. */
+/** The pigeons on their spots, and the clock of the flocks passing over. */
 export const advanceBirds = ({ closed, flock, step, time }: World) => {
-  if (flock.scared !== closed) {
-    if (flock.scared) {
-      flock.time = PASS * Math.ceil(flock.time / PASS);
-    }
-
-    flock.scared = closed;
-    flock.changedAt = time;
+  // Those passing over start a new pass after they sheltered
+  if (flock.scared && !closed) {
+    flock.time = PASS * Math.ceil(flock.time / PASS);
   }
+
+  advanceFlock(flock, { closed, step, time });
 
   if (!closed) {
     flock.time += step;
   }
-
-  flock.away = flock.away.map((away, i) => {
-    const delay = ((i * 5) % 8) * (closed ? 0.065 : 0.18);
-    const moved = clamp(time - flock.changedAt - delay, 0, step);
-    const flight = (i < 6 ? 3.7 : 1.55) + 0.12 * (i % 3);
-
-    return clamp(away + (moved * (closed ? 1 : -0.78)) / flight);
-  });
 };
 
 export const drawFlyingFlock = (c: Context, { birds, city, flock }: World) => {
@@ -88,31 +82,37 @@ export const drawFlyingFlock = (c: Context, { birds, city, flock }: World) => {
   }
 };
 
-interface Pigeon {
+/** Where a pigeon sits: its feet, its height, and the way it looks */
+export interface Perch {
   faces: -1 | 1;
   height: number;
-  id: number;
-  slot: number;
   x: number;
   y: number;
 }
 
-/** Blue, white or brown wings, for each kind of plumage */
-const FAMILIES = [2, 0, 2, 1, 0, 2] as const;
+/** One for each roost, or none where there is no room */
+export type Perches = readonly (Perch | null)[];
 
-const WHITE = 36;
+/** One stirs for a moment now and then, so they don't look painted on */
+const STIR = 0.34;
+
+const hopAt = (time: number, slot: number) => {
+  const beat = (time + slot * 3.7) % 9;
+
+  return beat < STIR ? Math.sin((beat / STIR) * Math.PI) : 0;
+};
 
 const drawEscape = (
   c: Context,
-  world: World,
-  { height, slot, x, y }: Pigeon,
-  color: number
+  { birds, closed, flock, time }: World,
+  slot: number,
+  { height, x, y }: Perch
 ) => {
-  const { birds, flock, time } = world;
-  const away = flock.away[slot] ?? 0;
+  const roost = pick(flock.roosts, slot);
+  const { away, bird } = roost;
+  const off = closed || roost.leaving;
   const side = x < SCENE.width / 2 ? -1 : 1;
-  const near = slot >= 6;
-  const family = color === WHITE ? 1 : pick(FAMILIES, color / 6);
+  const near = isNear(slot);
   const wing = pick(WINGBEAT, time * 17 + slot);
   const size = height * (near ? 1.52 : 2.1) * (1 - 0.42 * away);
   const distance = (side < 0 ? x : SCENE.width - x) + height + 28;
@@ -123,10 +123,10 @@ const drawEscape = (
 
   c.save();
   c.translate(x + side * distance * away, y - height / 2 - rise);
-  c.scale(flock.scared ? side : -side, 1);
-  c.rotate((flock.scared ? -0.32 : 0.26) * (1 - away));
+  c.scale(off ? side : -side, 1);
+  c.rotate((off ? -0.32 : 0.26) * (1 - away));
   c.drawImage(
-    pick(birds.flight, family * 3 + wing),
+    pick(birds.flight, pick(PIGEONS, bird).flight * 3 + wing),
     -size / 2,
     -size / 2,
     size,
@@ -135,31 +135,24 @@ const drawEscape = (
   c.restore();
 };
 
-const drawPigeon = (
-  c: Context,
-  world: World,
-  weekday: number,
-  bird: Pigeon
-) => {
-  const { birds, city, flock } = world;
-  const away = flock.away[bird.slot] ?? 0;
+const drawPigeon = (c: Context, world: World, slot: number, perch: Perch) => {
+  const { away, bird } = pick(world.flock.roosts, slot);
+  const art = world.birds.perched[bird];
 
-  const color =
-    (bird.id + weekday * 5 + (city === "paris" ? 0 : 1)) % birds.perched.length;
-
-  if (away === 1) {
+  // Gone, or its picture is still on its way
+  if (away === 1 || !art) {
     return;
   }
 
   if (away > 0) {
-    drawEscape(c, world, bird, color);
+    drawEscape(c, world, slot, perch);
 
     return;
   }
 
-  const { faces, height, x, y } = bird;
-  const art = pick(birds.perched, color);
+  const { faces, height, x, y } = perch;
   const width = (height * art.width) / art.height;
+  const hop = hopAt(world.time, slot) * height * 0.08;
   c.save();
   c.translate(x, y);
   c.scale(faces, 1);
@@ -167,43 +160,58 @@ const drawPigeon = (
   c.beginPath();
   c.ellipse(0, 0, width * 0.39, height * 0.065, 0, 0, TAU);
   c.fill();
-  c.drawImage(art, -width * 0.32, -height, width, height);
+  c.drawImage(art, -width * 0.32, -height - hop, width, height);
   c.restore();
 };
 
-const FAR = [455, 466, 488, 1015, 1032, 1041];
-
-/** The six small pigeons across the river. */
-export const drawFarPigeons = (c: Context, world: World, weekday: number) => {
-  const paris = world.city === "paris";
-
-  for (const [i, x] of FAR.entries()) {
-    drawPigeon(c, world, weekday, {
-      faces: i % 2 ? 1 : -1,
-      height: 6,
-      id: (i + (paris ? 0 : 3)) % world.birds.perched.length,
-      slot: i,
-      x,
-      y: paris ? 694 : 692,
-    });
-  }
-};
-
 /** Feet among the flowers, not on the tips of the leaves with only water behind */
-const NEAR = {
+const FLOWERS = {
   paris: [
-    { faces: -1, height: 55, id: 1, slot: 6, x: 152, y: 876 },
-    { faces: 1, height: 50, id: 0, slot: 7, x: 1520, y: 876 },
+    { faces: -1, height: 55, x: 152, y: 876 },
+    { faces: 1, height: 50, x: 1520, y: 876 },
   ],
   "phnom-penh": [
-    { faces: -1, height: 53, id: 2, slot: 6, x: 84, y: 886 },
-    { faces: 1, height: 51, id: 3, slot: 7, x: 1566, y: 806 },
+    { faces: -1, height: 53, x: 84, y: 886 },
+    { faces: 1, height: 51, x: 1566, y: 806 },
   ],
 } as const;
 
-/** The two big ones on the bushes, close to us. */
-export const drawNearPigeons = (c: Context, world: World, weekday: number) => {
-  for (const bird of NEAR[world.city]) {
-    drawPigeon(c, world, weekday, bird);
+/**
+ * Where the pigeons of a city sit, by their roost. The two near ones move to
+ * `ledge` on a screen too narrow for the flowers, where there may be no room.
+ */
+export const perchesIn = (
+  city: World["city"],
+  { left, right }: View,
+  ledge: Perches
+): Perches => {
+  const flowers = FLOWERS[city];
+
+  const inView = flowers.every(
+    ({ height, x }) => x - height > left && x + height < right
+  );
+
+  return [
+    ...QUAY.map((x, i) => ({
+      faces: i % 2 ? (1 as const) : (-1 as const),
+      height: 8,
+      x,
+      y: city === "paris" ? 694 : 692,
+    })),
+    ...(inView ? flowers : ledge),
+  ];
+};
+
+/** The small ones across the river, or the big ones close to us. */
+export const drawPigeons = (
+  c: Context,
+  world: World,
+  perches: Perches,
+  where: "far" | "near"
+) => {
+  for (const [slot, perch] of perches.entries()) {
+    if (perch && isNear(slot) === (where === "near")) {
+      drawPigeon(c, world, slot, perch);
+    }
   }
 };
