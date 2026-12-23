@@ -1695,6 +1695,8 @@ button.account {
   box-shadow: 1px 1px 0 var(--shadow-ink);
 }
 .cal-picker {
+  flex: 1;
+  min-height: 0;
   margin: 0;
   padding: 0;
   min-width: 0;
@@ -1708,9 +1710,14 @@ button.account {
   margin-bottom: 8px;
   font: 600 16px/1.2 var(--font);
 }
+/* The chips scroll when they don't all fit, so the done button always shows.
+   The padding keeps their focus ring from being cut at the edges. */
 .cal-picker__list {
-  margin: 0;
-  padding: 0;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin: -4px;
+  padding: 4px;
   list-style: none;
   display: flex;
   flex-wrap: wrap;
@@ -1740,6 +1747,7 @@ button.account {
   color: var(--on-selected);
 }
 .cal-done {
+  flex: none;
   align-self: flex-end;
 }
 
