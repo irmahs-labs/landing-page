@@ -1,3 +1,4 @@
+import { rand } from "@/lib/format";
 import { pickPigeon } from "@/lib/pigeons";
 
 import { clamp } from "./math";
@@ -24,9 +25,15 @@ export interface Flock {
   time: number;
 }
 
-/** The six small ones across the river, then the two close to us */
-const FAR = 6;
-const ALL = 8;
+/**
+ * Where the small ones across the river stand: clear of the lamps and the
+ * benches, and far enough apart to tell which
+ */
+export const QUAY = [492, 520, 548, 1048, 1076, 1104];
+
+/** Those, then the two close to us */
+const FAR = QUAY.length;
+const ALL = FAR + 2;
 
 /** Seconds on one spot, and seconds before another comes */
 const STAY = [45, 150] as const;
@@ -34,16 +41,13 @@ const GAP = [6, 14] as const;
 
 export const isNear = (slot: number) => slot >= FAR;
 
-const within = ([least, most]: readonly [number, number]) =>
-  least + Math.random() * (most - least);
-
 const birdsOf = (roosts: readonly Roost[]) => roosts.map(({ bird }) => bird);
 
 /** Another pigeon for a roost, unlike any other and the one before it */
 const landOn = (roost: Roost, roosts: readonly Roost[], time: number) => {
   roost.bird = pickPigeon(birdsOf(roosts));
   roost.leaving = false;
-  roost.turn = time + within(STAY);
+  roost.turn = time + rand(...STAY);
 };
 
 export const createFlock = (closed: boolean): Flock => {
@@ -54,7 +58,7 @@ export const createFlock = (closed: boolean): Flock => {
       away: closed ? 1 : 0,
       bird: pickPigeon(birdsOf(roosts)),
       leaving: false,
-      turn: within(STAY),
+      turn: rand(...STAY),
     });
   }
 
@@ -64,7 +68,7 @@ export const createFlock = (closed: boolean): Flock => {
 /** Sends one off, and another comes in its place later */
 export const startle = (roost: Roost, time: number) => {
   roost.leaving = true;
-  roost.turn = time + within(GAP);
+  roost.turn = time + rand(...GAP);
 };
 
 /** All where the weather wants them at once: nothing moves to show the way */

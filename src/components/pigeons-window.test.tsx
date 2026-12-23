@@ -23,6 +23,17 @@ const show = (collection = CAUGHT, picked: string | null = null) =>
     />
   );
 
+/** Held by the desktop: open there, or closed everywhere */
+const windowOn = (desktop: boolean) => (
+  <PigeonsWindow
+    collection={CAUGHT}
+    frame={{ desktop, onHide: vi.fn(), phone: false, tablet: false }}
+    left={1}
+    onPick={onPick}
+    picked={null}
+  />
+);
+
 describe("PigeonsWindow", () => {
   it("shows every pigeon, and gives away no name before it is caught", () => {
     show();
@@ -53,6 +64,17 @@ describe("PigeonsWindow", () => {
     expect(card?.textContent).toContain("caught 3 times");
     fireEvent.click(screen.getByRole("button", { name: "White, legendary" }));
     expect(onPick).toHaveBeenCalledExactlyOnceWith("white");
+  });
+
+  it("builds its board the first time it opens, and keeps it once closed", () => {
+    const { container, rerender } = render(windowOn(false));
+    const board = () => container.querySelector(".flock");
+    expect(board()).toBeNull();
+    rerender(windowOn(true));
+    const built = board();
+    expect(built).not.toBeNull();
+    rerender(windowOn(false));
+    expect(board()).toBe(built);
   });
 
   it("says where to look while there are none", () => {

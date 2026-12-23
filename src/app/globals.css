@@ -504,18 +504,17 @@ fieldset {
   top: calc(var(--top) + 209px);
   width: var(--side-w);
 }
-.calendar-window {
+.calendar-window,
+.pigeons-window {
+  --tall: 520px;
   left: calc(50% - 64px);
   top: var(--top);
   width: 340px;
-  height: clamp(380px, calc(100dvh - 232px), 520px);
+  height: clamp(380px, calc(100dvh - 232px), var(--tall));
 }
 /* In the calendar's place, and a little taller */
 .pigeons-window {
-  left: calc(50% - 64px);
-  top: var(--top);
-  width: 340px;
-  height: clamp(380px, calc(100dvh - 232px), 572px);
+  --tall: 572px;
 }
 .clock-window {
   right: var(--edge);
@@ -568,10 +567,7 @@ fieldset {
   .pigeons-window {
     left: var(--left);
     top: calc(var(--top) + 303px);
-    height: min(572px, calc(100dvh - var(--bar-h) - var(--top) - 451px));
-  }
-  .calendar-window {
-    max-height: 520px;
+    height: min(var(--tall), 100dvh - var(--bar-h) - var(--top) - 451px);
   }
   :is(.calendar-window, .pigeons-window)[data-big] {
     transform-origin: 0 0;
@@ -787,10 +783,24 @@ fieldset {
   .clock__side > .wx {
     animation:
       settle 0.5s var(--ease) backwards,
-      float 4s ease-in-out infinite;
+      float 4s steps(10) infinite;
   }
 }
+/* Eased by hand and moved 20 times a second, as often as the riverfront: at
+   every frame, the glass behind it would be frosted again for nothing */
 @keyframes float {
+  12.5%,
+  87.5% {
+    transform: translateY(-1.3%) rotate(0.5deg);
+  }
+  25%,
+  75% {
+    transform: translateY(-5%) rotate(2deg);
+  }
+  37.5%,
+  62.5% {
+    transform: translateY(-8.7%) rotate(3.5deg);
+  }
   50% {
     transform: translateY(-10%) rotate(4deg);
   }
@@ -877,6 +887,7 @@ fieldset {
   padding: 0 14px 0 20px;
   border-bottom: 2px solid var(--rarity);
   --night: transparent;
+  --view: url("/pigeons/paris.webp");
   /* The flowers fade out behind the words */
   --veil: linear-gradient(
     90deg,
@@ -887,12 +898,10 @@ fieldset {
   background:
     var(--veil),
     linear-gradient(var(--night), var(--night)),
-    url("/pigeons/paris.webp") 0 100% / cover;
+    var(--view) 0 100% / cover;
 }
 .postcard[data-city="phnom-penh"] {
-  background-image:
-    var(--veil), linear-gradient(var(--night), var(--night)),
-    url("/pigeons/phnom-penh.webp");
+  --view: url("/pigeons/phnom-penh.webp");
 }
 /* By night, for one that hasn't been met */
 .postcard[data-caught="false"] {
@@ -905,9 +914,12 @@ fieldset {
   font-size: 13px;
   line-height: 1.3;
 }
-.postcard__name {
+.postcard__name,
+.catch-card__name {
   font: 700 17px/1.2 var(--font);
   letter-spacing: -0.01em;
+}
+.postcard__name {
   text-wrap: balance;
 }
 .postcard__times {
@@ -1044,19 +1056,14 @@ fieldset {
   gap: 4px;
   font-size: 13px;
 }
-.catch-card__name {
-  font: 700 17px/1.2 var(--font);
-  letter-spacing: -0.01em;
-}
 .catch-card__end {
   align-self: stretch;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  justify-content: space-between;
   padding: 4px 0;
 }
-.catch-card__end > :only-child {
+.catch-card__end .todays-catches {
   margin-top: auto;
 }
 .catch-card__count {
@@ -3087,14 +3094,7 @@ button.cal-day[aria-pressed="true"] {
   .desktop:has(.clock-window[data-phone="false"]) {
     --stage: 169px;
   }
-  .desktop
-    > :is(
-      .player-window,
-      .projects-window,
-      .socials-window,
-      .calendar-window,
-      .pigeons-window
-    ) {
+  .desktop > .window:where(:not(.clock-window, .profile-window, .chat-window)) {
     position: fixed;
     z-index: 1 !important;
     inset: max(
@@ -3125,8 +3125,7 @@ button.cal-day[aria-pressed="true"] {
   /* So do the pigeons, whose board scrolls where it can't be seen whole */
   .desktop > .pigeons-window {
     --clear: 158px;
-    --tall: 572px;
-    height: min(var(--tall), 100dvh - var(--bar-h) - 8px - var(--clear));
+    height: var(--tall);
   }
   .calendar-window .side-body {
     gap: 8px;

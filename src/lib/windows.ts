@@ -87,7 +87,7 @@ export const openWindow = (
 
   return here.includes(id) && !isCovered(here, id, screen)
     ? open
-    : { ...open, [screen]: withWindow(without(here, id), id, screen) };
+    : { ...open, [screen]: withWindow(here, id, screen) };
 };
 
 /**
@@ -99,13 +99,10 @@ export const toggleWindow = (
   id: WindowId,
   screen: Screen
 ): OpenWindows => {
-  const here = open[screen];
+  const opened = openWindow(open, id, screen);
 
-  return {
-    ...open,
-    [screen]:
-      here.includes(id) && !isCovered(here, id, screen)
-        ? without(here, id)
-        : withWindow(here, id, screen),
-  };
+  // Nothing to open: it was already there to see
+  return opened === open
+    ? { ...open, [screen]: without(open[screen], id) }
+    : opened;
 };

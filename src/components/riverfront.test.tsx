@@ -82,8 +82,8 @@ describe("Riverfront", () => {
 
     act(() =>
       told?.([
-        { bird: 7, height: 50, slot: 6, x: 120, y: 700 },
-        { bird: 3, height: 7, slot: 0, x: 400, y: 600 },
+        { height: 50, near: true, slot: 6, x: 120, y: 700 },
+        { height: 7, near: false, slot: 0, x: 400, y: 600 },
       ])
     );
 
@@ -95,6 +95,8 @@ describe("Riverfront", () => {
     });
     // Never too small to press
     expect(far?.style).toMatchObject({ height: "24px", width: "24px" });
+    // The small ones are too many to step through
+    expect([near?.tabIndex, far?.tabIndex]).toEqual([0, -1]);
 
     fireEvent.click(near ?? document.body);
     expect(scene.startle).toHaveBeenCalledExactlyOnceWith(6);

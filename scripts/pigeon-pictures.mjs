@@ -10,22 +10,13 @@ import path from "node:path";
 
 import sharp from "sharp";
 
-const [source] = process.argv.slice(2);
-
-if (!source) {
-  throw new Error("Say where the artwork is");
-}
+import { slug, source, TILE } from "./artwork.mjs";
 
 const OUT = "public/pigeons";
 const FLOCK = path.join(source, "Scenes/Pigeons/Collection");
 
 /** As large as the postcard shows them, on a sharp screen */
 const SIDE = 240;
-
-/** Like the dock's icons (irmaos-icons.mjs) */
-const TILE = 208;
-
-const slug = (name) => name.toLowerCase().replaceAll(/[^a-z]+/gu, "-");
 
 const save = (image, file) =>
   image.webp({ alphaQuality: 95, effort: 6, quality: 80 }).toFile(file);
@@ -62,7 +53,10 @@ const outlineOf = async (image, color, side) => {
     .toBuffer();
 };
 
-/** The flowers each city's left-hand pigeon stands on, seen from close by */
+/**
+ * The flowers each city's left-hand pigeon stands on, seen from close by: 70
+ * pixels left of and above its place in FLOWERS (src/lib/riverfront/birds.ts)
+ */
 const POSTCARDS = {
   paris: { folder: "Scenes/Paris", left: 82, top: 806 },
   "phnom-penh": { folder: "Scenes/Phnom Penh", left: 14, top: 816 },

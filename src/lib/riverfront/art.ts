@@ -124,15 +124,6 @@ export const loadCity = async (id: CityId): Promise<CityArt> => {
   };
 };
 
-export const loadBirds = async (): Promise<BirdArt> => {
-  const [perched, flight] = await Promise.all([
-    loadSheet("pigeons"),
-    loadSheet("flight"),
-  ]);
-
-  return { flight, perched };
-};
-
 /** The day's vendor: 0 is Monday's. */
 export const loadVendor = async (
   id: CityId,

@@ -8,20 +8,12 @@ import path from "node:path";
 
 import sharp from "sharp";
 
-const [source] = process.argv.slice(2);
-
-if (!source) {
-  throw new Error("Say where the artwork is");
-}
+import { slug, source, TILE } from "./artwork.mjs";
 
 const OUT = "public/icons";
 
-/** The dock's icons at their largest, on a sharp screen */
-const TILE = 208;
 const BRAND = 104;
 const CLEAR = "#0000";
-
-const slug = (name) => name.toLowerCase().replaceAll(" ", "-");
 
 const pictures = async (folder) => {
   const names = await readdir(folder);

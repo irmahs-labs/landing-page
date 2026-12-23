@@ -1,9 +1,9 @@
 "use client";
 
-import { memo, useMemo, useState, useSyncExternalStore } from "react";
+import { memo, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 
-import { saveStored, subscribeStored } from "@/hooks/use-stored-choice";
+import { saveStored, useStored } from "@/hooks/use-stored-choice";
 import { addToCalendar } from "@/lib/festival-calendar/add-to-calendar";
 import { agendaFrom } from "@/lib/festival-calendar/agenda";
 import type { AgendaEntry } from "@/lib/festival-calendar/agenda";
@@ -100,11 +100,7 @@ const toggleSaved = (id: CalendarId) => {
 
 /** The calendars the visitor picked, kept in this browser */
 const useChosenCalendars = () => {
-  const saved = useSyncExternalStore(
-    subscribeStored,
-    () => store.get(CALENDARS_KEY),
-    () => null
-  );
+  const saved = useStored(CALENDARS_KEY);
 
   return useMemo(() => calendarsFrom(saved), [saved]);
 };

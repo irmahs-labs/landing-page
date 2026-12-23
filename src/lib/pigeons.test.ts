@@ -3,13 +3,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import {
-  COLLECTION_ORDER,
-  flightFamily,
-  PIGEONS,
-  pickPigeon,
-  RARITIES,
-} from "./pigeons";
+import { COLLECTION_ORDER, PIGEONS, pickPigeon, RARITIES } from "./pigeons";
 import type { Rarity } from "./pigeons";
 import sheets from "./riverfront/sheets.json";
 
@@ -55,7 +49,7 @@ describe("PIGEONS", () => {
         ),
       ])
     );
-    expect(PIGEONS.map((_, i) => flightFamily(i))).toEqual([
+    expect(PIGEONS.map(({ flight }) => flight)).toEqual([
       ...[2, 0, 2, 1, 0, 2].flatMap((family) =>
         Array.from({ length: 24 }, () => family)
       ),

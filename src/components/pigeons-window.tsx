@@ -1,6 +1,10 @@
 "use client";
 
-import { LOCALES, useCopy, useLanguage } from "@/lib/language";
+import { memo, useState } from "react";
+
+import { CITIES } from "@/lib/cities";
+import { fmtDate } from "@/lib/format";
+import { useCopy, useLanguage } from "@/lib/language";
 import { newestOf } from "@/lib/pigeon-collection";
 import type { Caught, Collection } from "@/lib/pigeon-collection";
 import { COLLECTION_ORDER, PIGEONS } from "@/lib/pigeons";
@@ -14,7 +18,6 @@ import type { WindowFrame } from "./window";
 
 const COPY = {
   en: {
-    cities: { paris: "Paris", "phnom-penh": "Phnom Penh" },
     found: (n: number, all: number) => `${n} of ${all} found`,
     hint: "They like the riverside.",
     label: "Pigeons",
@@ -22,7 +25,6 @@ const COPY = {
     unknown: "Not met yet",
   },
   fr: {
-    cities: { paris: "Paris", "phnom-penh": "Phnom Penh" },
     found: (n: number, all: number) => `${n} trouvés sur ${all}`,
     hint: "Ils aiment les bords du fleuve.",
     label: "Pigeons",
@@ -45,13 +47,6 @@ const Postcard = ({
   const t = useCopy(COPY);
   const language = useLanguage();
 
-  const day = (at: number) =>
-    new Date(at).toLocaleDateString(LOCALES[language], {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    });
-
   return (
     <div
       className="postcard"
@@ -59,7 +54,12 @@ const Postcard = ({
       data-city={caught?.city ?? "paris"}
       data-rarity={pigeon.rarity}
     >
-      <PigeonArt key={pigeon.id} pigeon={caught ? pigeon : null} size={104} />
+      <PigeonArt
+        key={pigeon.id}
+        lazy
+        pigeon={caught ? pigeon : null}
+        size={104}
+      />
       <div className="postcard__text">
         <span className="postcard__name">
           {caught ? pigeon.name[language] : t.unknown}
@@ -73,7 +73,7 @@ const Postcard = ({
         <RarityMark rarity={pigeon.rarity} />
         {caught ? (
           <span className="postcard__when">
-            {t.cities[caught.city]} · {day(caught.at)}
+            {CITIES[caught.city].name} · {fmtDate(caught.at, language)}
           </span>
         ) : null}
         {empty ? <span className="postcard__when">{t.hint}</span> : null}
@@ -81,6 +81,58 @@ const Postcard = ({
     </div>
   );
 };
+
+const BoardView = ({
+  collection,
+  onPick,
+  picked,
+}: {
+  collection: Collection;
+  onPick: (id: string) => void;
+  picked: string | null;
+}) => {
+  const t = useCopy(COPY);
+  const language = useLanguage();
+
+  return (
+    <ul className="flock">
+      {COLLECTION_ORDER.map((each) => {
+        const { id, name, rarity } = each;
+        const times = collection.get(id)?.times ?? 0;
+        const caught = times > 0;
+
+        const said = [
+          caught ? name[language] : t.unknown,
+          RARITY_NAMES[language][rarity].toLowerCase(),
+          ...(times > 1 ? [t.times(times)] : []),
+        ];
+
+        return (
+          <li key={id}>
+            <button
+              aria-label={said.join(", ")}
+              aria-pressed={id === picked}
+              className="flock__pigeon"
+              data-caught={caught}
+              data-rarity={rarity}
+              onClick={() => onPick(id)}
+              type="button"
+            >
+              <PigeonArt lazy pigeon={caught ? each : null} size={44} />
+              <Gems rarity={rarity} />
+              {times > 1 ? (
+                <span className="flock__times">×{times}</span>
+              ) : null}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+};
+
+/** All 145: left as it is each time the page is drawn again for something else */
+const Board = memo(BoardView);
 
 /**
  * The pigeons caught in this browser: a row for each pattern, from common to
@@ -103,9 +155,14 @@ export const PigeonsWindow = ({
   picked: string | null;
 }) => {
   const t = useCopy(COPY);
-  const language = useLanguage();
+  const isOpen = !frame || frame.desktop || frame.phone || frame.tablet;
+  const [built, setBuilt] = useState(isOpen);
   const shown = picked ?? newestOf(collection);
   const pigeon = PIGEONS.find(({ id }) => id === shown) ?? COLLECTION_ORDER[0];
+
+  if (isOpen && !built) {
+    setBuilt(true);
+  }
 
   return (
     <Window
@@ -132,39 +189,14 @@ export const PigeonsWindow = ({
           pigeon={pigeon}
         />
       ) : null}
-      <ul className="flock">
-        {COLLECTION_ORDER.map((each) => {
-          const { id, name, rarity } = each;
-          const times = collection.get(id)?.times ?? 0;
-          const caught = times > 0;
-
-          const said = [
-            caught ? name[language] : t.unknown,
-            RARITY_NAMES[language][rarity].toLowerCase(),
-            ...(times > 1 ? [t.times(times)] : []),
-          ];
-
-          return (
-            <li key={id}>
-              <button
-                aria-label={said.join(", ")}
-                aria-pressed={id === pigeon?.id}
-                className="flock__pigeon"
-                data-caught={caught}
-                data-rarity={rarity}
-                onClick={() => onPick(id)}
-                type="button"
-              >
-                <PigeonArt pigeon={caught ? each : null} size={44} />
-                <Gems rarity={rarity} />
-                {times > 1 ? (
-                  <span className="flock__times">×{times}</span>
-                ) : null}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      {/* Only from the first time it opens, then kept as it was left */}
+      {built ? (
+        <Board
+          collection={collection}
+          onPick={onPick}
+          picked={pigeon?.id ?? null}
+        />
+      ) : null}
     </Window>
   );
 };

@@ -1,3 +1,4 @@
+import { weighted } from "./format";
 import type { Language } from "./language";
 
 /** From the ones seen every day to the one hardly ever */
@@ -12,6 +13,8 @@ export const RARITIES = [
 export type Rarity = (typeof RARITIES)[number];
 
 export interface Pigeon {
+  /** Which of the three on the sheet of flying ones: blue, white or brown */
+  flight: 0 | 1 | 2;
   /** Its picture in public/pigeons, and its name in the saved collection */
   id: string;
   name: Record<Language, string>;
@@ -22,13 +25,26 @@ export interface Pigeon {
 
 /** In the order of the scene's sheet of pigeons */
 const COLORS = [
-  { en: "Ash red", fr: "Rouge cendré", id: "ash-red" },
-  { en: "Blue", fr: "Bleu", id: "blue" },
-  { en: "Brown", fr: "Brun", id: "brown" },
-  { en: "Pale ash red", fr: "Rouge cendré pâle", id: "dilute-ash-red" },
-  { en: "Pale blue", fr: "Bleu pâle", id: "dilute-blue" },
-  { en: "Pale brown", fr: "Brun pâle", id: "dilute-brown" },
+  { en: "Ash red", flight: 2, fr: "Rouge cendré", id: "ash-red" },
+  { en: "Blue", flight: 0, fr: "Bleu", id: "blue" },
+  { en: "Brown", flight: 2, fr: "Brun", id: "brown" },
+  {
+    en: "Pale ash red",
+    flight: 1,
+    fr: "Rouge cendré pâle",
+    id: "dilute-ash-red",
+  },
+  { en: "Pale blue", flight: 0, fr: "Bleu pâle", id: "dilute-blue" },
+  { en: "Pale brown", flight: 2, fr: "Brun pâle", id: "dilute-brown" },
 ] as const;
+
+/** The one pattern that comes in more kinds, with flecks of another colour */
+const ALMOND = {
+  en: "almond",
+  fr: "amande",
+  id: "almond",
+  rarity: "common",
+} as const;
 
 /**
  * How rare each pattern is, the same in every colour. Irma's own choice for the
@@ -42,7 +58,7 @@ const PATTERNS = [
   { en: "spread", fr: "uni", id: "spread", rarity: "uncommon" },
   { en: "pied", fr: "pie", id: "pied", rarity: "epic" },
   { en: "grizzle", fr: "grison", id: "grizzle", rarity: "common" },
-  { en: "almond", fr: "amande", id: "almond", rarity: "common" },
+  ALMOND,
   {
     en: "white stencil",
     fr: "barré blanc",
@@ -86,15 +102,9 @@ const PATTERNS = [
   { en: "mottle", fr: "moucheté", id: "mottle", rarity: "uncommon" },
 ] as const;
 
-/** Blue, white and brown flight frames, in the same order as COLORS. */
-const PATTERNS_PER_COLOR = PATTERNS.length + COLORS.length - 1;
-const FLIGHT = [2, 0, 2, 1, 0, 2] as const;
-
-export const flightFamily = (bird: number) =>
-  FLIGHT[Math.floor(bird / PATTERNS_PER_COLOR)] ?? 1;
-
 /** The one with no colour at all, last on the sheet */
 const WHITE: Pigeon = {
+  flight: 1,
   id: "white",
   name: { en: "White", fr: "Blanc" },
   pattern: "white",
@@ -104,6 +114,7 @@ const WHITE: Pigeon = {
 /** Every pigeon, in the order of the scene's sheet of them */
 const byColor = COLORS.map((color) => [
   ...PATTERNS.map((pattern) => ({
+    flight: color.flight,
     id: `${color.id}-${pattern.id}`,
     name: {
       en: `${color.en} ${pattern.en}`,
@@ -118,13 +129,14 @@ const byColor = COLORS.map((color) => [
       ? []
       : [
           {
-            id: `${color.id}-${mark.id}-almond`,
+            flight: color.flight,
+            id: `${color.id}-${mark.id}-${ALMOND.id}`,
             name: {
-              en: `${color.en} almond · ${mark.en.toLowerCase()} flecks`,
-              fr: `${color.fr} amande · touches de ${mark.fr.toLowerCase()}`,
+              en: `${color.en} ${ALMOND.en} · ${mark.en.toLowerCase()} flecks`,
+              fr: `${color.fr} ${ALMOND.fr} · touches de ${mark.fr.toLowerCase()}`,
             },
-            pattern: "almond",
-            rarity: "common" as const,
+            pattern: ALMOND.id,
+            rarity: ALMOND.rarity,
           },
         ]
   ),
@@ -137,9 +149,9 @@ export const PIGEONS: readonly Pigeon[] = [...byColor.flat(), WHITE];
  * common patterns down to the white one.
  */
 export const COLLECTION_ORDER: readonly Pigeon[] = [
-  ...Array.from({ length: PATTERNS_PER_COLOR }, (_, i) =>
-    byColor.flatMap((row) => row.slice(i, i + 1))
-  ).flat(),
+  ...(byColor[0] ?? []).flatMap((_, i) =>
+    byColor.flatMap((row) => row[i] ?? [])
+  ),
   WHITE,
 ].toSorted((a, b) => RARITIES.indexOf(a.rarity) - RARITIES.indexOf(b.rarity));
 
@@ -171,22 +183,9 @@ const WEIGHTS = PIGEONS.map(({ pattern, rarity }) => {
  */
 export const pickPigeon = (
   there: readonly number[],
-  random: () => number = Math.random
-): number => {
-  const free = WEIGHTS.map((weight, i) => (there.includes(i) ? 0 : weight));
-  let left = random() * free.reduce((sum, weight) => sum + weight, 0);
-  let last = 0;
-
-  for (const [i, weight] of free.entries()) {
-    if (weight > 0) {
-      last = i;
-      left -= weight;
-
-      if (left < 0) {
-        return i;
-      }
-    }
-  }
-
-  return last;
-};
+  random?: () => number
+): number =>
+  weighted(
+    WEIGHTS.map((weight, i) => (there.includes(i) ? 0 : weight)),
+    random
+  );

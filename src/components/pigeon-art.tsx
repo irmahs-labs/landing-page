@@ -1,21 +1,21 @@
 import type { Pigeon } from "@/lib/pigeons";
 
+import { Art } from "./icons";
+
 /** A pigeon's picture, or the outline all of them share before it is caught */
 export const PigeonArt = ({
+  lazy,
   pigeon,
   size,
 }: {
+  lazy?: boolean;
   pigeon: Pigeon | null;
   size: number;
 }) => (
-  // Already small, and only a few at once: no trip through next/image
-  // oxlint-disable-next-line next/no-img-element
-  <img
-    alt=""
+  <Art
     className="pigeon-art"
-    decoding="async"
-    height={size}
+    lazy={lazy}
+    size={size}
     src={`/pigeons/${pigeon?.id ?? "unknown"}.webp`}
-    width={size}
   />
 );

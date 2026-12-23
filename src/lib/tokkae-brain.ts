@@ -1,4 +1,4 @@
-import { rand } from "./format";
+import { rand, weighted } from "./format";
 import { ANIMS } from "./tokkae";
 import type { Anim } from "./tokkae";
 
@@ -136,17 +136,7 @@ const pick = (buddy: boolean, last: Action): Action => {
     return games[Math.floor(Math.random() * games.length)] ?? "hearts";
   }
 
-  let roll = Math.random() * CHOICES.reduce((sum, [, w]) => sum + w, 0);
-
-  for (const [action, w] of CHOICES) {
-    roll -= w;
-
-    if (roll < 0) {
-      return action;
-    }
-  }
-
-  return "idle";
+  return CHOICES[weighted(CHOICES.map(([, w]) => w))]?.[0] ?? "idle";
 };
 
 const MOVING = new Set<Action>(["angry", "enter", "greet", "tag", "walk"]);

@@ -1,5 +1,6 @@
 import { CITY_IDS } from "./cities";
 import type { CityId } from "./cities";
+import { keyOf } from "./festival-calendar/sky/time";
 import { PIGEONS } from "./pigeons";
 
 /** Where the collection is kept, in the browser it was made in */
@@ -13,9 +14,7 @@ export const TODAY_KEY = "pigeons-today";
 
 /** The day where the visitor is, such as "2026-12-23" */
 const dayOf = (date: Date) =>
-  [date.getFullYear(), date.getMonth() + 1, date.getDate()]
-    .map((part) => String(part).padStart(2, "0"))
-    .join("-");
+  keyOf(date.getFullYear(), date.getMonth() + 1, date.getDate());
 
 /** How many more can be caught today, going by what was saved, "2026-12-23 1" */
 export const leftToday = (saved: string | null, now: Date) => {

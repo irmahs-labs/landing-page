@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useMinute } from "@/hooks/use-now";
 import { useNowPlaying } from "@/hooks/use-now-playing";
-import { usePigeons } from "@/hooks/use-pigeons";
+import { keepPigeon, usePigeons } from "@/hooks/use-pigeons";
 import { usePresence } from "@/hooks/use-presence";
 import { useScreen } from "@/hooks/use-screen";
 import { useStoredChoice } from "@/hooks/use-stored-choice";
@@ -83,7 +83,7 @@ export const Landing = () => {
   const open = windows[screen];
   const nowPlaying = useNowPlaying(open.includes("music"));
   const phase = now ? skyPhase(CITIES[cityId], now) : null;
-  const { collection, keep, left } = usePigeons(now);
+  const { collection, left } = usePigeons(now);
   const [picked, setPicked] = useState<string | null>(null);
   const [caught, setCaught] = useState<(Catch & { nth: number }) | null>(null);
   const forget = useCallback(() => setCaught(null), []);
@@ -92,7 +92,7 @@ export const Landing = () => {
     const pigeon = PIGEONS[bird];
 
     if (pigeon) {
-      const kept = keep(pigeon.id, cityId);
+      const kept = keepPigeon(pigeon.id, cityId);
 
       if (kept) {
         setPicked(pigeon.id);

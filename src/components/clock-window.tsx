@@ -16,11 +16,6 @@ const COPY = {
   fr: { label: "Heure locale et météo", title: "Heure locale" },
 };
 
-const NAMES: Record<CityId, string> = {
-  paris: "Paris",
-  "phnom-penh": "Phnom Penh",
-};
-
 const formatIn = (
   language: Language,
   tz: string,
@@ -68,7 +63,7 @@ export const ClockWindow = ({
       {/* Another city: its time and weather come in anew */}
       <div className="clock" key={cityId}>
         <div className="clock__side">
-          <span className="clock__place">{NAMES[cityId]}</span>
+          <span className="clock__place">{CITIES[cityId].name}</span>
           <span className="clock__date">
             {now
               ? formatIn(

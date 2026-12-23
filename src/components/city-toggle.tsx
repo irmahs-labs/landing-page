@@ -1,11 +1,12 @@
+import { CITIES } from "@/lib/cities";
 import type { CityId } from "@/lib/cities";
 import { useCopy } from "@/lib/language";
 
 import { Art } from "./icons";
 
 const OPTIONS = [
-  { icon: "/icons/lys.webp", id: "paris", label: "Paris" },
-  { icon: "/icons/rumdoul.webp", id: "phnom-penh", label: "Phnom Penh" },
+  { icon: "/icons/lys.webp", id: "paris" },
+  { icon: "/icons/rumdoul.webp", id: "phnom-penh" },
 ] as const;
 
 const COPY = { en: { label: "City" }, fr: { label: "Ville" } };
@@ -20,7 +21,7 @@ export const CityToggle = ({ current, onPick }: CityToggleProps) => {
 
   return (
     <fieldset aria-label={t.label} className="segmented">
-      {OPTIONS.map(({ icon, id, label }) => (
+      {OPTIONS.map(({ icon, id }) => (
         <button
           aria-pressed={id === current}
           className="seg"
@@ -29,7 +30,7 @@ export const CityToggle = ({ current, onPick }: CityToggleProps) => {
           type="button"
         >
           <Art size={24} src={icon} />
-          <span className="seg__name">{label}</span>
+          <span className="seg__name">{CITIES[id].name}</span>
         </button>
       ))}
     </fieldset>

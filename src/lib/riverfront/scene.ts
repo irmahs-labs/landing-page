@@ -3,9 +3,9 @@ import type { CityId } from "@/lib/cities";
 import type { Weather } from "@/lib/weather";
 
 import { airOf } from "./air";
-import { loadBirds, loadCity, loadVendor } from "./art";
+import { loadCity, loadSheet, loadVendor } from "./art";
 import { advanceBirds, drawFlyingFlock, drawPigeons, perchesIn } from "./birds";
-import type { Perch } from "./birds";
+import type { Perches } from "./birds";
 import { advanceBoats, drawBoats } from "./boats";
 import { hourIn, weekdayIn } from "./clock";
 import { isAsleep, isClosing, lightAt, skyColors } from "./daylight";
@@ -21,7 +21,7 @@ import {
 } from "./lights";
 import { clamp, SCENE } from "./math";
 import { advanceRiver, drawRiver, reflectSky } from "./river";
-import { startle } from "./roosts";
+import { isNear, startle } from "./roosts";
 import { discAt, drawMoon, drawSky, drawTint } from "./sky";
 import type { View } from "./sky";
 import { drawTrees } from "./trees";
@@ -71,9 +71,9 @@ export interface Riverfront {
 
 /** A pigeon on its feet, and where on the page */
 export interface Sitting {
-  /** Its place in PIGEONS */
-  bird: number;
   height: number;
+  /** One of the big ones close to us */
+  near: boolean;
   slot: number;
   /** Its feet */
   x: number;
@@ -85,12 +85,7 @@ const FRAME = 40;
 const MAX_ZOOM = 1.5;
 
 /** Everything in its order, from the sky to the rain in front. */
-const paint = (
-  c: Context,
-  world: World,
-  view: View,
-  perches: readonly (Perch | null)[]
-) => {
+const paint = (c: Context, world: World, view: View, perches: Perches) => {
   const { air, art, asleep, closed, light } = world;
   const disc = discAt(world, view);
   drawSky(c, world, disc);
@@ -196,7 +191,14 @@ const frameOf = (canvas: HTMLCanvasElement) => {
     top: -top / scale,
   };
 
-  return { left, scale, top, view };
+  return {
+    left,
+    scale,
+    top,
+    view,
+    /** From the scene's pixels to the page's */
+    zoom: canvas.clientWidth / (view.right - view.left),
+  };
 };
 
 /** What colours the clouds over a city */
@@ -229,7 +231,7 @@ export const startRiverfront = (
     /** An empty layer over the canvas, for the way between the cities */
     clouds: HTMLElement | null;
     /** Where on the page the near pigeons sit when the flowers don't show */
-    ledge: () => readonly (Perch | null)[];
+    ledge: () => Perches;
     /** Told of the pigeons to be caught each time one comes, goes or moves */
     onPigeons: (sitting: readonly Sitting[]) => void;
     onReady: () => void;
@@ -257,8 +259,8 @@ export const startRiverfront = (
   let request = 0;
   let nextPerson = Math.floor(Math.random() * 60);
   // The ledge as last measured, and the pigeons last told of
-  let shelf: readonly (Perch | null)[] = [];
-  let told = "";
+  let shelf: Perches = [];
+  let told = "[]";
 
   const nowIn = ({ city, moon, sunrise, sunset, weather }: Showing) => {
     const { tz } = CITIES[city];
@@ -305,37 +307,30 @@ export const startRiverfront = (
 
   /** Tells the page which pigeons sit where, if that changed */
   const tell = (
-    world: World,
-    view: View,
-    perches: readonly (Perch | null)[]
+    { asleep, birds, closed, flock }: World,
+    { view, zoom }: Pick<ReturnType<typeof frameOf>, "view" | "zoom">,
+    perches: Perches
   ) => {
-    const zoom = canvas.clientWidth / (view.right - view.left);
-    const { asleep, closed, flock } = world;
-    const open = !asleep && !closed && !voyage;
+    const out = !asleep && !closed && !voyage && birds.perched.length > 0;
 
-    const sitting = perches.flatMap((perch, slot) => {
-      const roost = flock.roosts[slot];
-
-      if (!open || !perch || roost?.away !== 0) {
-        return [];
-      }
-
-      const { height, x, y } = perch;
-
-      return x > view.left && x < view.right
+    const sitting = (out ? perches : []).flatMap((perch, slot) =>
+      perch &&
+      flock.roosts[slot]?.away === 0 &&
+      perch.x > view.left &&
+      perch.x < view.right
         ? [
             {
-              bird: roost.bird,
-              height: Math.round(height * zoom),
+              height: Math.round(perch.height * zoom),
+              near: isNear(slot),
               slot,
-              x: Math.round((x - view.left) * zoom),
-              y: Math.round((y - view.top) * zoom),
+              x: Math.round((perch.x - view.left) * zoom),
+              y: Math.round((perch.y - view.top) * zoom),
             },
           ]
-        : [];
-    });
+        : []
+    );
 
-    const news = sitting.map((bird) => Object.values(bird).join(",")).join(" ");
+    const news = JSON.stringify(sitting);
 
     if (news !== told) {
       told = news;
@@ -350,8 +345,7 @@ export const startRiverfront = (
       return;
     }
 
-    const { left, scale, top, view } = frameOf(canvas);
-    const zoom = canvas.clientWidth / (view.right - view.left);
+    const { left, scale, top, view, zoom } = frameOf(canvas);
 
     const perches = perchesIn(
       world.city,
@@ -369,7 +363,7 @@ export const startRiverfront = (
 
     c.setTransform(scale, 0, 0, scale, left, top);
     paint(c, world, view, perches);
-    tell(world, view, perches);
+    tell(world, { view, zoom }, perches);
   };
 
   /** The canvas on the page, for the clouds over it */
@@ -450,7 +444,10 @@ export const startRiverfront = (
 
   const openCity = (city: CityId) =>
     once(city, async () => {
-      const [art, birds] = await Promise.all([loadCity(city), loadBirds()]);
+      const [art, flight] = await Promise.all([
+        loadCity(city),
+        loadSheet("flight"),
+      ]);
 
       if (stopped) {
         return;
@@ -458,7 +455,7 @@ export const startRiverfront = (
 
       if (showing && !worlds.has(city)) {
         const { state } = nowIn({ ...showing, city });
-        const world = createWorld(city, art, birds, state);
+        const world = createWorld(city, art, { flight, perched: [] }, state);
 
         // Slow work, better done before the clouds open on it
         if (state.light.lamps) {
@@ -471,6 +468,16 @@ export const startRiverfront = (
       check();
       draw();
       onReady();
+    });
+
+  /** The pigeons on their feet: a big sheet, which nothing else waits for */
+  const openRoosts = (world: World) =>
+    once("pigeons", async () => {
+      world.birds.perched = await loadSheet("pigeons");
+
+      if (!stopped) {
+        draw();
+      }
     });
 
   const openStand = (world: World, day: number) =>
@@ -504,6 +511,10 @@ export const startRiverfront = (
 
     if (world.stand?.day !== day) {
       void openStand(world, day);
+    }
+
+    if (!world.closed && world.birds.perched.length === 0) {
+      void openRoosts(world);
     }
 
     if (still) {

@@ -6,6 +6,7 @@ import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import type { CityId } from "@/lib/cities";
 import { moonAngle } from "@/lib/festival-calendar/sky/sky";
 import { useCopy } from "@/lib/language";
+import type { Perch } from "@/lib/riverfront/birds";
 import { startRiverfront } from "@/lib/riverfront/scene";
 import type {
   Riverfront as Scene,
@@ -14,6 +15,7 @@ import type {
 } from "@/lib/riverfront/scene";
 import type { SkyPhase } from "@/lib/sky";
 import type { Weather } from "@/lib/weather";
+import { PHONE } from "@/lib/windows";
 
 const COPY = {
   en: { pigeon: "A pigeon", walk: "Send someone for a walk" },
@@ -55,16 +57,17 @@ const ledgeNow = () => {
   }
 
   // On a phone the chat's button is over the right-hand end
-  const [first, second] = dock.left < 40 ? [0.1, 0.34] : [0.07, 0.93];
+  const across = window.matchMedia(PHONE).matches ? [0.1, 0.34] : [0.07, 0.93];
 
-  return [
-    { faces: -1 as const, height: 46, x: first, y: dock.top + 1 },
-    { faces: 1 as const, height: 43, x: second, y: dock.top + 1 },
-  ].map((perch) => {
-    const x = dock.left + perch.x * dock.width;
+  return across.map((share, i): Perch | null => {
+    const height = i ? 43 : 46;
+    const x = dock.left + share * dock.width;
+    const y = dock.top + 1;
 
     // Only its feet would show under the window
-    return isCovered(x, perch.y - perch.height) ? null : { ...perch, x };
+    return isCovered(x, y - height)
+      ? null
+      : { faces: i ? 1 : -1, height, x, y };
   });
 };
 
@@ -165,7 +168,7 @@ export const Riverfront = ({
           <div className="riverfront__clouds" ref={clouds} />
         </div>
       </div>
-      {pigeons.map(({ height, slot, x, y }) => {
+      {pigeons.map(({ height, near, slot, x, y }) => {
         const size = Math.max(LEAST, height);
 
         return (
@@ -187,7 +190,7 @@ export const Riverfront = ({
               width: size,
             }}
             // The small ones are too many to step through one by one
-            tabIndex={size > LEAST ? 0 : -1}
+            tabIndex={near ? 0 : -1}
             type="button"
           />
         );

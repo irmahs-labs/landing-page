@@ -1,7 +1,7 @@
-import { flightFamily } from "@/lib/pigeons";
+import { PIGEONS } from "@/lib/pigeons";
 
 import { pick, SCENE, TAU } from "./math";
-import { advanceFlock, isNear } from "./roosts";
+import { advanceFlock, isNear, QUAY } from "./roosts";
 import type { View } from "./sky";
 import type { Context, World } from "./world";
 
@@ -90,6 +90,9 @@ export interface Perch {
   y: number;
 }
 
+/** One for each roost, or none where there is no room */
+export type Perches = readonly (Perch | null)[];
+
 /** One stirs for a moment now and then, so they don't look painted on */
 const STIR = 0.34;
 
@@ -110,7 +113,6 @@ const drawEscape = (
   const off = closed || roost.leaving;
   const side = x < SCENE.width / 2 ? -1 : 1;
   const near = isNear(slot);
-  const family = flightFamily(bird);
   const wing = pick(WINGBEAT, time * 17 + slot);
   const size = height * (near ? 1.52 : 2.1) * (1 - 0.42 * away);
   const distance = (side < 0 ? x : SCENE.width - x) + height + 28;
@@ -124,7 +126,7 @@ const drawEscape = (
   c.scale(off ? side : -side, 1);
   c.rotate((off ? -0.32 : 0.26) * (1 - away));
   c.drawImage(
-    pick(birds.flight, family * 3 + wing),
+    pick(birds.flight, pick(PIGEONS, bird).flight * 3 + wing),
     -size / 2,
     -size / 2,
     size,
@@ -135,8 +137,10 @@ const drawEscape = (
 
 const drawPigeon = (c: Context, world: World, slot: number, perch: Perch) => {
   const { away, bird } = pick(world.flock.roosts, slot);
+  const art = world.birds.perched[bird];
 
-  if (away === 1) {
+  // Gone, or its picture is still on its way
+  if (away === 1 || !art) {
     return;
   }
 
@@ -147,7 +151,6 @@ const drawPigeon = (c: Context, world: World, slot: number, perch: Perch) => {
   }
 
   const { faces, height, x, y } = perch;
-  const art = pick(world.birds.perched, bird);
   const width = (height * art.width) / art.height;
   const hop = hopAt(world.time, slot) * height * 0.08;
   c.save();
@@ -160,9 +163,6 @@ const drawPigeon = (c: Context, world: World, slot: number, perch: Perch) => {
   c.drawImage(art, -width * 0.32, -height - hop, width, height);
   c.restore();
 };
-
-/** Clear of the lamps and the benches, and far enough apart to tell which */
-const QUAY = [492, 520, 548, 1048, 1076, 1104];
 
 /** Feet among the flowers, not on the tips of the leaves with only water behind */
 const FLOWERS = {
@@ -183,8 +183,8 @@ const FLOWERS = {
 export const perchesIn = (
   city: World["city"],
   { left, right }: View,
-  ledge: readonly (Perch | null)[]
-): readonly (Perch | null)[] => {
+  ledge: Perches
+): Perches => {
   const flowers = FLOWERS[city];
 
   const inView = flowers.every(
@@ -206,7 +206,7 @@ export const perchesIn = (
 export const drawPigeons = (
   c: Context,
   world: World,
-  perches: readonly (Perch | null)[],
+  perches: Perches,
   where: "far" | "near"
 ) => {
   for (const [slot, perch] of perches.entries()) {
