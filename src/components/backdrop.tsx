@@ -13,7 +13,7 @@ const skyOf = (phase: SkyPhase | null) => {
 
 /**
  * What the glass frosts: a soft sky at the city's own hour, over a river.
- * A stand-in until the painted riverfront takes its place.
+ * On the desktop, the painted riverfront covers it once it has loaded.
  */
 export const Backdrop = ({
   phase,

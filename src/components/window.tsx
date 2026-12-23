@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 
 import { useCopy } from "@/lib/language";
@@ -9,10 +9,12 @@ import { PHONE } from "@/lib/windows";
 const COPY = {
   en: {
     close: (name: string) => `Close ${name}`,
+    enlarge: (name: string) => `Enlarge ${name}`,
     minimise: (name: string) => `Minimise ${name}`,
   },
   fr: {
     close: (name: string) => `Fermer ${name}`,
+    enlarge: (name: string) => `Agrandir ${name}`,
     minimise: (name: string) => `Réduire ${name}`,
   },
 };
@@ -22,6 +24,7 @@ export interface WindowFrame {
   desktop: boolean;
   onHide: () => void;
   phone: boolean;
+  tablet: boolean;
 }
 
 interface WindowProps {
@@ -43,10 +46,11 @@ const clamp = (v: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, v));
 
 /**
- * A pane of frosted glass: a title bar with its name on the left and two
+ * A pane of frosted glass: a title bar with its name on the left and three
  * buttons on the right, over its body. On bigger screens it can be dragged by
- * its title bar. The yellow button puts it away where it stands, the red one
- * also sends it back to its place.
+ * its title bar. The green button makes it bigger, or its own size again; the
+ * yellow one puts it away as it stands; the red one also sends it back to its
+ * place and size.
  */
 export const Window = ({
   children,
@@ -60,6 +64,7 @@ export const Window = ({
   const ref = useRef<HTMLElement>(null);
   // How far the window has been dragged from its place in the layout
   const offset = useRef({ x: 0, y: 0 });
+  const [big, setBig] = useState(false);
 
   // A native listener, so pressing anywhere in the window counts, its
   // resize corner included
@@ -81,20 +86,22 @@ export const Window = ({
   }, []);
 
   // A window just opened comes to the front
-  const open = Boolean(frame?.desktop);
+  const onDesktop = Boolean(frame?.desktop);
+  const onTablet = Boolean(frame?.tablet);
 
   useEffect(() => {
-    if (open && ref.current) {
+    if ((onDesktop || onTablet) && ref.current) {
       topLayer += 1;
       ref.current.style.zIndex = String(topLayer);
     }
-  }, [open]);
+  }, [onDesktop, onTablet]);
 
   const hide = () => frame?.onHide();
 
   const close = () => {
     offset.current = { x: 0, y: 0 };
     ref.current?.style.removeProperty("translate");
+    setBig(false);
     hide();
   };
 
@@ -164,8 +171,10 @@ export const Window = ({
     <section
       aria-label={label}
       className={className ? `window ${className}` : "window"}
+      data-big={big || undefined}
       data-desktop={frame ? frame.desktop : undefined}
       data-phone={frame ? frame.phone : undefined}
+      data-tablet={frame ? frame.tablet : undefined}
       ref={ref}
     >
       <div className="titlebar" onPointerDown={startDrag}>
@@ -174,6 +183,13 @@ export const Window = ({
           {meta && <span className="titlebar-meta">{meta}</span>}
           {frame ? (
             <span className="win-buttons">
+              <button
+                aria-label={t.enlarge(label)}
+                aria-pressed={big}
+                className="win-button win-button--grow"
+                onClick={() => setBig((was) => !was)}
+                type="button"
+              />
               <button
                 aria-label={t.minimise(label)}
                 className="win-button win-button--hide"

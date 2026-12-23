@@ -17,6 +17,8 @@ export interface AppLink {
   deploys?: DeploySource;
   /** What it does, in each of the site's languages */
   desc: Record<Language, string>;
+  /** Its folder in the projects window: a colour and a logo of its own */
+  folder?: string;
   href: string;
   /**
    * Only its admins get in. It still has a tile, but the chat bot never
@@ -37,7 +39,7 @@ export interface AppLink {
  */
 const hosted = (
   slug: string,
-  app: Pick<AppLink, "desc" | "icon" | "name">,
+  app: Pick<AppLink, "desc" | "folder" | "icon" | "name">,
   subdomain = slug
 ): AppLink => ({
   ...app,
@@ -94,6 +96,7 @@ export const APPS: readonly AppLink[] = [
       en: "Meal ideas from what's in the pantry.",
       fr: "Des idées de repas avec ce qu’il y a dans le placard.",
     },
+    folder: "/folders/pantry-spinner.webp",
     // The app's own logo: a little slot machine, its lever on the right
     icon: "M5 4 H15 A2 2 0 0 1 17 6 V18 A2 2 0 0 1 15 20 H5 A2 2 0 0 1 3 18 V6 A2 2 0 0 1 5 4 Z M5.5 9 H14.5 V14 H5.5 Z M8.5 9 V14 M11.5 9 V14 M7 6.5 H13 M7 17 H13 M17 13 H20 V7 M20 3 A1.5 1.5 0 1 0 20 6 A1.5 1.5 0 1 0 20 3 Z",
     name: "What's in my pantry?",
@@ -103,6 +106,7 @@ export const APPS: readonly AppLink[] = [
       en: "Valorant tournament standings and stats.",
       fr: "Classements et statistiques de tournois Valorant.",
     },
+    folder: "/folders/tournament-leaderboard.webp",
     // The app's own logo: a chevron climbing inside a hexagon
     icon: "M12 2 L21 7 V17 L12 22 L3 17 V7 Z M8 14.5 L12 10.5 L16 14.5",
     name: "Tournament Leaderboard",
@@ -113,6 +117,7 @@ export const APPS: readonly AppLink[] = [
       en: "Selected projects.",
       fr: "Une sélection de projets.",
     },
+    folder: "/folders/portfolio.webp",
     href: "https://irmahs.github.io/Portfolio/",
     icon: "M4 5 A2 2 0 0 1 6 3 H20 V19 H6 A2 2 0 0 0 4 21 Z M4 19 A2 2 0 0 1 6 17 H20",
     name: "Portfolio",
@@ -126,6 +131,7 @@ export const APPS: readonly AppLink[] = [
       en: "A private story.",
       fr: "Une histoire privée.",
     },
+    folder: "/folders/alma.webp",
     href: "https://alma-housila.irmahs.dev",
     // The app's own logo: our story as a book, with a heart on the cover
     icon: "M6 3 H18 A1 1 0 0 1 19 4 V21 H7 A2 2 0 0 1 5 19 V4 A1 1 0 0 1 6 3 Z M5 19 A2 2 0 0 1 7 17 H19 M12 13.5 L9.2 10.7 A1.9 1.9 0 0 1 12 8.2 A1.9 1.9 0 0 1 14.8 10.7 Z",

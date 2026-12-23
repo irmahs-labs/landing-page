@@ -80,7 +80,6 @@ export const Shortcuts = ({ onToggle, open }: LauncherProps) => {
     { icon: ICONS.projects, id: "projects", name: t.projects },
     { icon: ICONS.socials, id: "socials", name: t.socials },
     { icon: ICONS.music, id: "music", name: t.music },
-    { icon: ICONS.ask, id: "chat", name: t.ask },
   ] as const;
 
   return (
@@ -99,6 +98,26 @@ export const Shortcuts = ({ onToggle, open }: LauncherProps) => {
         </button>
       ))}
     </nav>
+  );
+};
+
+/** The round button floating in the corner, which opens the chat over it */
+export const ChatButton = ({ onToggle, open }: LauncherProps) => {
+  const t = useCopy(COPY);
+
+  return (
+    <button
+      aria-expanded={open.includes("chat")}
+      className="chat-button"
+      data-opens="chat"
+      onClick={() => onToggle("chat")}
+      type="button"
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <path d={ICONS.ask} />
+      </svg>
+      <span className="chat-button__name">{t.ask}</span>
+    </button>
   );
 };
 

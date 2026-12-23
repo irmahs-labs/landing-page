@@ -35,7 +35,7 @@ describe("LanguageToggle", () => {
       </>
     );
     fireEvent.click(screen.getByRole("button", { name: "FR, Français" }));
-    expect(screen.getByText("Développeuse fullstack")).toBeDefined();
+    expect(screen.getByText("Ingénieure logiciel créative")).toBeDefined();
     expect(
       screen
         .getByRole("link", { name: "Télécharger mon CV" })

@@ -25,6 +25,18 @@ export type PhaseName =
   | "Last Quarter"
   | "Waning Crescent";
 
+/** Each phase as an emoji, as the Moon looks from the north */
+export const PHASE_EMOJI: Record<PhaseName, string> = {
+  "First Quarter": "🌓",
+  "Full Moon": "🌕",
+  "Last Quarter": "🌗",
+  "New Moon": "🌑",
+  "Waning Crescent": "🌘",
+  "Waning Gibbous": "🌖",
+  "Waxing Crescent": "🌒",
+  "Waxing Gibbous": "🌔",
+};
+
 /** SearchMoonQuarter's quarters, 0–3, by name. */
 const QUARTERS: readonly PhaseName[] = [
   "New Moon",

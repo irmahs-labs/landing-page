@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 
 import { useNow } from "@/hooks/use-now";
 import { useNowPlaying } from "@/hooks/use-now-playing";
-import { usePhone } from "@/hooks/use-phone";
 import { usePresence } from "@/hooks/use-presence";
+import { useScreen } from "@/hooks/use-screen";
 import { useStoredChoice } from "@/hooks/use-stored-choice";
 import { CITIES, CITY_IDS, DEFAULT_CITY } from "@/lib/cities";
 import type { CityId } from "@/lib/cities";
@@ -22,10 +22,11 @@ import { CityToggle } from "./city-toggle";
 import { ClockWindow } from "./clock-window";
 import { Footer } from "./footer";
 import { Header } from "./header";
-import { Dock, Shortcuts } from "./launcher";
+import { ChatButton, Dock, Shortcuts } from "./launcher";
 import { Player } from "./player";
 import { ProfileWindow } from "./profile-window";
 import { ProjectsWindow } from "./projects-window";
+import { Riverfront } from "./riverfront";
 import { SocialsWindow } from "./socials-window";
 import type { WindowFrame } from "./window";
 
@@ -70,16 +71,16 @@ const useWeather = (cityId: CityId) => {
 export const Landing = () => {
   const now = useNow();
   const online = usePresence();
-  const phone = usePhone();
+  const screen = useScreen();
   const [cityId, saveCity] = useStoredChoice("city", CITY_IDS, DEFAULT_CITY);
   const weather = useWeather(cityId);
   const [windows, setWindows] = useState(AT_FIRST);
-  const open = phone ? windows.phone : windows.desktop;
+  const open = windows[screen];
   const nowPlaying = useNowPlaying(open.includes("music"));
   const phase = now ? skyPhase(CITIES[cityId], now) : null;
 
   const toggle = (id: WindowId) =>
-    setWindows((was) => toggleWindow(was, id, phone));
+    setWindows((was) => toggleWindow(was, id, screen));
 
   const frame = (id: WindowId): WindowFrame => ({
     desktop: windows.desktop.includes(id),
@@ -91,16 +92,19 @@ export const Landing = () => {
         ?.focus({ preventScroll: true });
     },
     phone: windows.phone.includes(id),
+    tablet: windows.tablet.includes(id),
   });
 
   return (
     <>
       <Backdrop phase={phase} rainy={Boolean(weather?.rainy)} />
+      <Riverfront cityId={cityId} now={now} phase={phase} weather={weather} />
       <div className="os">
         <Header online={online}>
           <CityToggle current={cityId} onPick={saveCity} />
         </Header>
         <main className="desktop">
+          <Shortcuts onToggle={toggle} open={open} />
           <ClockWindow
             cityId={cityId}
             frame={frame("weather")}
@@ -108,7 +112,6 @@ export const Landing = () => {
             phase={phase}
             weather={weather}
           />
-          <Shortcuts onToggle={toggle} open={open} />
           <ProfileWindow frame={frame("profile")} />
           <Player frame={frame("music")} now={now} nowPlaying={nowPlaying} />
           <ProjectsWindow frame={frame("projects")} />
@@ -117,6 +120,7 @@ export const Landing = () => {
           <ChatWindow frame={frame("chat")} />
         </main>
         <div className="bottom">
+          <ChatButton onToggle={toggle} open={open} />
           <Dock
             onToggle={toggle}
             open={open}

@@ -1,11 +1,11 @@
 import type { CityId } from "@/lib/cities";
 import { useCopy } from "@/lib/language";
 
-import { LotusIcon, ParisIcon } from "./icons";
+import { RumdoulIcon, ParisIcon } from "./icons";
 
 const OPTIONS = [
   { icon: <ParisIcon />, id: "paris", label: "Paris" },
-  { icon: <LotusIcon size={24} />, id: "phnom-penh", label: "Phnom Penh" },
+  { icon: <RumdoulIcon size={24} />, id: "phnom-penh", label: "Phnom Penh" },
 ] as const;
 
 const COPY = { en: { label: "City" }, fr: { label: "Ville" } };

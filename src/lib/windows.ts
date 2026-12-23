@@ -1,4 +1,4 @@
-/** The windows of the desktop, each opened from a shortcut or the dock */
+/** The windows of the desktop, each opened from a shortcut, the dock or the chat button */
 export const WINDOW_IDS = [
   "profile",
   "weather",
@@ -14,23 +14,36 @@ export type WindowId = (typeof WINDOW_IDS)[number];
 /** Narrower than this, the page is a phone: one window at a time */
 export const PHONE = "(max-width: 759px)";
 
+/** Wide enough for three columns of windows, none over another */
+export const ROOMY = "(min-width: 1200px)";
+
+export type Screen = "desktop" | "phone" | "tablet";
+
 /**
- * What is open, on a desktop and on a phone. Both are kept, and the
+ * What is open on each kind of screen. All three are kept, and the
  * stylesheet shows the one the screen calls for, so the server can draw the
  * page without knowing which it is.
  */
-export interface OpenWindows {
-  desktop: readonly WindowId[];
-  phone: readonly WindowId[];
-}
+export type OpenWindows = Record<Screen, readonly WindowId[]>;
 
 export const AT_FIRST: OpenWindows = {
-  desktop: ["profile", "weather", "music"],
+  desktop: ["profile", "weather", "music", "calendar"],
   phone: ["weather", "profile"],
+  tablet: ["profile", "weather", "music"],
 };
 
 const without = (open: readonly WindowId[], id: WindowId) =>
   open.filter((other) => other !== id);
+
+/** The windows open on a screen once `id` is added */
+const withWindow = (
+  open: readonly WindowId[],
+  id: WindowId,
+  screen: Screen
+): readonly WindowId[] =>
+  screen === "phone" && id !== "weather"
+    ? [...open.filter((other) => other === "weather"), id]
+    : [...open, id];
 
 /**
  * Opens a window, or closes it if it was open. On a phone the weather is a
@@ -39,26 +52,14 @@ const without = (open: readonly WindowId[], id: WindowId) =>
 export const toggleWindow = (
   open: OpenWindows,
   id: WindowId,
-  phone: boolean
+  screen: Screen
 ): OpenWindows => {
-  if (!phone) {
-    return {
-      ...open,
-      desktop: open.desktop.includes(id)
-        ? without(open.desktop, id)
-        : [...open.desktop, id],
-    };
-  }
-
-  if (open.phone.includes(id)) {
-    return { ...open, phone: without(open.phone, id) };
-  }
+  const here = open[screen];
 
   return {
     ...open,
-    phone:
-      id === "weather"
-        ? [...open.phone, id]
-        : [...open.phone.filter((other) => other === "weather"), id],
+    [screen]: here.includes(id)
+      ? without(here, id)
+      : withWindow(here, id, screen),
   };
 };

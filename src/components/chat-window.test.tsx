@@ -5,7 +5,9 @@ import { ChatWindow } from "./chat-window";
 
 const open = () => {
   render(
-    <ChatWindow frame={{ desktop: true, onHide: vi.fn(), phone: false }} />
+    <ChatWindow
+      frame={{ desktop: true, onHide: vi.fn(), phone: false, tablet: true }}
+    />
   );
 };
 

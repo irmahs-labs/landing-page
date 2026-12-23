@@ -43,7 +43,7 @@ interface ClockWindowProps {
   weather: Weather | undefined;
 }
 
-/** The time and date in the city on one side, its weather on the other */
+/** The city, its date and time on one side, its weather on the other */
 export const ClockWindow = ({
   cityId,
   frame,
@@ -64,16 +64,7 @@ export const ClockWindow = ({
     >
       <div className="clock">
         <div className="clock__side">
-          <span className="clock__time">
-            {now
-              ? formatIn(
-                  language,
-                  tz,
-                  { hour: "2-digit", hour12: false, minute: "2-digit" },
-                  now
-                )
-              : "--:--"}
-          </span>
+          <span className="clock__place">{NAMES[cityId]}</span>
           <span className="clock__date">
             {now
               ? formatIn(
@@ -84,7 +75,16 @@ export const ClockWindow = ({
                 )
               : " "}
           </span>
-          <span className="clock__place">{NAMES[cityId]}</span>
+          <span className="clock__time">
+            {now
+              ? formatIn(
+                  language,
+                  tz,
+                  { hour: "2-digit", hour12: false, minute: "2-digit" },
+                  now
+                )
+              : "--:--"}
+          </span>
         </div>
         <div className="clock__side">
           <WeatherIcon

@@ -34,7 +34,19 @@ export const ProjectsWindow = ({ frame }: { frame?: WindowFrame }) => {
               target="_blank"
               title={app.desc[language]}
             >
-              <Glyph d={app.icon} />
+              {app.folder ? (
+                // Already small: next/image would only add a trip to the server
+                // oxlint-disable-next-line nextjs/no-img-element
+                <img
+                  alt=""
+                  className="project__folder"
+                  height={64}
+                  src={app.folder}
+                  width={64}
+                />
+              ) : (
+                <Glyph d={app.icon} />
+              )}
               {app.name}
               <span className="sr-only"> {t.newTab}</span>
             </a>

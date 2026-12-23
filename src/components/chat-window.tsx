@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 
-import { usePhone } from "@/hooks/use-phone";
+import { useScreen } from "@/hooks/use-screen";
 import { MAX_HISTORY, MAX_MESSAGE_LENGTH } from "@/lib/chat";
 import type { ChatMessage } from "@/lib/chat";
 import { useCopy } from "@/lib/language";
@@ -88,8 +88,8 @@ const ask = async (messages: readonly ChatMessage[]): Promise<Answer> => {
  */
 export const ChatWindow = ({ frame }: { frame?: WindowFrame }) => {
   const t = useCopy(COPY);
-  const phone = usePhone();
-  const open = Boolean(phone ? frame?.phone : frame?.desktop);
+  const screen = useScreen();
+  const open = Boolean(frame?.[screen]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState(false);
