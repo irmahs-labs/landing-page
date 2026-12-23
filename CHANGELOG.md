@@ -10,6 +10,7 @@ Every change to irmahs.dev, newest first, one entry per pull request. The releas
   - **Ask about me** is a round button in the corner. The icons are Irma's own, made for the web by `scripts/irmaos-icons.mjs`, and the scene's pictures by `scripts/riverfront-art.mjs`.
   - **Gone, for now:** the walking Tokkae, Coq and the playmate switch, the patch notes, and the light and dark switch. The code of all but the last is kept.
   - The link preview, `llms.txt`, the README and what the chat bot knows of the page describe the new one.
+- **#116 Two eves and a birthday in the calendar:** Christmas Eve shows with the Christian and the commercial holidays, like Christmas, New Year's Eve with the cultural traditions, and Irma's birthday, on 2 January, with the commercial holidays.
 
 ## 22 December 2026
 

@@ -88,6 +88,9 @@ describe("the festivals' days", () => {
     ["valentines-day", 2027, "2027-02-14"],
     ["st-patricks-day", 2027, "2027-03-17"],
     ["halloween", 2026, "2026-10-31"],
+    ["christmas-eve", 2026, "2026-12-24"],
+    ["new-years-eve", 2026, "2026-12-31"],
+    ["irmas-birthday", 2027, "2027-01-02"],
     ["mothers-day", 2026, "2026-05-31"],
     // The last Sunday of May was Pentecost
     ["mothers-day", 2023, "2023-06-04"],
@@ -167,10 +170,10 @@ describe("the festivals' days", () => {
 
 const groups = (...ids: GroupId[]) => new Set(ids);
 
-/** Christmas 2026, as those calendars show it. */
+/** Christmas 2026 and its eve, as those calendars show them. */
 const christmas = (...ids: GroupId[]) =>
-  occasionsIn(2026, 12, groups(...ids)).filter(
-    ({ festival }) => festival.id === "christmas"
+  occasionsIn(2026, 12, groups(...ids)).flatMap(({ festival }) =>
+    ["christmas-eve", "christmas"].includes(festival.id) ? [festival.id] : []
   );
 
 describe("occasionsIn", () => {
@@ -187,11 +190,13 @@ describe("occasionsIn", () => {
     ]);
   });
 
-  it("shows Christmas with the Christian and the commercial calendars, once", () => {
-    expect(christmas("christian")).toHaveLength(1);
-    expect(christmas("commercial")).toHaveLength(1);
-    expect(christmas("christian", "commercial")).toHaveLength(1);
-    expect(christmas("jewish")).toHaveLength(0);
+  it("shows Christmas and its eve with the Christian and the commercial calendars, once", () => {
+    const both = ["christmas-eve", "christmas"];
+
+    expect(christmas("christian")).toEqual(both);
+    expect(christmas("commercial")).toEqual(both);
+    expect(christmas("christian", "commercial")).toEqual(both);
+    expect(christmas("jewish")).toEqual([]);
   });
 
   it("keeps a festival that began the month before", () => {
