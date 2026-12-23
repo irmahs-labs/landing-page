@@ -1341,6 +1341,19 @@ export const FESTIVALS: readonly Festival[] = [
   {
     alsoIn: "commercial",
     about: words(
+      "The night before Christmas: a long family dinner, midnight mass, and biscuits left out for Santa.",
+      "La veille de Noël : un long dîner en famille, la messe de minuit et des biscuits pour le père Noël."
+    ),
+    countries: [],
+    emoji: "🎅",
+    group: "christian",
+    id: "christmas-eve",
+    name: words("Christmas Eve", "Réveillon de Noël"),
+    spans: fixed(12, 24),
+  },
+  {
+    alsoIn: "commercial",
+    about: words(
       "The birth of Jesus: midnight mass, a tree, presents and a feast.",
       "La naissance de Jésus : messe de minuit, sapin, cadeaux et réveillon."
     ),
@@ -1440,6 +1453,18 @@ export const FESTIVALS: readonly Festival[] = [
   },
 
   // Popular and commercial
+  {
+    about: words(
+      "The last night of the year: friends, a countdown to midnight and fireworks.",
+      "La dernière nuit de l’année : des amis, un compte à rebours jusqu’à minuit et des feux d’artifice."
+    ),
+    countries: [],
+    emoji: "🎆",
+    group: "cultural",
+    id: "new-years-eve",
+    name: words("New Year’s Eve", "Réveillon du Nouvel An"),
+    spans: fixed(12, 31),
+  },
   {
     about: words(
       "The first day of the year: resolutions, wishes and a late morning after the fireworks.",
@@ -1591,6 +1616,18 @@ export const FESTIVALS: readonly Festival[] = [
     id: "boxing-day",
     name: words("Boxing Day", "Boxing Day"),
     spans: fixed(12, 26),
+  },
+  {
+    about: words(
+      "The biggest commercial holiday of the year, according to Irma: cake, candles and presents.",
+      "La plus grande fête commerciale de l’année, selon Irma : gâteau, bougies et cadeaux."
+    ),
+    countries: [],
+    emoji: "🎂",
+    group: "commercial",
+    id: "irmas-birthday",
+    name: words("Irma’s birthday", "Anniversaire d’Irma"),
+    spans: fixed(1, 2),
   },
 
   // Latin American

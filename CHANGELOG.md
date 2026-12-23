@@ -2,6 +2,10 @@
 
 Every change to irmahs.dev, newest first, one entry per pull request. The release notes Tokkae announces on the page live in [`src/lib/changelog.ts`](src/lib/changelog.ts).
 
+## 23 December 2026
+
+- **#116 Two eves and a birthday in the calendar:** Christmas Eve shows with the Christian and the commercial holidays, like Christmas, New Year's Eve with the cultural traditions, and Irma's birthday, on 2 January, with the commercial holidays.
+
 ## 22 December 2026
 
 - **#113 Festival calendars by religion, region and occasion:** the calendars to pick mixed regions with religions. A festival now goes to its religion if it has one (Buddhist, Christian, Hindu, Islamic, Jewish, Orthodox Christian, Sikh, Taoist, and atheist & humanist), else to its region (Africa, Asia, Latin America), else to cultural traditions, or to commercial holidays once it is mostly for the shops; Christmas and the Ghost Festival show in two (`alsoIn` in `src/lib/festival-calendar/festivals.ts`). New days: four Sikh festivals, five Taoist, three humanist, Orthodox Good Friday and Pentecost, New Year's Day, St. Patrick's Day, Valentine's Day, Halloween, both Thanksgivings, Singles' Day, Black Friday, Cyber Monday, Boxing Day, and Mother's, Father's, Grandma's and Grandpa's Days on their French dates, marked with an asterisk. No emoji is a flag any more, as some browsers show those as letters. A saved pick of an old calendar becomes the new ones its festivals are in (`BEFORE` in `groups.ts`). Tokkae announces it ("more to celebrate in the calendar").
