@@ -135,7 +135,7 @@ export const TokkaeStage = ({
   if (look === "flat") {
     return (
       <div className="cover stage" style={style}>
-        <TokkaeEmote anim={mood.anim} playing={playing} />
+        <TokkaeEmote key={mood.id} mood={mood.id} playing={playing} />
       </div>
     );
   }

@@ -47,7 +47,7 @@ There are two:
 
 - [Next.js 16](https://nextjs.org) (App Router) with React 19 and strict TypeScript. This version of Next.js is newer than most AI assistants know: read the guides in `node_modules/next/dist/docs/` before changing framework code.
 - Plain CSS in [`src/app/globals.css`](src/app/globals.css), with the glass, the colours and the sizes as CSS custom properties. The riverfront is Canvas 2D, with no library.
-- [three.js](https://threejs.org) for the 3D Tokkae ([`src/lib/tokkae-3d`](src/lib/tokkae-3d)), made of code alone, with no model file. It is fetched only once the music window is open and quiet; a browser without WebGL 2 gets the pixel Tokkae.
+- [three.js](https://threejs.org) for the 3D Tokkae ([`src/lib/tokkae-3d`](src/lib/tokkae-3d)), made of code alone, with no model file. It is fetched only once the music window is open and quiet; a browser without WebGL 2 gets her in pixels, in the same five moods ([`src/lib/pixel-songs.ts`](src/lib/pixel-songs.ts)).
 - [Ultracite](https://www.ultracite.ai) (oxlint, oxfmt and the anti-slop rules) for linting and formatting.
 - Docker for deployment, behind Caddy from [irmahs-labs/proxy](https://github.com/irmahs-labs/proxy).
 
@@ -112,7 +112,7 @@ The tests sit next to what they test, as `*.test.ts` and `*.test.tsx` under `src
 
 - **Data:** every app links over https and has a screenshot in `public/`, and the changelog is dated and in order.
 - **Pure logic:** the sky maths, weather codes, Spotify's answers and its ten-second cache, the now-playing route and its fallback, the chat route (what it sends OpenRouter, malformed questions, the rate limit and its fallback), the CV routes (who may replace it, other sites' pages, PDFs only, the size limit, and the built-in fallback), and the sign-in link.
-- **The 3D Tokkae:** her poses in each mood, her scenes, which stand still while time does, and the confetti.
+- **The singing Tokkae:** in 3D, her poses in each mood, her scenes, which stand still while time does, and the confetti; in pixels, the story each mood tells.
 - **Tokkae and Coq:** their frames, how Tokkae reacts and how often it plays each game, and how Coq moves, faces and picks its animation.
 - **The riverfront:** its light through the day, who is out in which weather, and the clouds between the cities.
 - **The pigeons:** how rare each one is, never two alike at once, two catches a day, and what is kept in the browser.
