@@ -972,64 +972,41 @@ export const ANIMS: Record<Anim, number[]> = {
   wave: animIds(ANIM_SPECS.wave),
 };
 
+interface Song {
+  anim: Anim;
+  /** The colour of its cover */
+  cover: string;
+  /** How it sings, in both languages */
+  mood: Record<Language, string>;
+}
+
+const titled = (anim: Anim, cover: string, en: string, fr: string): Song => ({
+  anim,
+  cover,
+  mood: { en, fr },
+});
+
 /**
  * Tokkae's songs for the music window while Spotify is quiet, in the order
- * previous and next step through them, each with how it sings, in English
- * and in French, and the colour of its cover.
+ * previous and next step through them.
  */
 export const SONGS = [
-  { anim: "sing", cover: "#f7f8de", mood: { en: "for you", fr: "pour vous" } },
-  {
-    anim: "singJoy",
-    cover: "#fdf3c4",
-    mood: { en: "with joy", fr: "avec joie" },
-  },
-  {
-    anim: "singHappiness",
-    cover: "#e0f1f2",
-    mood: { en: "happily", fr: "joyeusement" },
-  },
-  {
-    anim: "singLove",
-    cover: "#fbe3e0",
-    mood: { en: "with love", fr: "avec amour" },
-  },
-  {
-    anim: "singHeartbreak",
-    cover: "#ece4ea",
-    mood: { en: "heartbroken", fr: "le cœur brisé" },
-  },
-  {
-    anim: "singAnger",
-    cover: "#ddd9d3",
-    mood: { en: "angrily", fr: "en colère" },
-  },
-  {
-    anim: "singRage",
-    cover: "#f7d3c0",
-    mood: { en: "in a rage", fr: "avec rage" },
-  },
-  {
-    anim: "singDepression",
-    cover: "#c9d1d6",
-    mood: { en: "under dark clouds", fr: "sous les nuages noirs" },
-  },
-  {
-    anim: "singSadness",
-    cover: "#dbe6ef",
-    mood: { en: "through tears", fr: "en pleurant" },
-  },
-  {
-    anim: "singPeaceful",
-    cover: "#e4f0d6",
-    mood: { en: "peacefully", fr: "paisiblement" },
-  },
-] as const satisfies readonly {
-  anim: Anim;
-  /** The cover behind it */
-  cover: string;
-  mood: Record<Language, string>;
-}[];
+  titled("sing", "#f7f8de", "for you", "pour vous"),
+  titled("singJoy", "#fdf3c4", "with joy", "avec joie"),
+  titled("singHappiness", "#e0f1f2", "happily", "joyeusement"),
+  titled("singLove", "#fbe3e0", "with love", "avec amour"),
+  titled("singHeartbreak", "#ece4ea", "heartbroken", "le cœur brisé"),
+  titled("singAnger", "#ddd9d3", "angrily", "en colère"),
+  titled("singRage", "#f7d3c0", "in a rage", "avec rage"),
+  titled(
+    "singDepression",
+    "#c9d1d6",
+    "under dark clouds",
+    "sous les nuages noirs"
+  ),
+  titled("singSadness", "#dbe6ef", "through tears", "en pleurant"),
+  titled("singPeaceful", "#e4f0d6", "peacefully", "paisiblement"),
+] as const;
 
 const isPaletteKey = (ch: string): ch is keyof typeof PALETTE =>
   Object.hasOwn(PALETTE, ch);
