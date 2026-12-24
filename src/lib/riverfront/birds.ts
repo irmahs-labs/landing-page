@@ -1,8 +1,10 @@
 import { PIGEONS } from "@/lib/pigeons";
 
+import { contextOf } from "./art";
 import { pick, SCENE, TAU } from "./math";
 import { advanceFlock, isNear, QUAY } from "./roosts";
 import type { View } from "./sky";
+import { LAMP_STRIP } from "./world";
 import type { Context, World } from "./world";
 
 /** How each passing flock flies, as places behind the leader */
@@ -214,4 +216,17 @@ export const drawPigeons = (
       drawPigeon(c, world, slot, perch);
     }
   }
+};
+
+/**
+ * The big ones hide the reflections behind them, as boats do: those are drawn
+ * last, and would shine through.
+ */
+export const shadeReflections = (world: World, perches: Perches) => {
+  const c = contextOf(world.lamps);
+  c.save();
+  c.translate(0, -LAMP_STRIP.top);
+  c.globalCompositeOperation = "destination-out";
+  drawPigeons(c, world, perches, "near");
+  c.restore();
 };

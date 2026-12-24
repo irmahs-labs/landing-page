@@ -118,7 +118,7 @@ describe("CatchCard", () => {
     expect(onDone).toHaveBeenCalledOnce();
   });
 
-  it("adds one to the count of a pigeon caught before", () => {
+  it("says only +1 for a pigeon caught before", () => {
     const [pigeon = null] = PIGEONS;
 
     const { rerender } = render(
@@ -138,9 +138,8 @@ describe("CatchCard", () => {
       />
     );
     expect(screen.getByText("+1")).toBeTruthy();
-    expect(screen.getByText("×4")).toBeTruthy();
-    // The number it had, which only shows until then
-    expect(screen.getByText("×3").getAttribute("aria-hidden")).toBe("true");
+    expect(screen.queryByText("New!")).toBeNull();
+    expect(screen.queryByText(/×/u)).toBeNull();
   });
 
   it("says when one got away, without saying which it was", () => {

@@ -4,7 +4,13 @@ import type { Weather } from "@/lib/weather";
 
 import { airOf } from "./air";
 import { loadCity, loadSheet, loadVendor } from "./art";
-import { advanceBirds, drawFlyingFlock, drawPigeons, perchesIn } from "./birds";
+import {
+  advanceBirds,
+  drawFlyingFlock,
+  drawPigeons,
+  perchesIn,
+  shadeReflections,
+} from "./birds";
 import type { Perches } from "./birds";
 import { advanceBoats, drawBoats } from "./boats";
 import { hourIn, weekdayIn } from "./clock";
@@ -144,6 +150,11 @@ const paint = (c: Context, world: World, view: View, perches: Perches) => {
     drawStreetLamps(c, world);
     lightStand(c, world);
     c.restore();
+
+    if (!asleep) {
+      shadeReflections(world, perches);
+    }
+
     drawLampStrip(c, world);
   }
 
