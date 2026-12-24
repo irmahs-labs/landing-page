@@ -1913,13 +1913,23 @@ button.stage {
 }
 /* Tokkae on her stage: over her song and the controls, side by side */
 :is(.is-idle, .is-waiting) > .window-body > .player-body {
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
+}
+.is-idle .controls {
+  gap: 12px;
+}
+/* On two lines where there isn't the room, never cut */
+.is-idle .track-title {
+  line-height: 1.2;
+  text-wrap: balance;
+  white-space: normal;
 }
 :is(.is-idle, .is-waiting) .cover {
   grid-column: span 2;
   grid-row: auto;
-  height: 196px;
+  /* Lower on a short screen, to end above the dock */
+  height: clamp(120px, 100dvh - var(--under-stage, 548px), 196px);
   aspect-ratio: auto;
 }
 .player-body .eq {
@@ -3084,6 +3094,7 @@ button.cal-day[aria-pressed="true"] {
   }
   .player-window:is(.is-idle, .is-waiting) {
     --tall: 318px;
+    --under-stage: 420px;
   }
   .socials-window {
     --tall: 210px;
