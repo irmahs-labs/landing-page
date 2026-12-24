@@ -19,8 +19,10 @@ describe("the calendars", () => {
     }
   });
 
-  it("starts with none, and reads back what was added", () => {
-    expect(calendarsFrom(null)).toEqual([]);
+  it("starts with those for everyone, and reads back what was picked", () => {
+    expect(calendarsFrom(null)).toEqual(["cultural", "commercial"]);
+    // Every one taken off, which isn't the same as never having picked
+    expect(calendarsFrom("[]")).toEqual([]);
     // "moon" was a pick before it was always on
     expect(calendarsFrom(JSON.stringify(["moon", "islamic"]))).toEqual([
       "islamic",

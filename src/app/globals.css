@@ -404,6 +404,25 @@ fieldset {
 .desktop > .window {
   position: absolute;
 }
+/* A window grows out of what opens it, the dock under it or a folder at the
+   top, and goes back the same way */
+@media (prefers-reduced-motion: no-preference) {
+  .desktop > .window {
+    transform-origin: 50% 100%;
+    transition:
+      opacity 0.26s var(--ease),
+      scale 0.26s var(--ease),
+      display 0.26s allow-discrete;
+    @starting-style {
+      opacity: 0;
+      scale: 0.93;
+    }
+  }
+  .desktop
+    > :is(.projects-window, .socials-window, .player-window, .pigeons-window) {
+    transform-origin: 0 0;
+  }
+}
 .window.is-dragging {
   box-shadow:
     0 24px 54px oklch(15% 0.04 200 / 0.45),
@@ -1987,14 +2006,21 @@ button.cal-day[aria-pressed="true"] {
   color: var(--on-lime);
   font-weight: 700;
 }
-/* More than one overlap a little, so three fit on a day */
 .cal-day__marks {
   display: flex;
+  align-items: center;
+  gap: 1px;
   font-size: 15px;
   line-height: 15px;
 }
-.cal-day__marks > :not(:first-child) {
-  margin-left: -4px;
+.cal-day__more {
+  color: var(--lime);
+  font-size: 11px;
+  font-weight: 700;
+}
+/* The arrows through the list are for phones, which show one at a time */
+.cal-step {
+  display: none;
 }
 .cal-choose__emoji {
   letter-spacing: 3px;
@@ -2102,10 +2128,10 @@ button.cal-day[aria-pressed="true"] {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.cal-month .pager-btn {
+.calendar-window .pager-btn {
+  flex: none;
   width: 34px;
   height: 34px;
-  display: grid;
   place-items: center;
   padding: 0;
   border: 1px solid var(--line);
@@ -2113,14 +2139,17 @@ button.cal-day[aria-pressed="true"] {
   background-color: var(--raised);
   color: var(--text);
 }
-.cal-month .pager-btn:hover:enabled {
+.calendar-window .pager-btn:not(.cal-step) {
+  display: grid;
+}
+.calendar-window .pager-btn:hover:enabled {
   background-color: var(--raised-hover);
 }
-.cal-month .pager-btn:disabled {
+.calendar-window .pager-btn:disabled {
   opacity: 0.4;
   cursor: default;
 }
-.cal-month .pager-btn svg {
+.calendar-window .pager-btn svg {
   width: 17px;
   height: 17px;
   fill: none;
@@ -2151,12 +2180,34 @@ button.cal-day[aria-pressed="true"] {
   margin-bottom: 8px;
   font: 600 16px/1.2 var(--font);
 }
-/* Beside the title, to leave the calendars the room */
+/* Beside the title, to leave the calendars the room. Light and square-cornered,
+   to look like neither a calendar picked nor one still to pick. */
 .cal-picker > .cal-done {
   position: absolute;
   /* Measured from under the title */
   top: -34px;
   right: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 13px 0 9px;
+  border-color: transparent;
+  border-radius: 9px;
+  background-color: var(--text);
+  color: var(--ground);
+  font-weight: 700;
+}
+.cal-picker > .cal-done:hover {
+  background-color: color-mix(in oklch, var(--text) 86%, var(--ground));
+}
+.cal-picker > .cal-done svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 /* Scrolls when the window is short; the title and "done" stay put. The padding
    keeps the focus rings from being cut at the edges. */
@@ -2792,6 +2843,9 @@ button.cal-day[aria-pressed="true"] {
 @media (min-width: 1200px) {
   .window[data-desktop="false"] {
     display: none;
+    opacity: 0;
+    scale: 0.96;
+    pointer-events: none;
   }
   /* A window made bigger may need the dock's room: it goes in front */
   .desktop:has(> .window[data-big]:not([data-desktop="false"])) {
@@ -2801,6 +2855,9 @@ button.cal-day[aria-pressed="true"] {
 @media (min-width: 760px) and (max-width: 1199px) {
   .window[data-tablet="false"] {
     display: none;
+    opacity: 0;
+    scale: 0.96;
+    pointer-events: none;
   }
   .desktop:has(> .window[data-big]:not([data-tablet="false"])) {
     z-index: 3;
@@ -2874,6 +2931,9 @@ button.cal-day[aria-pressed="true"] {
 @media (max-width: 759px) {
   .window[data-phone="false"] {
     display: none;
+    opacity: 0;
+    scale: 0.96;
+    pointer-events: none;
   }
   .os,
   .page {
@@ -2972,7 +3032,7 @@ button.cal-day[aria-pressed="true"] {
     touch-action: auto;
   }
   .win-button {
-    width: 36px;
+    width: 27px;
     height: 40px;
   }
   /* The weather is a slim card: no title bar, its two sides end to end */
@@ -3060,7 +3120,8 @@ button.cal-day[aria-pressed="true"] {
   /* The calendar needs the chat button's room too, down to the dock */
   .desktop > .calendar-window {
     --clear: 158px;
-    --tall: 424px;
+    /* A month of six weeks, whole */
+    --tall: 432px;
     height: max(var(--tall), 100dvh - var(--clear) - var(--stage));
   }
   /* So do the pigeons, whose board scrolls where it can't be seen whole */
@@ -3079,11 +3140,28 @@ button.cal-day[aria-pressed="true"] {
   .calendar-window .side-body:has(.cal-grid) {
     flex: 1 0 auto;
   }
+  /* One event between its arrows, in place of a list to scroll */
   .calendar-window .cal-list {
     flex: 1 0 46px;
+    flex-direction: row;
+    align-items: center;
+    overflow: visible;
+  }
+  .calendar-window .cal-step {
+    display: grid;
+  }
+  .cal-items {
+    flex: 1;
+    min-width: 0;
+  }
+  .cal-item[data-shown="false"] {
+    display: none;
   }
   .calendar-window .cal-grid td {
     height: 34px;
+  }
+  .cal-day__number {
+    padding-block: 1px;
   }
   /* The chat opens over the window that was there, above its button */
   .desktop > .chat-window {
@@ -3196,6 +3274,134 @@ button.cal-day[aria-pressed="true"] {
   }
   .top-bar .online {
     display: none;
+  }
+}
+/* A phone upright: the page is the screen, and only lists scroll. On its side,
+   or zoomed in, there isn't the height, and the page scrolls as any other. */
+@media (max-width: 759px) and (min-height: 540px) {
+  html:has(.os),
+  body:has(.os) {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+}
+/* With the browser's bars out, the profile goes down to the dock, and the chat
+   button sits in its corner, beside the CV */
+@media (max-width: 759px) and (min-height: 540px) and (max-height: 775px) {
+  .os {
+    padding-bottom: 0;
+  }
+  .desktop {
+    gap: 8px;
+    padding-top: 8px;
+  }
+  .profile__cv {
+    margin-right: 44px;
+  }
+  .chat-button {
+    bottom: calc(100% + 7px);
+    width: 48px;
+    height: 48px;
+  }
+  .profile__text {
+    gap: 12px;
+  }
+  /* The French links take two lines: small, to leave the profile the room */
+  .legal-strip {
+    padding: 4px;
+  }
+  .legal-strip .site-links {
+    font-size: 11px;
+  }
+  .legal-strip .site-links ul {
+    gap: 0 8px;
+  }
+}
+@media (max-width: 759px) and (min-height: 540px) and (max-height: 655px) {
+  .desktop {
+    gap: 7px;
+    padding-top: 8px;
+  }
+  .shortcuts {
+    --glyph: 44px;
+  }
+  .clock {
+    padding: 5px 0;
+  }
+  .profile__text {
+    gap: 7px;
+    padding: 8px 12px;
+  }
+  .profile__cv {
+    min-height: 34px;
+  }
+  .cal-picker__sections {
+    gap: 8px;
+  }
+  .cal-picker__heading {
+    margin-bottom: 4px;
+  }
+  .cal-picker__list {
+    gap: 5px;
+  }
+  .cal-chip {
+    min-height: 28px;
+    padding: 3px 8px;
+    gap: 5px;
+    font-size: 12px;
+  }
+}
+/* The smallest phones: like the weather, the profile and the calendar go
+   without their title bars, and the dock closes them */
+@media (max-width: 759px) and (min-height: 540px) and (max-height: 600px) {
+  .profile-window .titlebar,
+  .calendar-window .titlebar {
+    display: none;
+  }
+  .desktop > .projects-window {
+    --clear: 158px;
+  }
+  .os:has(.projects-window[data-phone="true"]) .chat-button {
+    display: none;
+  }
+  .calendar-window .side-body {
+    gap: 5px;
+    padding: 7px 10px;
+  }
+  .calendar-window .cal-grid td {
+    height: 29px;
+  }
+  .calendar-window .cal-grid th {
+    padding-bottom: 1px;
+  }
+  .cal-day__number {
+    padding-block: 0;
+  }
+  .cal-day__marks {
+    font-size: 12px;
+    line-height: 12px;
+  }
+  .desktop > .calendar-window {
+    --clear: 140px;
+  }
+  .desktop {
+    gap: 5px;
+    padding-top: 6px;
+  }
+  .shortcuts {
+    --glyph: 38px;
+  }
+  .profile__cv {
+    min-height: 32px;
+  }
+}
+@media (max-width: 359px) and (min-height: 540px) {
+  .cal-chip {
+    padding: 3px 6px;
+    gap: 4px;
+    font-size: 11px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

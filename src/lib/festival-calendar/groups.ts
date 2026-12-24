@@ -74,8 +74,11 @@ const BEFORE = {
 
 const IDS = CALENDARS.map((calendar) => calendar.id);
 
-/** What a new visitor starts with: none, the Moon alone, and the rest to add. */
-export const DEFAULT_CALENDARS: readonly CalendarId[] = [];
+/** What a new visitor starts with, beside the Moon: the ones for everyone. */
+export const DEFAULT_CALENDARS: readonly CalendarId[] = [
+  "cultural",
+  "commercial",
+];
 
 /** Where a visitor's calendars are kept, as a JSON list of their ids */
 export const CALENDARS_KEY = "festival-calendars";
@@ -83,7 +86,8 @@ export const CALENDARS_KEY = "festival-calendars";
 /**
  * The calendars a visitor added, from what was saved: one from an older
  * version becomes those its festivals are in now, unknown ids are dropped
- * ("moon" among them), and anything unreadable falls back on none.
+ * ("moon" among them), and anything unreadable falls back on the default. A
+ * visitor who took every calendar off keeps none.
  */
 export const calendarsFrom = (saved: string | null): CalendarId[] => {
   if (saved === null) {
