@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import type { ReactNode } from "react";
 
 import { useNow } from "@/hooks/use-now";
@@ -8,7 +8,6 @@ import type { NowPlayingState } from "@/hooks/use-now-playing";
 import { coverSrc } from "@/lib/cover";
 import { fmtSeconds } from "@/lib/format";
 import { useLanguage } from "@/lib/language";
-import type { Anim } from "@/lib/tokkae";
 import { SONGS } from "@/lib/tokkae";
 
 import { TokkaeEmote } from "./tokkae-emote";
@@ -142,23 +141,70 @@ const Record = () => (
   </svg>
 );
 
+type Song = (typeof SONGS)[number];
+
+/** Which song Tokkae is on, and how it got there */
+interface SongTurn {
+  /** Which way the last step went; 0 before the first */
+  by: -1 | 0 | 1;
+  /** The song that is sliding away, if any */
+  last: Song | null;
+  /** How many steps so far: a turn's own song keeps its place as it leaves */
+  nth: number;
+  song: Song;
+}
+
+/** Which side a song comes in from, for its styles */
+const cameFrom = (by: SongTurn["by"]) => {
+  if (by === 0) {
+    return;
+  }
+
+  return by === 1 ? "right" : "left";
+};
+
+/** Tokkae in the cover: one song slides away as the next one slides in */
+const Songs = ({ onLeft, turn }: { onLeft: () => void; turn: SongTurn }) => {
+  const from = cameFrom(turn.by);
+
+  return (
+    <span className="songs" data-from={from}>
+      {turn.last ? (
+        <span
+          className="songs__leaving"
+          key={turn.nth - 1}
+          onAnimationEnd={onLeft}
+        >
+          <TokkaeEmote anim={turn.last.anim} />
+        </span>
+      ) : null}
+      <span className={from && "songs__arriving"} key={turn.nth}>
+        <TokkaeEmote anim={turn.song.anim} />
+      </span>
+    </span>
+  );
+};
+
 /**
  * The album cover, a record for a song without one, or Tokkae when nothing
  * is playing; links to the song if any
  */
 const Cover = ({
   image,
-  song,
+  onLeft,
+  turn,
   url,
   waiting,
 }: {
   image: string | null;
-  song: Anim;
+  /** The last song has slid away */
+  onLeft: () => void;
+  turn: SongTurn;
   url: string | null;
   /** Spotify hasn't answered yet: nothing drawn, so nothing changes when it does */
   waiting: boolean;
 }) => {
-  let art: ReactNode = url ? <Record /> : <TokkaeEmote anim={song} />;
+  let art: ReactNode = url ? <Record /> : <Songs onLeft={onLeft} turn={turn} />;
 
   if (waiting) {
     art = null;
@@ -186,7 +232,14 @@ const Cover = ({
   );
 
   if (!url) {
-    return <div className="cover">{inside}</div>;
+    return (
+      <div
+        className="cover"
+        style={waiting ? undefined : { backgroundColor: turn.song.cover }}
+      >
+        {inside}
+      </div>
+    );
   }
 
   // The title beside it is the accessible link, so this one stays out of the tab order
@@ -209,16 +262,30 @@ const Cover = ({
  * previous and next take through them (none while music plays)
  */
 const useTokkaeSong = (quiet: boolean) => {
-  const [index, setIndex] = useState(0);
+  const [turn, setTurn] = useState<SongTurn>({
+    by: 0,
+    last: null,
+    nth: 0,
+    song: SONGS[0],
+  });
 
-  const step = (by: number) =>
-    setIndex((i) => (i + by + SONGS.length) % SONGS.length);
+  const step = (by: -1 | 1) =>
+    setTurn(({ nth, song }) => {
+      const next = (SONGS.indexOf(song) + by + SONGS.length) % SONGS.length;
+
+      return { by, last: song, nth: nth + 1, song: SONGS[next] ?? SONGS[0] };
+    });
+
+  const onLeft = useCallback(
+    () => setTurn((was) => ({ ...was, last: null })),
+    []
+  );
 
   const steps: SongSteps | null = quiet
     ? { next: () => step(1), prev: () => step(-1) }
     : null;
 
-  return { song: SONGS[index] ?? SONGS[0], steps };
+  return { onLeft, steps, turn };
 };
 
 /** The window's state class: waiting for Spotify, idle, paused or playing */
@@ -296,7 +363,7 @@ export const Player = ({
   const track = data && "title" in data ? data : null;
   const playing = Boolean(track?.playing);
   const url = track ? (track.url ?? "https://open.spotify.com") : null;
-  const { song, steps: songs } = useTokkaeSong(!track);
+  const { onLeft, steps: songs, turn } = useTokkaeSong(!track);
 
   const state = stateClass(waiting, track ? playing : null);
 
@@ -310,7 +377,8 @@ export const Player = ({
       <div className="player-body">
         <Cover
           image={track?.image ?? null}
-          song={song.anim}
+          onLeft={onLeft}
+          turn={turn}
           url={url}
           waiting={waiting}
         />
@@ -330,7 +398,13 @@ export const Player = ({
           ) : (
             <div className="track">
               <span aria-live="polite" className="track-title">
-                {t.sings(song.mood[language])}
+                <span
+                  className="song-mood"
+                  data-from={cameFrom(turn.by)}
+                  key={turn.nth}
+                >
+                  {t.sings(turn.song.mood[language])}
+                </span>
               </span>
               <span className="track-artist">Tokkae</span>
             </div>

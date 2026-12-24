@@ -2,6 +2,10 @@
 
 Every change to irmahs.dev, newest first, one entry per pull request. The release notes Tokkae announces on the page live in [`src/lib/changelog.ts`](src/lib/changelog.ts).
 
+## 24 December 2026
+
+- **#121 Tokkae puts on a show:** each of its ten songs is now sixteen frames, where it was eight, and Tokkae acts it out: it nods and taps its foot, raises an arm on the long note, jumps for joy, holds its heart, stamps with the thunder, sobs over a puddle. Its head moves on its body (`head` in `src/lib/tokkae.ts`), and the drawing is still the one sprite, with pixels changed and props added. The heart beats before it breaks, a fire burns behind the rage, and the dark clouds rain. Previous and next slide one song away as the next comes in from its side, and the cover fades to the song's own colour; with reduced motion they change at once, as before. Tokkae is a little bigger in the cover, four screen pixels to each of its own.
+
 ## 23 December 2026
 
 - **#118 Pigeons are solid at night:** the lamps' reflections and the boats' lights on the river shone through the two pigeons close to us, most of all on the dock: they are drawn last, and only the flowers and the boats hid them. The pigeons now hide them too (`shadeReflections` in `src/lib/riverfront/birds.ts`). The pop-up of a pigeon caught before says only "+1", where a new one says "New!"; how many times it was caught is in the Pigeons window.

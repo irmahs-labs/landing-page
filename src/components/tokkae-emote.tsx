@@ -8,7 +8,8 @@ import { ANIMS, FRAMES } from "@/lib/tokkae";
 
 import { Sprite } from "./tokkae";
 
-const FRAME_MS = 200;
+/** Sixteen frames make a song's two seconds */
+const FRAME_MS = 125;
 
 /**
  * Tokkae singing at a mic stand, on loop, for when there's no music: plain

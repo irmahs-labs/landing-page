@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { useNowPlaying } from "@/hooks/use-now-playing";
@@ -12,6 +12,9 @@ const Playing = () => <Player nowPlaying={useNowPlaying(true)} />;
 /** What /api/now-playing answers, for the player's polling */
 const nowPlaying = (body: NowPlaying) =>
   vi.stubGlobal("fetch", () => Promise.resolve(Response.json(body)));
+
+const songs = () => document.querySelector<HTMLElement>(".songs");
+const leaving = () => document.querySelector(".songs__leaving");
 
 describe("Player", () => {
   it("has Tokkae sing in the cover while nothing plays", async () => {
@@ -98,5 +101,32 @@ describe("Player", () => {
     expect(screen.getByText("Sings for you")).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: "Previous song" }));
     expect(screen.getByText("Sings peacefully")).toBeDefined();
+  });
+
+  it("slides one song away as the next slides in, from the side it's on", async () => {
+    nowPlaying({ playing: false });
+    render(<Playing />);
+    await screen.findByText("Sings for you");
+
+    // The first one is simply there
+    expect(songs()?.dataset.from).toBeUndefined();
+    expect(leaving()).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Next song" }));
+    expect(songs()?.dataset.from).toBe("right");
+    expect(document.querySelectorAll(".emote")).toHaveLength(2);
+
+    // However fast, only the last one is still leaving
+    fireEvent.click(screen.getByRole("button", { name: "Previous song" }));
+    expect(songs()?.dataset.from).toBe("left");
+    expect(document.querySelectorAll(".emote")).toHaveLength(2);
+
+    // jsdom has no AnimationEvent, so React listens for the old name there
+    act(() => {
+      leaving()?.dispatchEvent(
+        new Event("webkitAnimationEnd", { bubbles: true })
+      );
+    });
+    expect(document.querySelectorAll(".emote")).toHaveLength(1);
   });
 });

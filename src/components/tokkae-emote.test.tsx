@@ -24,7 +24,7 @@ describe("TokkaeEmote", () => {
       expect(container.querySelectorAll("svg:not(.is-off)")).toHaveLength(1);
       seen.add(shown(container));
       act(() => {
-        vi.advanceTimersByTime(200);
+        vi.advanceTimersByTime(125);
       });
     }
 
