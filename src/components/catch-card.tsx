@@ -79,11 +79,6 @@ export const CatchCard = ({
     >
       <span className="catch-card__art">
         <PigeonArt pigeon={pigeon} size={76} />
-        {times > 1 ? (
-          <span aria-hidden="true" className="catch-card__more">
-            +1
-          </span>
-        ) : null}
       </span>
       <span className="catch-card__text">
         <span className="catch-card__name">
@@ -93,16 +88,8 @@ export const CatchCard = ({
       </span>
       <span className="catch-card__end">
         {pigeon ? (
-          <span className="catch-card__count" data-new={times === 1}>
-            {times === 1 ? (
-              t.fresh
-            ) : (
-              <>
-                {/* What it was, until the +1 */}
-                <span aria-hidden="true">×{times - 1}</span>
-                <span>×{times}</span>
-              </>
-            )}
+          <span className="catch-card__count" data-again={times > 1}>
+            {times > 1 ? "+1" : t.fresh}
           </span>
         ) : null}
         <TodaysCatches left={left} />
