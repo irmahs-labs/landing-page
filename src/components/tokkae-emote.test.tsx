@@ -1,44 +1,41 @@
 import { act, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { motion } from "@/test/setup";
+import { STORY } from "@/lib/pixel-songs";
 
 import { TokkaeEmote } from "./tokkae-emote";
 
-const shown = (root: HTMLElement) =>
-  [...root.querySelectorAll("svg")].findIndex(
-    (svg) => !svg.classList.contains("is-off")
-  );
+const wait = (ms: number) =>
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
 
 afterEach(() => {
   vi.useRealTimers();
 });
 
 describe("TokkaeEmote", () => {
-  it("loops the singing frames, one at a time", () => {
+  it("plays a mood's story and comes back to its start", () => {
     vi.useFakeTimers();
-    const { container } = render(<TokkaeEmote />);
-    const seen = new Set<number>();
-
-    for (let i = 0; i < 16; i += 1) {
-      expect(container.querySelectorAll("svg:not(.is-off)")).toHaveLength(1);
-      seen.add(shown(container));
-      act(() => {
-        vi.advanceTimersByTime(200);
-      });
-    }
-
-    expect(seen.size).toBe(container.querySelectorAll("svg").length);
+    const { container } = render(<TokkaeEmote mood="sad" playing />);
+    const first = container.innerHTML;
+    wait(1000);
+    expect(container.innerHTML).not.toBe(first);
+    wait(STORY * 200 - 1000);
+    expect(container.innerHTML).toBe(first);
   });
 
-  it("holds still with reduced motion", () => {
-    motion.reduced = true;
+  it("holds the picture while she is paused", () => {
     vi.useFakeTimers();
-    const { container } = render(<TokkaeEmote />);
-    const first = shown(container);
-    act(() => {
-      vi.advanceTimersByTime(2000);
-    });
-    expect(shown(container)).toBe(first);
+
+    const { container, rerender } = render(
+      <TokkaeEmote mood="happy" playing />
+    );
+
+    wait(1600);
+    const held = container.innerHTML;
+    rerender(<TokkaeEmote mood="happy" playing={false} />);
+    wait(2000);
+    expect(container.innerHTML).toBe(held);
   });
 });

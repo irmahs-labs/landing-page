@@ -38,7 +38,7 @@ Where her main skills come from:
 - Python: algorithm practice, solving LeetCode problems.
 
 This website, irmahs.dev, is her landing page: IrmaOS, a desktop of frosted-glass windows over a painted riverfront in Paris or Phnom Penh. The scene follows the city's own time and weather: boats go by, a different vendor sets up each day of the week, clicking on the scene sends someone for a walk, and clicking on a pigeon adds it to a collection of 145, two a day at most, the pure white one being the rarest. The windows hold her profile and CV, the local time and weather, a festival calendar, what she's listening to on Spotify, and her apps. Two pixel characters she drew stand for her two identities:
-- Tokkae, a gecko, represents Cambodia, her Khmer side. It sings in the music window when no music is playing.
+- Tokkae, a gecko, represents Cambodia, her Khmer side. Tokkae is a she. She sings in the music window, in 3D, when no music is playing, in one of five moods.
 - Coq, a rooster, represents her French identity. It isn't on the page at the moment.
 
 Her apps:

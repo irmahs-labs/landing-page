@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ANIMS, FRAMES, GRID_H, GRID_W, HEART, SONGS, runsOf } from "./tokkae";
+import { ANIMS, FRAMES, GRID_H, GRID_W, HEART, runsOf } from "./tokkae";
 
 // Every colour key the palette knows, plus '.' for empty
 const KEYS = /^[.OWbdgkprtwxz]+$/u;
@@ -34,9 +34,9 @@ describe("Tokkae's frames", () => {
     }
   });
 
-  it("have a mouthless Tokkae singing and crying", () => {
+  it("have a mouthless Tokkae crying", () => {
     // The standing sprite has no mouth; row 7, under the eyes, stays green
-    for (const id of [...ANIMS.sing, ...ANIMS.cry]) {
+    for (const id of ANIMS.cry) {
       expect(FRAMES[id]?.[7]).not.toMatch(/g[kt]g/u);
     }
   });
@@ -45,60 +45,6 @@ describe("Tokkae's frames", () => {
     for (const id of ANIMS.alert) {
       expect(FRAMES[id]?.[0]?.[13]).toBe("r");
     }
-  });
-});
-
-/** Whether a song draws this colour in the three columns left of Tokkae */
-const hasProp = (anim: (typeof SONGS)[number]["anim"], key: string) =>
-  ANIMS[anim].some((id) =>
-    (FRAMES[id] ?? []).some((row) => row.slice(0, 3).includes(key))
-  );
-
-describe("Tokkae's songs", () => {
-  it("come in Irma's order, plain sing first", () => {
-    expect(SONGS.map((song) => song.anim)).toEqual([
-      "sing",
-      "singJoy",
-      "singHappiness",
-      "singLove",
-      "singHeartbreak",
-      "singAnger",
-      "singRage",
-      "singDepression",
-      "singSadness",
-      "singPeaceful",
-    ]);
-  });
-
-  it("are each eight frames at the mic stand, mouthless, all different", () => {
-    const looks = new Set<string>();
-
-    for (const { anim } of SONGS) {
-      const ids = ANIMS[anim];
-      expect(ids).toHaveLength(8);
-
-      for (const id of ids) {
-        const rows = FRAMES[id] ?? [];
-        // The stand's pole runs down column 14, whatever the song
-        expect(rows[12]?.[14]).toBe("k");
-        expect(rows[7]).not.toMatch(/g[kt]g/u);
-      }
-
-      looks.add(ids.map((id) => FRAMES[id]?.join("/")).join("|"));
-    }
-
-    expect(looks.size).toBe(SONGS.length);
-  });
-
-  it("show each mood with its own prop", () => {
-    // Props sit in the three columns left of Tokkae
-    expect(hasProp("singJoy", "O")).toBe(true);
-    expect(hasProp("singHappiness", "w")).toBe(true);
-    expect(hasProp("singLove", "r")).toBe(true);
-    expect(hasProp("singAnger", "O")).toBe(true);
-    expect(hasProp("singSadness", "w")).toBe(true);
-    expect(hasProp("singPeaceful", "p")).toBe(true);
-    expect(hasProp("sing", "r")).toBe(false);
   });
 });
 
