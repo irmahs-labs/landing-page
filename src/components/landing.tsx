@@ -18,6 +18,7 @@ import { AT_FIRST, openWindow, toggleWindow } from "@/lib/windows";
 import type { WindowId } from "@/lib/windows";
 
 import { Backdrop } from "./backdrop";
+import { Birthday } from "./birthday";
 import { CalendarWindow } from "./calendar-window";
 import { CatchCard } from "./catch-card";
 import type { Catch } from "./catch-card";
@@ -172,6 +173,7 @@ export const Landing = () => {
           <Footer />
         </div>
       </div>
+      <Birthday now={now} />
       <output className="catches">
         {caught ? (
           <CatchCard
