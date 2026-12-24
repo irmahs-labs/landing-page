@@ -38,7 +38,7 @@ describe("Window", () => {
     expect(Number(one.style.zIndex)).toBeGreaterThan(Number(two.style.zIndex));
   });
 
-  it("grows and shrinks back with the green button, closing included", () => {
+  it("has a green dot that is no button", () => {
     render(
       <Window
         frame={{ desktop: true, onHide: vi.fn(), phone: false, tablet: true }}
@@ -48,17 +48,10 @@ describe("Window", () => {
         <p>hello</p>
       </Window>
     );
-    const region = screen.getByRole("region", { name: "Profile" });
-    const green = screen.getByRole("button", { name: "Enlarge Profile" });
-    fireEvent.click(green);
-    expect(region.dataset.big).toBe("true");
-    expect(green.getAttribute("aria-pressed")).toBe("true");
-    fireEvent.click(green);
-    expect(region.dataset.big).toBeUndefined();
-
-    fireEvent.click(green);
-    fireEvent.click(screen.getByRole("button", { name: "Close Profile" }));
-    expect(region.dataset.big).toBeUndefined();
+    expect(document.querySelector(".win-button--green")).not.toBeNull();
+    expect(
+      screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"))
+    ).toEqual(["Minimise Profile", "Close Profile"]);
   });
 
   it("is put away by its yellow and red buttons", () => {

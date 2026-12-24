@@ -18,6 +18,12 @@ const dates = () =>
     (when) => when.textContent ?? ""
   );
 
+/** The one a phone shows of the list */
+const shown = () =>
+  [...document.querySelectorAll('[data-shown="true"] .cal-item__name')].map(
+    (name) => name.textContent
+  );
+
 describe("CalendarWindow", () => {
   it("opens on this month, named between its arrows", () => {
     render(<CalendarWindow now={NOW} />);
@@ -27,6 +33,19 @@ describe("CalendarWindow", () => {
     expect(screen.getByRole("heading", { name: "November" })).toBeTruthy();
     // Moon phases from 8 November on, the next first
     expect(listed().length).toBeGreaterThan(0);
+  });
+
+  it("starts with the days for everyone, before anything is picked", () => {
+    render(<CalendarWindow now={new Date(2026, 11, 24, 12)} />);
+    expect(listed()).toContain("Christmas");
+    expect(listed()).toContain("New Year’s Eve");
+    fireEvent.click(screen.getByRole("button", { name: /Calendars/u }));
+
+    const pressed = screen
+      .getAllByRole("button", { pressed: true })
+      .map((chip) => chip.textContent);
+
+    expect(pressed).toEqual(["🎊Cultural traditions", "🛍️Commercial holidays"]);
   });
 
   it("shows the festivals of the calendars picked, and keeps the pick", () => {
@@ -43,7 +62,7 @@ describe("CalendarWindow", () => {
 
     expect(
       JSON.parse(localStorage.getItem("festival-calendars") ?? "")
-    ).toEqual(["buddhist", "hindu"]);
+    ).toEqual(["buddhist", "hindu", "cultural", "commercial"]);
     expect(
       screen.getByRole("button", { name: /Add Dīwālī to your calendar/u })
     ).toBeTruthy();
@@ -96,6 +115,35 @@ describe("CalendarWindow", () => {
 
     fireEvent.click(diwali);
     expect(listed()).toEqual(all);
+  });
+
+  it("puts one emoji on a day, and how many more there are", () => {
+    render(<CalendarWindow now={new Date(2026, 11, 24, 12)} />);
+
+    // The fireworks start that day, where Kwanzaa began before
+    const eve = screen.getByRole("button", { name: /^Thursday 31 December/u });
+
+    expect(eve.querySelector(".cal-day__marks")?.textContent).toBe("🎆+1");
+  });
+
+  it("steps through the list one at a time, for phones", () => {
+    render(<CalendarWindow now={new Date(2026, 11, 24, 12)} />);
+
+    const names = listed();
+    const next = screen.getByRole("button", { name: "Next event" });
+    const back = screen.getByRole("button", { name: "Previous event" });
+
+    expect(shown()).toEqual([names[0]]);
+    expect(back.hasAttribute("disabled")).toBe(true);
+    fireEvent.click(next);
+    expect(shown()).toEqual([names[1]]);
+
+    // A day pressed starts from its own first
+    fireEvent.click(
+      screen.getByRole("button", { name: /^Thursday 31 December/u })
+    );
+    expect(listed()).toHaveLength(2);
+    expect(shown()).toEqual([listed()[0]]);
   });
 
   it("names a picked calendar's emoji on hover, for browsers without it", () => {

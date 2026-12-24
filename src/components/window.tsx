@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 
 import { useCopy } from "@/lib/language";
@@ -9,12 +9,10 @@ import { PHONE } from "@/lib/windows";
 const COPY = {
   en: {
     close: (name: string) => `Close ${name}`,
-    enlarge: (name: string) => `Enlarge ${name}`,
     minimise: (name: string) => `Minimise ${name}`,
   },
   fr: {
     close: (name: string) => `Fermer ${name}`,
-    enlarge: (name: string) => `Agrandir ${name}`,
     minimise: (name: string) => `Réduire ${name}`,
   },
 };
@@ -48,9 +46,8 @@ const clamp = (v: number, lo: number, hi: number) =>
 /**
  * A pane of frosted glass: a title bar with its name on the left and three
  * buttons on the right, over its body. On bigger screens it can be dragged by
- * its title bar. The green button makes it bigger, or its own size again; the
- * yellow one puts it away as it stands; the red one also sends it back to its
- * place and size.
+ * its title bar. The yellow button puts it away as it stands, and the red one
+ * also sends it back to its place. The green one is only there for its colour.
  */
 export const Window = ({
   children,
@@ -64,7 +61,6 @@ export const Window = ({
   const ref = useRef<HTMLElement>(null);
   // How far the window has been dragged from its place in the layout
   const offset = useRef({ x: 0, y: 0 });
-  const [big, setBig] = useState(false);
 
   // A native listener, so pressing anywhere in the window counts, its
   // resize corner included
@@ -101,7 +97,6 @@ export const Window = ({
   const close = () => {
     offset.current = { x: 0, y: 0 };
     ref.current?.style.removeProperty("translate");
-    setBig(false);
     hide();
   };
 
@@ -177,7 +172,6 @@ export const Window = ({
     <section
       aria-label={label}
       className={className ? `window ${className}` : "window"}
-      data-big={big || undefined}
       data-desktop={frame ? frame.desktop : undefined}
       data-phone={frame ? frame.phone : undefined}
       data-tablet={frame ? frame.tablet : undefined}
@@ -189,12 +183,9 @@ export const Window = ({
           {meta && <span className="titlebar-meta">{meta}</span>}
           {frame ? (
             <span className="win-buttons">
-              <button
-                aria-label={t.enlarge(label)}
-                aria-pressed={big}
-                className="win-button win-button--grow"
-                onClick={() => setBig((was) => !was)}
-                type="button"
+              <span
+                aria-hidden="true"
+                className="win-button win-button--green"
               />
               <button
                 aria-label={t.minimise(label)}
