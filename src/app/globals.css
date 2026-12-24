@@ -492,13 +492,13 @@ fieldset {
   border-radius: 50%;
   background-color: #ffcb60;
 }
-.win-button--grow::before {
+.win-button--green::before {
   background-color: #6fd36b;
 }
 .win-button--close::before {
   background-color: #ff796a;
 }
-.win-button:hover::before {
+button.win-button:hover::before {
   filter: brightness(1.15);
 }
 
@@ -563,23 +563,6 @@ fieldset {
     height: clamp(300px, calc(100dvh - 228px), 440px);
   }
 }
-@media (min-width: 760px) {
-  /* The green button: the window and all in it grow, from its own corner */
-  .window[data-big] {
-    scale: 1.25;
-    transform-origin: 0 0;
-  }
-  :is(.calendar-window, .pigeons-window)[data-big] {
-    transform-origin: 50% 0;
-  }
-  :is(.clock-window, .player-window)[data-big] {
-    transform-origin: 100% 0;
-  }
-  .chat-window[data-big] {
-    height: clamp(240px, calc((100dvh - 228px) / 1.25), 440px);
-    transform-origin: 100% 100%;
-  }
-}
 /* A tablet held upright has no third column, but room under the profile */
 @media (min-width: 760px) and (max-width: 1199px) and (min-height: 940px) {
   .calendar-window,
@@ -587,9 +570,6 @@ fieldset {
     left: var(--left);
     top: calc(var(--top) + 303px);
     height: min(var(--tall), 100dvh - var(--bar-h) - var(--top) - 451px);
-  }
-  :is(.calendar-window, .pigeons-window)[data-big] {
-    transform-origin: 0 0;
   }
 }
 @media (min-width: 1200px) {
@@ -2847,10 +2827,6 @@ button.cal-day[aria-pressed="true"] {
     scale: 0.96;
     pointer-events: none;
   }
-  /* A window made bigger may need the dock's room: it goes in front */
-  .desktop:has(> .window[data-big]:not([data-desktop="false"])) {
-    z-index: 3;
-  }
 }
 @media (min-width: 760px) and (max-width: 1199px) {
   .window[data-tablet="false"] {
@@ -2858,9 +2834,6 @@ button.cal-day[aria-pressed="true"] {
     opacity: 0;
     scale: 0.96;
     pointer-events: none;
-  }
-  .desktop:has(> .window[data-big]:not([data-tablet="false"])) {
-    z-index: 3;
   }
 }
 /* A tablet held upright: slimmer windows, so the profile and the clock both fit */
@@ -2989,23 +2962,6 @@ button.cal-day[aria-pressed="true"] {
     /* Over the order they were last touched in, which is for a desktop */
     z-index: auto !important;
   }
-  /* The green button: the window fills the screen, down to the dock */
-  .desktop > .window[data-big] {
-    position: fixed;
-    z-index: 3 !important;
-    inset: calc(var(--bar-h) + 8px) 16px 158px;
-    width: auto;
-    max-width: 528px;
-    height: auto;
-    margin: 0 auto;
-  }
-  /* The chat stops above its button; over any other window it steps aside */
-  .desktop > .chat-window[data-big] {
-    z-index: 4 !important;
-    bottom: 214px;
-  }
-  .os:has(.window[data-big]:not(.chat-window, [data-phone="false"]))
-    .chat-button,
   .os:has(:is(.calendar-window, .pigeons-window)[data-phone="true"])
     .chat-button {
     display: none;
