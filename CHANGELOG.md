@@ -2,6 +2,10 @@
 
 Every change to irmahs.dev, newest first, one entry per pull request. The release notes Tokkae announces on the page live in [`src/lib/changelog.ts`](src/lib/changelog.ts).
 
+## 24 December 2026
+
+- **#120 A birthday surprise:** on Irma's birthday, 2 January where the visitor is, each visit starts with a burst of confetti from the bottom corners and "Happy birthday to Irma!" at the top, for eight seconds. Neither takes a click. A visitor who asked for less motion gets the wish without the confetti. The confetti is drawn on a canvas by `src/lib/confetti.ts`, with no new package.
+
 ## 23 December 2026
 
 - **#118 Pigeons are solid at night:** the lamps' reflections and the boats' lights on the river shone through the two pigeons close to us, most of all on the dock: they are drawn last, and only the flowers and the boats hid them. The pigeons now hide them too (`shadeReflections` in `src/lib/riverfront/birds.ts`). The pop-up of a pigeon caught before says only "+1", where a new one says "New!"; how many times it was caught is in the Pigeons window.

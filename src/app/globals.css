@@ -1010,6 +1010,54 @@ fieldset {
 }
 
 /* A pigeon just caught, over the dock */
+/* ---------- Irma's birthday: over everything, and in the way of nothing */
+.confetti {
+  position: fixed;
+  z-index: 7;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.wishes {
+  position: fixed;
+  z-index: 8;
+  left: 16px;
+  right: 16px;
+  top: 78px;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+.wish {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 22px 10px 14px;
+  border-radius: 999px;
+  background-color: var(--lime);
+  color: var(--on-lime);
+  box-shadow: var(--shadow-window);
+  font: 700 17px/1.2 var(--font);
+}
+.wish__cake {
+  font-size: 26px;
+  line-height: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* In with a hop, and out before it is taken away at 8 s */
+  .wish {
+    animation:
+      catch-in 0.5s cubic-bezier(0.2, 1.3, 0.4, 1) backwards,
+      wish-out 0.4s 7.6s var(--ease) forwards;
+  }
+}
+@keyframes wish-out {
+  to {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
 .catches {
   position: fixed;
   z-index: 6;
