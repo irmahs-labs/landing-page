@@ -2,22 +2,24 @@
 
 import { useEffect, useMemo, useRef } from "react";
 
-import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import type { Anim } from "@/lib/tokkae";
 import { ANIMS, FRAMES } from "@/lib/tokkae";
 
 import { Sprite } from "./tokkae";
 
-/** Sixteen frames make a song's two seconds */
-const FRAME_MS = 125;
+const FRAME_MS = 200;
 
 /**
- * Tokkae singing at a mic stand, on loop, for when there's no music: plain
- * sing by default, or one of its other songs. With reduced motion it holds
- * the first frame.
+ * Tokkae in pixels, singing at a mic stand on loop, for browsers that can't
+ * draw her in 3D. While she isn't playing she holds the first frame.
  */
-export const TokkaeEmote = ({ anim = "sing" }: { anim?: Anim }) => {
-  const reduceMotion = useReducedMotion();
+export const TokkaeEmote = ({
+  anim,
+  playing,
+}: {
+  anim: Anim;
+  playing: boolean;
+}) => {
   const root = useRef<HTMLSpanElement>(null);
 
   // Each distinct frame drawn once, and the loop as positions in that list
@@ -31,7 +33,7 @@ export const TokkaeEmote = ({ anim = "sing" }: { anim?: Anim }) => {
   useEffect(() => {
     const el = root.current;
 
-    if (!el || reduceMotion) {
+    if (!el || !playing) {
       return;
     }
 
@@ -44,8 +46,13 @@ export const TokkaeEmote = ({ anim = "sing" }: { anim?: Anim }) => {
       frames[loop[step % loop.length] ?? 0]?.classList.remove("is-off");
     }, FRAME_MS);
 
-    return () => clearInterval(timer);
-  }, [loop, reduceMotion]);
+    return () => {
+      clearInterval(timer);
+      // Back to the first, for the next time she sings
+      frames[loop[step % loop.length] ?? 0]?.classList.add("is-off");
+      frames[loop[0] ?? 0]?.classList.remove("is-off");
+    };
+  }, [loop, playing]);
 
   return (
     <span aria-hidden="true" className="emote" key={anim} ref={root}>

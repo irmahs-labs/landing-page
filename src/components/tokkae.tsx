@@ -8,7 +8,7 @@ import { CHANGELOG } from "@/lib/changelog";
 import { COQ_FRAMES, coqAnim, coqFrame } from "@/lib/coq";
 import type { CoqAnim } from "@/lib/coq";
 import { useLanguage } from "@/lib/language";
-import { FRAMES, HEART, pathsOf } from "@/lib/tokkae";
+import { FRAMES, HEART, runsOf } from "@/lib/tokkae";
 import { Brain } from "@/lib/tokkae-brain";
 import type { Action, Nudge, Pointer, World } from "@/lib/tokkae-brain";
 import { Buddy } from "@/lib/tokkae-buddy";
@@ -16,7 +16,7 @@ import type { BuddyPose, Room } from "@/lib/tokkae-buddy";
 
 import { Window } from "./window";
 
-/** One frame of Tokkae as one path a colour; `hidden` frames wait their turn */
+/** One frame of Tokkae as pixel runs; `hidden` frames wait their turn */
 export const Sprite = ({
   hidden,
   rows,
@@ -29,8 +29,15 @@ export const Sprite = ({
     className={hidden ? "is-off" : undefined}
     viewBox={`0 0 ${rows[0]?.length ?? 0} ${rows.length}`}
   >
-    {pathsOf(rows).map(({ color, d }) => (
-      <path d={d} fill={color} key={color} />
+    {runsOf(rows).map((r) => (
+      <rect
+        fill={r.color}
+        height="1"
+        key={`${r.x}-${r.y}`}
+        width={r.w}
+        x={r.x}
+        y={r.y}
+      />
     ))}
   </svg>
 );

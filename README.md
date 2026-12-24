@@ -9,7 +9,7 @@ The landing page of Irma Houver Sing, live at [irmahs.dev](https://irmahs.dev): 
 - **Profile:** name, role, languages, whether Irma is available, and her CV to download.
 - **Local time:** the city's time and date, its sky, its temperature and its wind, with a flower whose lit petal is where the wind comes from.
 - **Calendar:** the festivals of the calendars a visitor picks and the Moon's phases, a month at a time.
-- **Now playing:** what Irma is listening to on Spotify, with the album cover and progress. When nothing is playing, Tokkae, a pixel gecko, sings into a mic stand in the cover, on loop until music plays, and previous and next slide to another of its ten songs, each with its own moves and its own colour behind it. Clicking the song opens it on Spotify. While music plays, the control buttons are for show.
+- **Now playing:** what Irma is listening to on Spotify, with the album cover and progress. Clicking the song opens it on Spotify, and the control buttons are for show. When nothing is playing, Tokkae the gecko sings at her mic in 3D instead: play and pause are hers, previous and next change her mood (for you, angry, sad, happy, in love), and a click makes her jump and throw confetti.
 - **Pigeons:** a click on a pigeon of the riverfront catches it, with a pop-up, and keeps it in the Pigeons folder. There are 145 to find, from common to legendary, and the pure white one is the rarest. Two can be caught a day, the same one twice included; after that they get away until midnight. Catching one again adds one to its count, and the pop-up says "+1". The folder shows each one caught with its rarity, how many times, and the city and day of the first; the others stay outlines. The collection is kept in that browser only.
 - **Apps:** Realms, Tools, Mini Games and Irma in Paris in the dock; the pantry spinner, the Tournament Leaderboard, the portfolio and Alma in the Projects folder. Each opens in a new tab.
 - **Ask about me:** the round button in the bottom-right corner opens a chat bot that answers questions about Irma: her work, studies, skills and apps. It answers from her CV and this page ([`src/lib/about-me.ts`](src/lib/about-me.ts)) through [OpenRouter](https://openrouter.ai), called from the server so the API key never reaches the browser. Each visitor can ask 8 questions a minute.
@@ -47,6 +47,7 @@ There are two:
 
 - [Next.js 16](https://nextjs.org) (App Router) with React 19 and strict TypeScript. This version of Next.js is newer than most AI assistants know: read the guides in `node_modules/next/dist/docs/` before changing framework code.
 - Plain CSS in [`src/app/globals.css`](src/app/globals.css), with the glass, the colours and the sizes as CSS custom properties. The riverfront is Canvas 2D, with no library.
+- [three.js](https://threejs.org) for the 3D Tokkae ([`src/lib/tokkae-3d`](src/lib/tokkae-3d)), made of code alone, with no model file. It is fetched only once the music window is open and quiet; a browser without WebGL 2 gets the pixel Tokkae.
 - [Ultracite](https://www.ultracite.ai) (oxlint, oxfmt and the anti-slop rules) for linting and formatting.
 - Docker for deployment, behind Caddy from [irmahs-labs/proxy](https://github.com/irmahs-labs/proxy).
 
@@ -111,6 +112,7 @@ The tests sit next to what they test, as `*.test.ts` and `*.test.tsx` under `src
 
 - **Data:** every app links over https and has a screenshot in `public/`, and the changelog is dated and in order.
 - **Pure logic:** the sky maths, weather codes, Spotify's answers and its ten-second cache, the now-playing route and its fallback, the chat route (what it sends OpenRouter, malformed questions, the rate limit and its fallback), the CV routes (who may replace it, other sites' pages, PDFs only, the size limit, and the built-in fallback), and the sign-in link.
+- **The 3D Tokkae:** her poses in each mood, her scenes, which stand still while time does, and the confetti.
 - **Tokkae and Coq:** their frames, how Tokkae reacts and how often it plays each game, and how Coq moves, faces and picks its animation.
 - **The riverfront:** its light through the day, who is out in which weather, and the clouds between the cities.
 - **The pigeons:** how rare each one is, never two alike at once, two catches a day, and what is kept in the browser.

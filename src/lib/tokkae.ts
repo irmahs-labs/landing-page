@@ -1,5 +1,3 @@
-import type { Language } from "./language";
-
 /**
  * Tokkae, the pixel gecko, from the Tokkae design system: a 12 × 13 sprite
  * drawn into an 18 × 17 frame that leaves room for its props (the bug, the
@@ -8,7 +6,7 @@ import type { Language } from "./language";
  */
 
 // Tokkae's colours, every one a Cute Matcha colour (its token in brackets)
-const PALETTE = {
+export const PALETTE = {
   // Romduol (gold)
   O: "#f2d27a",
   // Bubble (white)
@@ -105,11 +103,6 @@ interface FrameSpec {
   edits?: readonly Px[];
   /** Props drawn over everything, in frame coordinates */
   extra?: readonly Px[];
-  /**
-   * The standing sprite's head, moved a pixel on its body: down for a nod, up
-   * to reach a note, and to either side
-   */
-  head?: { x?: number; y?: number };
   sprite?: readonly string[];
   /** Props drawn behind the sprite, in frame coordinates */
   under?: readonly Px[];
@@ -255,6 +248,8 @@ const holdingStand: Px[] = [
   [7, 11, "d"],
 ];
 
+const singing = (eyes: readonly Px[] = []): Px[] => [...holdingStand, ...eyes];
+
 // Surprise, in frame coordinates: a red "!" up by the top of its head
 const bang: Px[] = [...box(0, 13, 1, 3, "r"), [4, 13, "r"]];
 
@@ -296,167 +291,57 @@ const screen = (pts: readonly (readonly [number, number])[]): Px[] => [
 ];
 
 // ---------- songs ----------
-// Every song is one loop of sixteen frames, two seconds: Tokkae at the mic
-// stand with a note rising on the right, and the song's own way of moving and
-// its own props, in the free space on the left, along the top and on the
-// floor, in frame coordinates.
+// Every song is sing's eight frames: the mic stand and two notes rising on
+// the right, and its own props in the free space on the left and along the
+// top of the frame, in frame coordinates.
 
-const SONG_FRAMES = 16;
-
-/** The value for frame i of a list that is gone through again and again */
-const at = <const T extends readonly [unknown, ...unknown[]]>(
-  list: T,
-  i: number
-): T[number] => list[i % list.length] ?? list[0];
-
-/** Where a note floats, wavering as it rises, one place per frame */
+/** Where sing's two notes float, one per frame */
 const NOTE_PATH = [
-  [15, 3],
   [15, 2],
   [15, 1],
+  [15, 0],
+  [15, -1],
+  [14, 2],
+  [14, 1],
   [14, 0],
   [14, -1],
-  [14, -2],
-  [15, -3],
-  [15, -4],
 ] as const;
 
-// The body, as edits on the standing sprite
-
-/** Eyes smiling: a little arch over each */
-const smiling = paint(
-  [
-    [3, 1],
-    [2, 2],
-    [2, 8],
-    [3, 9],
-  ],
-  "k"
-);
-
-// The free arm, on the left: up in the air, and with its hand on its heart
-const armUp: Px[] = [
-  [7, 1, "."],
-  [6, 1, "g"],
-  [5, 0, "d"],
-];
-
-const handOnHeart: Px[] = [
-  [7, 1, "."],
-  [8, 2, "g"],
-  [8, 3, "g"],
-  [8, 4, "d"],
-];
-
-const toeUp: Px[] = [
-  [12, 8, "."],
-  [11, 8, "d"],
-];
-
-const footUp: Px[] = [
-  [12, 2, "."],
-  [12, 3, "."],
-  [11, 1, "d"],
-  [11, 2, "d"],
-];
-
-const tailHalfway: Px[] = [
-  [9, 10, "."],
-  [8, 11, "."],
-  [10, 10, "g"],
-  [9, 11, "g"],
-];
-
-/** The tail going down and up again, `slow` frames in each place */
-const swaying = (i: number, slow = 2) =>
-  at([[], tailHalfway, tailSwung, tailHalfway], Math.floor(i / slow));
-
-/** A foot keeping time, twice a second */
-const tapping = (i: number) => (i % 4 >= 2 ? toeUp : []);
-
 interface SongStyle {
-  /** What's drawn behind Tokkae on frame i, in frame coordinates */
-  back?: (i: number) => readonly Px[];
-  /** The body on frame i, as edits on the standing sprite */
-  body: (i: number) => readonly (readonly Px[])[];
-  /** How high Tokkae is off the floor on frame i: 0, or less for higher */
-  hop?: (i: number) => number;
-  /** How far the head is moved on its body on frame i: across, then down */
-  head?: (i: number) => readonly [number, number];
+  /** Bobs up on frames 4 and 5, as plain sing does */
+  bounce?: boolean;
+  /** The face for frame i, as edits on the standing sprite */
+  face?: (i: number) => readonly Px[];
   /** The first note's colour, then the second's */
-  notes: readonly [string, string];
-  /** What's drawn in front of Tokkae on frame i, in frame coordinates */
+  notes?: readonly [string, string];
+  /** The props for frame i, in frame coordinates */
   props?: (i: number) => readonly Px[];
-  /** The notes sink instead of rising */
-  sinking?: boolean;
 }
 
+/** Eyes shut while it holds the long note, as in plain sing */
+const singFace = (i: number) => (i >= 4 && i <= 6 ? shut : []);
+
 const song = ({
-  back = () => [],
-  body,
-  head = () => [0, 0],
-  hop = () => 0,
-  notes,
+  bounce = true,
+  face = singFace,
+  notes = ["w", "r"],
   props = () => [],
-  sinking = false,
 }: SongStyle): FrameSpec[] =>
-  Array.from({ length: SONG_FRAMES }, (_, i) => {
-    const half = NOTE_PATH.length;
-    const step = i % half;
-    const [noteX, noteY] = at(NOTE_PATH, sinking ? half - 1 - step : step);
-    const [x, y] = head(i);
-
-    return {
-      dy: hop(i),
-      edits: [...holdingStand, ...body(i).flat()],
-      extra: [
-        ...props(i),
-        ...micStand,
-        ...note(noteX, noteY, i < half ? notes[0] : notes[1]),
-      ],
-      head: { x, y },
-      under: back(i),
-    };
-  });
-
-// sing: a nod on every beat, then the long note, head up and arm in the air
-const isLongNote = (i: number) => i >= 8 && i <= 13;
-
-// joy: jumping under a sun in the corner, its rays turning
-const JUMP = [0, -1, -2, -2, -2, -1, 0, 0] as const;
-
-const sun = (i: number): Px[] => [
-  ...paint(
-    [
-      [0, 0],
-      [0, 1],
-      [0, 2],
-      [1, 0],
-      [1, 1],
-      [2, 0],
+  NOTE_PATH.map(([x, y], i) => ({
+    dy: bounce && (i === 4 || i === 5) ? -1 : 0,
+    edits: singing(face(i)),
+    extra: [
+      ...props(i),
+      ...micStand,
+      ...note(x, y, i < 4 ? notes[0] : notes[1]),
     ],
-    "O"
-  ),
-  ...paint(
-    i % 4 < 2
-      ? [
-          [0, 4],
-          [0, 5],
-          [4, 0],
-          [5, 0],
-        ]
-      : [
-          [1, 3],
-          [1, 4],
-          [2, 2],
-          [3, 1],
-          [4, 1],
-        ],
-    "t"
-  ),
-];
+  }));
 
-// happiness: a little rainbow, drawn band by band, and sparkles
+// joy: a little sun in the corner, its rays twinkling round a warm centre
+const SUN_PLUS = [".O.", "OtO", ".O."];
+const SUN_CROSS = ["O.O", ".t.", "O.O"];
+
+// happiness: a little rainbow, drawn band by band, and a sparkle
 const RAINBOW = [".rrr", "rOOO", "rOww", "rOw."];
 const RAINBOW_BANDS = ["r", "O", "w"];
 
@@ -465,53 +350,20 @@ const rainbow = (bands: number) =>
     RAINBOW_BANDS.slice(0, bands).includes(px[2])
   );
 
-const SPARK = [".O.", "O.O", ".O."];
-
-/** One sparkle after another down the left: a dot, a star, a dot, gone */
-const sparkle = (i: number): Px[] => {
-  const y = at([6, 12, 9, 6], Math.floor(i / 4));
-
-  return at(
-    [
-      paint([[y + 1, 1]], "O"),
-      stamp(SPARK, 0, y),
-      stamp(SPARK, 0, y),
-      paint([[y + 1, 1]], "O"),
-    ],
-    i
-  );
-};
-
-// love: hearts that grow as they float up the left
+// love: small hearts floating up the left
 const MINI_HEART = ["r.r", "rrr", ".r."];
-const TINY_HEART = ["r.r", ".r."];
+const floatingUp = (i: number, offset: number) => 8 - ((i + offset) % 8);
 
-const floatingHeart = (i: number): Px[] => {
-  const y = 14 - i;
-
-  if (i < 2) {
-    return paint([[y, 1]], "r");
-  }
-
-  return stamp(i < 4 ? TINY_HEART : MINI_HEART, 0, y);
-};
-
-// heartbreak: a heart that beats, cracks, and falls to the floor in halves
+// heartbreak: a heart that cracks, then falls apart
 const HEART_LEFT = ["rr.", "rrr", ".r.", "..r"];
-const HEART_RIGHT = ["rr", "rr", "r."];
-const FALL = [0, 0, 1, 3, 6, 9, 13, 13] as const;
+const HEART_RIGHT = ["...rr", "...rr", "..rr."];
 
-const beatingHeart = (i: number): Px[] => {
-  const isSmall = i === 1 || i === 4;
+const crack: Px[] = [
+  [1, 2, "k"],
+  [2, 2, "k"],
+];
 
-  return [
-    ...(isSmall ? stamp(MINI_HEART, 1, 0) : stamp(HEART, 0, 0)),
-    ...(i >= 6 ? paint([[1, 2]], "k") : []),
-    ...(i >= 7 ? paint([[2, 2]], "k") : []),
-  ];
-};
-
-// anger: a storm cloud, and lightning on every stamp of the foot
+// anger: a storm cloud, and lightning striking the ground
 const CLOUD = [".kkk.", "kkkkk"];
 
 const bolt: Px[] = [
@@ -539,90 +391,26 @@ const bolt: Px[] = [
       [16, 0],
       [16, 2],
     ],
-    "r"
+    "W"
   ),
   [16, 1, "O"],
 ];
 
-/** The bolt on its way down, on the floor, and the sparks it leaves */
-const lightning = (i: number): Px[] => {
-  const beat = i % 8;
+const STRIKES = new Set([2, 3, 6]);
 
-  if (beat === 4) {
-    return bolt.filter(([y]) => y < 9);
-  }
+// rage: little flames floating around, flickering
+const FLAME_A = [".r.", "rr.", "rOr", ".r."];
+const FLAME_B = [".r.", ".rr", "rOr", ".r."];
+const flame = (i: number, y: number) => stamp(i % 2 ? FLAME_B : FLAME_A, 0, y);
 
-  if (beat === 5 || beat === 6) {
-    return bolt;
-  }
-
-  return beat === 7 ? bolt.filter(([y]) => y > 14) : [];
-};
-
-// rage: a fire along the floor behind Tokkae, and one tall flame beside it
-const FIRE = [3, 5, 2, 4, 6, 3, 5, 2] as const;
-
-const fire = (i: number): Px[] =>
-  Array.from({ length: 13 }, (_, x) => {
-    const isBeside = x < 3;
-    const height = at(FIRE, x * 3 + i * 5) + (isBeside ? 4 - x : 0);
-
-    return Array.from({ length: height }, (__, up): Px => {
-      const isCore = up < height / 2 - (x % 2);
-
-      return [16 - up, x, isCore ? "O" : "r"];
-    });
-  }).flat();
-
-/** Embers flying up on the left */
-const embers = (i: number): Px[] => [
-  [10 - (i % 8), i % 4 < 2 ? 0 : 1, "r"],
-  [10 - ((i + 4) % 8), i % 4 < 2 ? 2 : 1, "O"],
-];
-
-// depression: two clouds that never leave, and their rain
-const RAIN = [
-  [0, 0],
-  [2, 6],
-  [5, 3],
-  [8, 9],
-  [11, 1],
-  [12, 7],
-] as const;
-
-const rain = (i: number): Px[] =>
-  RAIN.flatMap(([x, late]): Px[] => {
-    const y = 2 + ((i + late) % 8) * 2;
-
-    return [
-      [y, x, "w"],
-      [y + 1, x, "w"],
-    ];
-  });
-
-const clouds = (i: number): Px[] => {
-  const x = at([0, 1, 2, 1], Math.floor(i / 4));
-
-  return [...stamp(CLOUD, x, 0), ...stamp(CLOUD, x + 5, 0)];
-};
-
-// sadness: tears that spray to the left and make a puddle on the floor
+// sadness: tears spraying from its left cheek
 const leftTears = [tearsA, tearsB, tearsC, tearsB].map((tears) =>
   tears.filter(([, x]) => x < 3)
 );
 
-const puddle = (i: number): Px[] => {
-  const wide = Math.min(1 + Math.floor(i / 2), 5, SONG_FRAMES - i);
-
-  return box(15, 7 - wide, wide * 2, 1, "w");
-};
-
 // peaceful: flowers drifting down, blush petals round a gold centre, so they
-// show on the cover
+// show on the cream cover
 const FLOWER = [".p.", "pOp", ".p."];
-
-const falling = (i: number) =>
-  stamp(FLOWER, at([0, 0, -1, -1], Math.floor(i / 2)), (i % 16) - 2);
 
 const ANIM_SPECS = {
   alert: [{ extra: bang }, { dy: -1, extra: bang }],
@@ -695,118 +483,77 @@ const ANIM_SPECS = {
       3
     ),
   ],
-  sing: song({
-    body: (i) => [
-      isLongNote(i) ? [...shut, ...armUp] : [],
-      swaying(i),
-      isLongNote(i) ? [] : tapping(i),
-    ],
-    head: (i) => [0, isLongNote(i) ? -1 : at([0, 0, 1, 1], i)],
-    notes: ["w", "r"],
-  }),
+  // Two notes, one after the other, float up from the mic
+  sing: song({}),
   singAnger: song({
-    // A foot up, and down it comes with the thunder
-    body: (i) => [fuming, i % 8 === 3 || i % 8 === 4 ? footUp : []],
-    head: (i) =>
-      at(
-        [
-          [0, 0],
-          [0, 0],
-          [0, 0],
-          [0, -1],
-          [0, -1],
-          [0, 1],
-          [1, 1],
-          [-1, 0],
-        ],
-        i
-      ),
+    bounce: false,
+    face: () => fuming,
     notes: ["r", "r"],
-    props: (i) => [
-      ...stamp(CLOUD, i % 8 >= 5 && i % 2 ? 1 : 0, 0),
-      ...lightning(i),
-    ],
+    props: (i) => [...stamp(CLOUD, 0, 0), ...(STRIKES.has(i) ? bolt : [])],
   }),
   singDepression: song({
-    back: rain,
-    body: () => [shut, tailSwung],
-    // One long sigh
-    head: (i) => [0, i >= 6 && i <= 9 ? 0 : 1],
+    bounce: false,
+    face: () => shut,
     notes: ["k", "k"],
-    props: clouds,
-    sinking: true,
+    props: (i) => [...stamp(CLOUD, i, 0), ...stamp(CLOUD, (i + 5) % 8, 0)],
   }),
   singHappiness: song({
-    body: (i) => [
-      i >= 6 ? smiling : [],
-      swaying(i),
-      i % 8 >= 4 ? armUp : [],
-      tapping(i),
-    ],
-    head: (i) => [at([0, 1, 1, 0, 0, -1, -1, 0], i), 0],
     notes: ["O", "w"],
     props: (i) => [
-      ...rainbow(Math.min(1 + Math.floor(i / 2), 3)),
-      ...sparkle(i),
+      ...rainbow(Math.min(i + 1, 3)),
+      [i % 2 ? 6 : 5, i % 2 ? 0 : 1, "b"],
     ],
   }),
   singHeartbreak: song({
-    // The right half falls behind Tokkae
-    back: (i) => (i < 8 ? [] : stamp(HEART_RIGHT, 3, at(FALL, i - 8))),
-    body: (i) => [i < 8 ? [] : sobbing, i < 8 ? swaying(i) : tailSwung],
-    head: (i) => [0, i >= 8 && i % 4 < 3 ? 1 : 0],
+    bounce: false,
+    face: (i) => (i >= 4 ? sobbing : []),
     notes: ["w", "w"],
-    props: (i) =>
-      i < 8 ? beatingHeart(i) : stamp(HEART_LEFT, 0, at(FALL, i - 8)),
+    props: (i) => {
+      if (i < 3) {
+        return stamp(HEART, 0, 0);
+      }
+
+      if (i === 3) {
+        return [...stamp(HEART, 0, 0), ...crack];
+      }
+
+      return [
+        ...stamp(HEART_LEFT, 0, i >= 6 ? 2 : 1),
+        ...stamp(HEART_RIGHT, 0, 0),
+      ];
+    },
   }),
   singJoy: song({
-    back: sun,
-    body: (i) => [smiling, at(JUMP, i) < 0 ? armUp : [], swaying(i, 1)],
-    // Squashed as it lands, and before it leaves
-    head: (i) => [0, i % 8 === 0 || i % 8 === 6 ? 1 : 0],
-    hop: (i) => at(JUMP, i),
-    notes: ["t", "r"],
+    notes: ["O", "r"],
+    props: (i) => stamp(i % 2 ? SUN_CROSS : SUN_PLUS, 0, 0),
   }),
   singLove: song({
-    body: (i) => [i % 8 < 5 ? shut : [], handOnHeart, swaying(i)],
-    head: (i) => [at([0, 0, 1, 1, 0, 0, -1, -1], i), 0],
+    face: (i) => (i === 2 || i === 3 ? blink : singFace(i)),
     notes: ["r", "r"],
-    props: (i) => [...floatingHeart(i), ...floatingHeart((i + 8) % 16)],
+    props: (i) => [
+      ...stamp(MINI_HEART, 0, floatingUp(i, 0)),
+      ...stamp(MINI_HEART, 0, floatingUp(i, 4) + 4),
+    ],
   }),
   singPeaceful: song({
-    body: (i) => [i < 2 ? [] : shut, swaying(i, 4)],
-    head: (i) => [at([0, 1, 0, -1], Math.floor(i / 4)), 0],
+    bounce: false,
+    face: (i) => (i < 2 ? [] : shut),
     notes: ["w", "d"],
-    props: (i) => [...falling(i), ...falling(i + 8)],
+    props: (i) => [
+      ...stamp(FLOWER, 0, i * 2 - 2),
+      ...stamp(FLOWER, 0, ((i + 4) % 8) * 2 - 2),
+    ],
   }),
   singRage: song({
-    back: fire,
-    body: (i) => [fuming, i % 4 < 2 ? armUp : [], at([[], tailSwung], i)],
-    head: (i) => [at([-1, 1], i), 0],
-    hop: (i) => at([0, 0, 0, -1], i),
+    face: () => fuming,
     notes: ["r", "O"],
-    props: embers,
+    props: (i) => [...flame(i, 11 - (i % 4) * 3), ...flame(i + 1, (i % 4) * 2)],
   }),
   singSadness: song({
-    back: puddle,
-    body: (i) => [
-      sobbing,
-      // The tears run on down its cheeks
-      i % 2
-        ? paint(
-            [
-              [5, 3],
-              [5, 7],
-            ],
-            "w"
-          )
-        : [],
-      swaying(i, 4),
-    ],
-    // Sniff, sniff, and a sob
-    head: (i) => [0, at([1, 1, 0, 1, 0, -1, -1, 0], i)],
+    bounce: false,
+    face: () => sobbing,
     notes: ["w", "w"],
-    props: (i) => at([[], ...leftTears], i),
+    props: (i) => leftTears[i % 4] ?? [],
   }),
   sleepy: [
     { edits: shut, extra: z([[2, 13]]) },
@@ -855,9 +602,6 @@ export type Anim = keyof typeof ANIM_SPECS;
 const inFrame = (y: number, x: number) =>
   y >= 0 && y < GRID_H && x >= 0 && x < GRID_W;
 
-/** The standing sprite's rows down to its chin */
-const HEAD_ROWS = 6;
-
 /** One frame as GRID_H rows of GRID_W colour keys ('.' is empty) */
 const compose = (f: FrameSpec) => {
   const sprite = f.sprite ?? STAND;
@@ -890,29 +634,12 @@ const compose = (f: FrameSpec) => {
     put(px);
   }
 
-  const drawRow = (r: number, x: number, y: number) => {
-    for (const [c, ch] of (body[r] ?? []).entries()) {
+  for (const [r, row] of body.entries()) {
+    for (const [c, ch] of row.entries()) {
       if (ch !== ".") {
-        put([r + dy + y, c + dx + x, ch]);
+        put([r + dy, c + dx, ch]);
       }
     }
-  };
-
-  const headX = f.head?.x ?? 0;
-  const headY = f.head?.y ?? 0;
-  const rows = [...body.keys()];
-
-  // A head that is up shows a neck, and one that is down sinks in the collar
-  if (headY < 0) {
-    drawRow(HEAD_ROWS - 1, 0, 0);
-  }
-
-  for (const r of rows.slice(0, HEAD_ROWS)) {
-    drawRow(r, headX, headY);
-  }
-
-  for (const r of rows.slice(HEAD_ROWS)) {
-    drawRow(r, 0, 0);
   }
 
   for (const px of f.extra ?? []) {
@@ -972,42 +699,6 @@ export const ANIMS: Record<Anim, number[]> = {
   wave: animIds(ANIM_SPECS.wave),
 };
 
-interface Song {
-  anim: Anim;
-  /** The colour of its cover */
-  cover: string;
-  /** How it sings, in both languages */
-  mood: Record<Language, string>;
-}
-
-const titled = (anim: Anim, cover: string, en: string, fr: string): Song => ({
-  anim,
-  cover,
-  mood: { en, fr },
-});
-
-/**
- * Tokkae's songs for the music window while Spotify is quiet, in the order
- * previous and next step through them.
- */
-export const SONGS = [
-  titled("sing", "#f7f8de", "for you", "pour vous"),
-  titled("singJoy", "#fdf3c4", "with joy", "avec joie"),
-  titled("singHappiness", "#e0f1f2", "happily", "joyeusement"),
-  titled("singLove", "#fbe3e0", "with love", "avec amour"),
-  titled("singHeartbreak", "#ece4ea", "heartbroken", "le cœur brisé"),
-  titled("singAnger", "#ddd9d3", "angrily", "en colère"),
-  titled("singRage", "#f7d3c0", "in a rage", "avec rage"),
-  titled(
-    "singDepression",
-    "#c9d1d6",
-    "under dark clouds",
-    "sous les nuages noirs"
-  ),
-  titled("singSadness", "#dbe6ef", "through tears", "en pleurant"),
-  titled("singPeaceful", "#e4f0d6", "peacefully", "paisiblement"),
-] as const;
-
 const isPaletteKey = (ch: string): ch is keyof typeof PALETTE =>
   Object.hasOwn(PALETTE, ch);
 
@@ -1042,18 +733,4 @@ export const runsOf = (rows: readonly string[]) => {
   }
 
   return runs;
-};
-
-/**
- * A frame as one path for each colour: a few dozen for a song, where a rect
- * for every run would be over a thousand.
- */
-export const pathsOf = (rows: readonly string[]) => {
-  const paths = new Map<string, string>();
-
-  for (const { color, w, x, y } of runsOf(rows)) {
-    paths.set(color, `${paths.get(color) ?? ""}M${x} ${y}h${w}v1h-${w}z`);
-  }
-
-  return [...paths].map(([color, d]) => ({ color, d }));
 };

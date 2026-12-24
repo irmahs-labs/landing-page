@@ -1,15 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  ANIMS,
-  FRAMES,
-  GRID_H,
-  GRID_W,
-  HEART,
-  SONGS,
-  pathsOf,
-  runsOf,
-} from "./tokkae";
+import { ANIMS, FRAMES, GRID_H, GRID_W, HEART, runsOf } from "./tokkae";
+import type { Anim } from "./tokkae";
 
 // Every colour key the palette knows, plus '.' for empty
 const KEYS = /^[.OWbdgkprtwxz]+$/u;
@@ -57,34 +49,32 @@ describe("Tokkae's frames", () => {
   });
 });
 
+const SONGS = [
+  "sing",
+  "singJoy",
+  "singHappiness",
+  "singLove",
+  "singHeartbreak",
+  "singAnger",
+  "singRage",
+  "singDepression",
+  "singSadness",
+  "singPeaceful",
+] as const satisfies readonly Anim[];
+
 /** Whether a song draws this colour in the three columns left of Tokkae */
-const hasProp = (anim: (typeof SONGS)[number]["anim"], key: string) =>
+const hasProp = (anim: Anim, key: string) =>
   ANIMS[anim].some((id) =>
     (FRAMES[id] ?? []).some((row) => row.slice(0, 3).includes(key))
   );
 
 describe("Tokkae's songs", () => {
-  it("come in Irma's order, plain sing first", () => {
-    expect(SONGS.map((song) => song.anim)).toEqual([
-      "sing",
-      "singJoy",
-      "singHappiness",
-      "singLove",
-      "singHeartbreak",
-      "singAnger",
-      "singRage",
-      "singDepression",
-      "singSadness",
-      "singPeaceful",
-    ]);
-  });
-
-  it("are each sixteen frames at the mic stand, mouthless, all different", () => {
+  it("are each eight frames at the mic stand, mouthless, all different", () => {
     const looks = new Set<string>();
 
-    for (const { anim } of SONGS) {
+    for (const anim of SONGS) {
       const ids = ANIMS[anim];
-      expect(ids).toHaveLength(16);
+      expect(ids).toHaveLength(8);
 
       for (const id of ids) {
         const rows = FRAMES[id] ?? [];
@@ -97,17 +87,6 @@ describe("Tokkae's songs", () => {
     }
 
     expect(looks.size).toBe(SONGS.length);
-  });
-
-  it("never hold still for half a second", () => {
-    for (const { anim } of SONGS) {
-      const ids = ANIMS[anim];
-
-      for (const [i, id] of ids.entries()) {
-        const next = [1, 2, 3].map((by) => ids[(i + by) % ids.length]);
-        expect(next.some((other) => other !== id)).toBe(true);
-      }
-    }
   });
 
   it("show each mood with its own prop", () => {
@@ -136,15 +115,6 @@ describe("runsOf", () => {
       { color: "#f0675c", w: 2, x: 0, y: 0 },
       { color: "#4a7fc0", w: 1, x: 3, y: 0 },
       { color: "#4a7fc0", w: 2, x: 2, y: 1 },
-    ]);
-  });
-});
-
-describe("pathsOf", () => {
-  it("draws all of a colour in one path", () => {
-    expect(pathsOf(["rr.w", "..ww"])).toEqual([
-      { color: "#f0675c", d: "M0 0h2v1h-2z" },
-      { color: "#4a7fc0", d: "M3 0h1v1h-1zM2 1h2v1h-2z" },
     ]);
   });
 });

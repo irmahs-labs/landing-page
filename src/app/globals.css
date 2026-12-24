@@ -1670,62 +1670,41 @@ button.account {
   height: 100%;
   object-fit: cover;
 }
-/* Tokkae in the cover when nothing plays: 18 × 17 pixels, on the pale colour of
-   its song, where its green and its mic stand both show */
-/* One song beside the other while they change places */
-.songs {
+/* Tokkae in the cover when nothing plays: 18 × 17 pixels, crisp at any size,
+   on cream so its green doesn't melt into the cover's. The cover is artwork,
+   so the cream stays in Dark Matcha too, where its mic stand would vanish */
+/* Tokkae's stage when nothing plays: the cover as wide as the window, in the
+   colour of her mood */
+.stage {
+  padding: 0;
+  color: inherit;
+  background-image: radial-gradient(
+    ellipse 60% 75% at 50% 45%,
+    oklch(100% 0 0 / 0.5),
+    transparent
+  );
+}
+button.stage {
+  cursor: pointer;
+}
+.stage__box {
   position: absolute;
   inset: 0;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease);
 }
-.songs > span {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
+[data-look="here"] > .stage__box {
+  opacity: 1;
 }
-/* Four screen pixels to each of Tokkae's, so every one is the same size */
+.stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 .emote {
   position: relative;
-  width: 72px;
+  width: 126px;
   aspect-ratio: 18 / 17;
-}
-[data-from="right"] {
-  --from: 1;
-}
-[data-from="left"] {
-  --from: -1;
-}
-.songs__leaving {
-  visibility: hidden;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .songs__arriving {
-    animation: song-in 0.5s cubic-bezier(0.3, 1.25, 0.5, 1) backwards;
-  }
-  .songs__leaving {
-    visibility: visible;
-    animation: song-out 0.32s var(--ease) forwards;
-  }
-  .song-mood[data-from] {
-    display: inline-block;
-    animation: mood-in 0.36s var(--ease) backwards;
-  }
-}
-@keyframes song-in {
-  from {
-    transform: translateX(calc(var(--from) * 100%));
-  }
-}
-@keyframes song-out {
-  to {
-    transform: translateX(calc(var(--from) * -100%));
-  }
-}
-@keyframes mood-in {
-  from {
-    opacity: 0;
-    transform: translateX(calc(var(--from) * 14px));
-  }
 }
 .emote svg {
   position: absolute;
@@ -1838,11 +1817,6 @@ button.account {
   border-right: 1px solid var(--line);
   transition: width 1s linear;
 }
-/* Nothing playing: a full bar whose stripes keep moving */
-.is-idle .bar-fill {
-  width: 100%;
-  border-right: 0;
-}
 .stripes {
   animation: stripes 0.8s linear infinite;
 }
@@ -1936,6 +1910,17 @@ button.account {
 .player-body .controls {
   justify-content: center;
   gap: 16px;
+}
+/* Tokkae on her stage: over her song and the controls, side by side */
+:is(.is-idle, .is-waiting) > .window-body > .player-body {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+:is(.is-idle, .is-waiting) .cover {
+  grid-column: span 2;
+  grid-row: auto;
+  height: 196px;
+  aspect-ratio: auto;
 }
 .player-body .eq {
   right: 7px;
@@ -3096,6 +3081,9 @@ button.cal-day[aria-pressed="true"] {
   }
   .player-window {
     --tall: 190px;
+  }
+  .player-window:is(.is-idle, .is-waiting) {
+    --tall: 318px;
   }
   .socials-window {
     --tall: 210px;
