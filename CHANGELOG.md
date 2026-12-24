@@ -2,6 +2,10 @@
 
 Every change to irmahs.dev, newest first, one entry per pull request. The release notes Tokkae announces on the page live in [`src/lib/changelog.ts`](src/lib/changelog.ts).
 
+## 24 December 2026
+
+- **#119 A calmer calendar, and a phone screen that stays still:** a visitor who hasn't picked any calendar starts with the cultural traditions and the commercial holidays, where there was only the Moon (`DEFAULT_CALENDARS` in `src/lib/festival-calendar/groups.ts`); whoever already picked theirs, or took them all off, keeps that. A day shows one emoji, of what starts on it first, and "+1" or more for the rest. On a phone the events come one at a time between two arrows, in place of a list to scroll. "Done", over the calendars to pick, is a light button with a tick, unlike the calendars beside it. The page no longer scrolls on an upright phone: what's on it draws closer on a shorter screen, and from 540 to 600 px tall the profile and the calendar go without their title bars. Only the pigeons' board and a long chat scroll; a phone on its side still scrolls the page. The three window buttons are closer together on a phone, and the green one no longer makes a window bigger: it is only there for its colour. Windows grow out of the dock or their folder as they open, and fade as they close, unless the visitor asked for less motion.
+
 ## 23 December 2026
 
 - **#118 Pigeons are solid at night:** the lamps' reflections and the boats' lights on the river shone through the two pigeons close to us, most of all on the dock: they are drawn last, and only the flowers and the boats hid them. The pigeons now hide them too (`shadeReflections` in `src/lib/riverfront/birds.ts`). The pop-up of a pigeon caught before says only "+1", where a new one says "New!"; how many times it was caught is in the Pigeons window.

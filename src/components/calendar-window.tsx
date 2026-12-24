@@ -49,9 +49,11 @@ const COPY = {
     frenchDate: "French date",
     label: "Festival calendar",
     next: "Next month",
+    nextEvent: "Next event",
     months: "Months",
     nothing: "Nothing else this month",
     previous: "Previous month",
+    previousEvent: "Previous event",
     title: "Calendar",
     today: "Today",
   },
@@ -63,9 +65,11 @@ const COPY = {
     frenchDate: "date française",
     label: "Calendrier des fêtes",
     next: "Mois suivant",
+    nextEvent: "Événement suivant",
     months: "Mois",
     nothing: "Plus rien ce mois-ci",
     previous: "Mois précédent",
+    previousEvent: "Événement précédent",
     title: "Calendrier",
     today: "Aujourd’hui",
   },
@@ -79,9 +83,6 @@ const LONG = { day: "numeric", month: "long", weekday: "long" } as const;
 
 /** How many months before and after this one the arrows go */
 const MONTHS_AWAY = 12;
-
-/** Emoji that fit on one day; the list under the grid has them all */
-const MARKS_A_DAY = 3;
 
 /** Emoji that fit on the button beside its name, on the narrowest window */
 const EMOJI_ON_BUTTON = 7;
@@ -106,14 +107,20 @@ const useChosenCalendars = () => {
 };
 
 /** A festival on the list: its emoji, name, days, and a way to add it */
-const OccasionRow = ({ occasion }: { occasion: Occasion }) => {
+const OccasionRow = ({
+  isShown,
+  occasion,
+}: {
+  isShown: boolean;
+  occasion: Occasion;
+}) => {
   const language = useLanguage();
   const t = useCopy(COPY);
   const { end, festival, start } = occasion;
   const name = festival.name[language];
 
   return (
-    <li className="cal-item">
+    <li className="cal-item" data-shown={isShown}>
       <span aria-hidden="true" className="cal-item__mark" title={name}>
         {festival.emoji}
       </span>
@@ -153,8 +160,16 @@ const phaseNameOf = (moon: MoonDay, timeZone: string) =>
   );
 
 /** A moon phase on the list: the Moon as it looks, its name and its time */
-const PhaseRow = ({ day, timeZone }: { day: MoonDay; timeZone: string }) => (
-  <li className="cal-item">
+const PhaseRow = ({
+  day,
+  isShown,
+  timeZone,
+}: {
+  day: MoonDay;
+  isShown: boolean;
+  timeZone: string;
+}) => (
+  <li className="cal-item" data-shown={isShown}>
     <span
       aria-hidden="true"
       className="cal-item__mark"
@@ -215,6 +230,9 @@ const Picker = ({
         ))}
       </div>
       <button className="btn cal-done" onClick={onDone} type="button">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M5 12.5 L10 17.5 L19 7" />
+        </svg>
         {t.done}
       </button>
     </fieldset>
@@ -259,13 +277,17 @@ const Arrow = ({ back }: { back?: boolean }) => (
   </svg>
 );
 
-/** What a day has on: its moon phase and the festivals that hold on it */
-const on = (entries: readonly AgendaEntry[], day: string) =>
-  entries.filter((entry) =>
-    entry.kind === "moon"
-      ? entry.key === day
-      : entry.occasion.start <= day && entry.occasion.end >= day
-  );
+/**
+ * What a day has on: the festivals that start on it and its moon phase, then
+ * the festivals that started before and still hold.
+ */
+const on = (entries: readonly AgendaEntry[], day: string) => [
+  ...entries.filter((entry) => entry.key === day),
+  ...entries.filter(
+    (entry) =>
+      entry.kind === "occasion" && entry.key < day && entry.occasion.end >= day
+  ),
+];
 
 /** Monday to Sunday, short, as the language writes them */
 const weekdays = (language: keyof typeof LOCALES) =>
@@ -292,7 +314,10 @@ const weeksOf = (year: number, month: number) => {
   );
 };
 
-/** A day on the grid: its number over the emoji of its moon and festivals */
+/**
+ * A day on the grid: its number over the emoji of the first thing on it, and
+ * how many more there are.
+ */
 const Day = ({
   day,
   entries,
@@ -314,24 +339,15 @@ const Day = ({
     <span className="cal-day__number">{Number(day.slice(-2))}</span>
   );
 
-  if (entries.length === 0) {
+  const [first] = entries;
+
+  if (!first) {
     return (
       <span aria-current={isToday ? "date" : undefined} className="cal-day">
         {number}
       </span>
     );
   }
-
-  // Once each: two festivals of light on a day are one candle
-  const marks = [
-    ...new Set(
-      entries.map((entry) =>
-        entry.kind === "moon"
-          ? PHASE_EMOJI[entry.moon.phase]
-          : entry.occasion.festival.emoji
-      )
-    ),
-  ];
 
   const names = entries.map((entry) =>
     entry.kind === "moon"
@@ -351,9 +367,12 @@ const Day = ({
     >
       {number}
       <span aria-hidden="true" className="cal-day__marks">
-        {marks.slice(0, MARKS_A_DAY).map((emoji) => (
-          <span key={emoji}>{emoji}</span>
-        ))}
+        {first.kind === "moon"
+          ? PHASE_EMOJI[first.moon.phase]
+          : first.occasion.festival.emoji}
+        {entries.length > 1 ? (
+          <span className="cal-day__more">+{entries.length - 1}</span>
+        ) : null}
       </span>
     </button>
   );
@@ -390,8 +409,8 @@ const ChooseButton = ({
 };
 
 /**
- * A month at a time: its days in a grid, each with the emoji of the
- * festivals on it, over a list that names them. The list is
+ * A month at a time: its days in a grid, each with the emoji of what's on it,
+ * over a list that names it all, or on a phone one at a time. The list is
  * what's coming, from today in this month and from the first in any other;
  * pressing a day shows that day alone, and pressing it again brings the list
  * back.
@@ -412,6 +431,8 @@ const MonthView = ({
   const t = useCopy(COPY);
   const [offset, setOffset] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
+  // The one a phone shows of the list
+  const [at, setAt] = useState(0);
   const today = dayKey(moment, timeZone);
   const { month, year } = wallTimeAt(moment, timeZone);
   const shown = monthAfter(year, month, offset);
@@ -427,10 +448,32 @@ const MonthView = ({
     ? on(all, picked)
     : agendaFrom(offset === 0 ? today : first, occasions, moons);
 
+  const pick = (day: string | null) => {
+    setPicked(day);
+    setAt(0);
+  };
+
   const show = (to: number) => {
     setOffset(Math.min(MONTHS_AWAY, Math.max(-MONTHS_AWAY, to)));
-    setPicked(null);
+    pick(null);
   };
+
+  // The list gets shorter at midnight
+  const current = Math.min(at, listed.length - 1);
+
+  const step = (label: string, to: number, isBack: boolean) =>
+    listed.length > 1 ? (
+      <button
+        aria-label={label}
+        className="btn pager-btn cal-step"
+        disabled={to < 0 || to >= listed.length}
+        onClick={() => setAt(to)}
+        title={label}
+        type="button"
+      >
+        <Arrow back={isBack} />
+      </button>
+    ) : null;
 
   return (
     <>
@@ -484,7 +527,7 @@ const MonthView = ({
                         entries={on(all, key)}
                         isPicked={key === picked}
                         isToday={key === today}
-                        onPick={() => setPicked(key === picked ? null : key)}
+                        onPick={() => pick(key === picked ? null : key)}
                         timeZone={timeZone}
                       />
                     ) : null}
@@ -496,17 +539,20 @@ const MonthView = ({
         </tbody>
       </table>
       <div aria-live="polite" className="cal-list">
+        {step(t.previousEvent, current - 1, true)}
         {listed.length > 0 ? (
           <ul className="cal-items">
-            {listed.map((entry) =>
+            {listed.map((entry, i) =>
               entry.kind === "moon" ? (
                 <PhaseRow
                   day={entry.moon}
+                  isShown={i === current}
                   key={`moon|${entry.key}`}
                   timeZone={timeZone}
                 />
               ) : (
                 <OccasionRow
+                  isShown={i === current}
                   key={`${entry.occasion.festival.id}|${entry.occasion.start}`}
                   occasion={entry.occasion}
                 />
@@ -516,6 +562,7 @@ const MonthView = ({
         ) : (
           <p className="cal-nothing">{t.nothing}</p>
         )}
+        {step(t.nextEvent, current + 1, false)}
       </div>
       <div className="cal-foot">
         <ChooseButton chosen={chosen} onChoose={() => setPicking(true)} />
