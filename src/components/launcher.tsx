@@ -17,7 +17,6 @@ const COPY = {
     calendar: "Calendar",
     dock: "Dock",
     music: "Music",
-    newTab: "(opens in a new tab)",
     pigeons: "Pigeons",
     profile: "Profile",
     projects: "Projects",
@@ -30,7 +29,6 @@ const COPY = {
     calendar: "Calendrier",
     dock: "Dock",
     music: "Musique",
-    newTab: "(s’ouvre dans un nouvel onglet)",
     pigeons: "Pigeons",
     profile: "Profil",
     projects: "Projets",
@@ -108,7 +106,7 @@ export const ChatButton = ({ onToggle, open }: LauncherProps) => {
   );
 };
 
-/** The four apps, each in a new tab, then the windows that belong to the page */
+/** The four apps, each in this tab, then the windows that belong to the page */
 export const Dock = ({
   isDay,
   onToggle,
@@ -155,18 +153,9 @@ export const Dock = ({
   return (
     <nav aria-label={t.dock} className="dock" ref={ref}>
       {DOCK_APPS.map((app) => (
-        <a
-          className="dock__item"
-          href={app.href}
-          key={app.href}
-          rel="noreferrer"
-          target="_blank"
-        >
+        <a className="dock__item" href={app.href} key={app.href}>
           <Glyph src={app.icon} />
-          <span className="dock__name">
-            {app.name}
-            <span className="sr-only"> {t.newTab}</span>
-          </span>
+          <span className="dock__name">{app.name}</span>
         </a>
       ))}
       <span className="dock__line" />

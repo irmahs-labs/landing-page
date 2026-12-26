@@ -12,7 +12,10 @@ const COPY = {
   fr: { label: "Projets", newTab: "(s’ouvre dans un nouvel onglet)" },
 };
 
-/** The apps that aren't in the dock, each opening in a new tab */
+/**
+ * The apps that aren't in the dock. One with no way back to irmahs.dev opens
+ * in a new tab, the others in this one.
+ */
 export const ProjectsWindow = ({ frame }: { frame?: WindowFrame }) => {
   const language = useLanguage();
   const t = useCopy(COPY);
@@ -30,13 +33,13 @@ export const ProjectsWindow = ({ frame }: { frame?: WindowFrame }) => {
             <a
               className="project"
               href={app.href}
-              rel="noreferrer"
-              target="_blank"
+              rel={app.newTab ? "noreferrer" : undefined}
+              target={app.newTab ? "_blank" : undefined}
               title={app.desc[language]}
             >
               <Art className="project__folder" size={64} src={app.icon} />
               {app.name}
-              <span className="sr-only"> {t.newTab}</span>
+              {app.newTab && <span className="sr-only"> {t.newTab}</span>}
             </a>
           </li>
         ))}

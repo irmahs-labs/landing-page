@@ -26,6 +26,11 @@ export interface AppLink {
   /** Its icon in the dock, or its folder in the projects window */
   icon: string;
   name: string;
+  /**
+   * Opens in a new tab: an app with no way back to irmahs.dev in its header.
+   * The others open in this one, so every app is a click from the next.
+   */
+  newTab?: boolean;
   /** A screenshot of the app in public/apps, when there is one to show */
   shot?: string;
 }
@@ -91,14 +96,17 @@ export const APPS: readonly AppLink[] = [
     icon: "/folders/pantry-spinner.webp",
     name: "What's in my pantry?",
   }),
-  hosted("tournament-leaderboard", {
-    desc: {
-      en: "Valorant tournament standings and stats.",
-      fr: "Classements et statistiques de tournois Valorant.",
-    },
-    icon: "/folders/tournament-leaderboard.webp",
-    name: "Tournament Leaderboard",
-  }),
+  {
+    ...hosted("tournament-leaderboard", {
+      desc: {
+        en: "Valorant tournament standings and stats.",
+        fr: "Classements et statistiques de tournois Valorant.",
+      },
+      icon: "/folders/tournament-leaderboard.webp",
+      name: "Tournament Leaderboard",
+    }),
+    newTab: true,
+  },
   {
     deploys: { repo: "irmahs/Portfolio", workflow: "deploy.yml" },
     desc: {
@@ -108,6 +116,7 @@ export const APPS: readonly AppLink[] = [
     icon: "/folders/portfolio.webp",
     href: "https://irmahs.github.io/Portfolio/",
     name: "Portfolio",
+    newTab: true,
     shot: "/apps/portfolio.jpg",
   },
   // Private: only the two people it is for get past the sign-in, everyone
@@ -121,6 +130,7 @@ export const APPS: readonly AppLink[] = [
     icon: "/folders/alma.webp",
     href: "https://alma-housila.irmahs.dev",
     name: "Alma",
+    newTab: true,
     private: true,
   },
 ];
