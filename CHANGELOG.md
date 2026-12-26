@@ -2,6 +2,10 @@
 
 Every change to irmahs.dev, newest first, one entry per pull request. The release notes Tokkae announces on the page live in [`src/lib/changelog.ts`](src/lib/changelog.ts).
 
+## 26 December 2026
+
+- **#123 The apps open in the same tab:** Realms, Tools, Mini Games, Irma in Paris, the pantry spinner, the Portfolio and Alma open in place of the page instead of in a new tab, and each now has the gecko at the top of its page to come back here. The Tournament Leaderboard, made for tournament players, stays as it is and still opens in a new tab (`newTab` in `src/lib/apps.ts`). Their screenshots in `public/apps/` are retaken with the gecko, Irma in Paris on its rail page and the Portfolio as the paper map it is now.
+
 ## 24 December 2026
 
 - **#121 Tokkae sings in 3D:** while Spotify is quiet, the music window is a stage with Tokkae in the round at her mic, in place of the small pixel one. Play and pause hold her song and take it up again, and previous and next change her mood, five of them in place of the ten songs: for you, angry (fire, thunderclouds and lightning), sad (heavy rain, black smoke over her head, tears), happy (a double rainbow and butterflies) and in love (hearts, balloons and red birds). A click makes her jump and throw confetti, then she goes on with her song. She is built from code with three.js (`src/lib/tokkae-3d/`), with no model file: `motions.ts` says where every part of her is at a moment of a mood, `props.ts` what is round her, and `stage.ts` draws it. Everything follows from the time alone, so a pause holds the whole scene. The code, 150 KB, is fetched only once the music window is open and quiet, and nothing is drawn while she is paused or out of sight. With reduced motion she waits for a press on play, and changes mood at once. A browser without WebGL 2 shows her in pixels instead, in five wide scenes that match, each a story of six seconds on loop (`src/lib/pixel-songs.ts`): fire then a thunderstorm, tears then a thunderstorm, a rainbow then butterflies, and hearts, then balloons, then birds. They take the place of the ten pixel songs.

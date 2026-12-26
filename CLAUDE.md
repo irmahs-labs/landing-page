@@ -56,6 +56,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## The apps
+
+Every app opens in the same tab, from the dock or the Projects window, and has the gecko from the top bar (`public/icons/gecko.webp`, a copy in each app) first in its front page's header, linking back here. The Portfolio and Alma have it in their own style: a folded-paper gecko beside the language switch, and a small plum pill at the top left. The Tournament Leaderboard has none, on purpose: it is for tournament players rather than visitors of this site, so it is `newTab` in `src/lib/apps.ts`, as any app without a way back must be.
+
 ## Legal pages
 
 The legal notice, privacy policy, terms of use and cookie policy for every irmahs.dev app live here, at `/legal`, `/privacy`, `/terms` and `/cookies`, in English and French (`src/lib/legal.ts`, drawn by `src/components/legal-page.tsx`). Every app's footer links to them (`src/components/site-links.tsx` here, a copy in each app). They describe what the apps collect by kind, not app by app (settings and games kept in the browser; what a signed-in person saves; what others can see, by first name and initial), with the exact cookies and every outside service named. A new game that keeps the same kinds needs no change; a change that brings a new kind of personal data, a new cookie, or a new outside service updates `src/lib/legal.ts` and its date (`UPDATED`) in the same change. Nothing may set a cookie or tracker that needs consent (CNIL guidelines 2020-091): there is no consent banner, and adding one is a sign something should not be collected. `public/llms.txt` describes the site to AI agents; keep its list of apps current.

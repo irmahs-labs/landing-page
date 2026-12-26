@@ -92,6 +92,12 @@ describe("APPS", () => {
     expect(alma?.deploys).toBeUndefined();
   });
 
+  it("opens in a new tab only the app with no way back to irmahs.dev", () => {
+    expect(APPS.filter((app) => app.newTab).map((app) => app.name)).toEqual([
+      "Tournament Leaderboard",
+    ]);
+  });
+
   it("lists the apps in Irma's order", () => {
     expect(APPS.map((app) => app.name)).toEqual([
       "Irma in Paris",

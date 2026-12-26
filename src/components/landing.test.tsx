@@ -73,4 +73,14 @@ describe("Landing", () => {
       );
     }
   });
+
+  it("opens each app in the same tab, unless it has no way back", () => {
+    render(<Landing />);
+
+    for (const app of APPS) {
+      const link = document.querySelector(`a[href="${app.href}"]`);
+      expect(link?.getAttribute("target")).toBe(app.newTab ? "_blank" : null);
+      expect(link?.textContent?.includes("new tab")).toBe(Boolean(app.newTab));
+    }
+  });
 });
