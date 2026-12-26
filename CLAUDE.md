@@ -58,7 +58,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## The apps
 
-Every app opens in the same tab, from the dock or the Projects window, and has the gecko from the top bar (`public/icons/gecko.webp`, a copy in each app) first in its front page's header, linking back here. An app without it (the Tournament Leaderboard, the Portfolio, Alma) is `newTab` in `src/lib/apps.ts`; take that off once it has a way back.
+Every app opens in the same tab, from the dock or the Projects window, and has the gecko from the top bar (`public/icons/gecko.webp`, a copy in each app) first in its front page's header, linking back here. The Portfolio and Alma have it in their own style: a folded-paper gecko beside the language switch, and a small plum pill at the top left. The Tournament Leaderboard has none, on purpose: it is for tournament players rather than visitors of this site, so it is `newTab` in `src/lib/apps.ts`, as any app without a way back must be.
 
 ## Legal pages
 

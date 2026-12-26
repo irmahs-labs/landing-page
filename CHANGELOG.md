@@ -4,7 +4,7 @@ Every change to irmahs.dev, newest first, one entry per pull request. The releas
 
 ## 26 December 2026
 
-- **#123 The apps open in the same tab:** Realms, Tools, Mini Games, Irma in Paris and the pantry spinner open in place of the page instead of in a new tab, and each now has the gecko in its header to come back here. The Tournament Leaderboard, the Portfolio and Alma have no way back yet, so they still open in a new tab (`newTab` in `src/lib/apps.ts`).
+- **#123 The apps open in the same tab:** Realms, Tools, Mini Games, Irma in Paris, the pantry spinner, the Portfolio and Alma open in place of the page instead of in a new tab, and each now has the gecko at the top of its page to come back here. The Tournament Leaderboard, made for tournament players, stays as it is and still opens in a new tab (`newTab` in `src/lib/apps.ts`).
 
 ## 24 December 2026
 

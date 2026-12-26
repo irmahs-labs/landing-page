@@ -27,7 +27,7 @@ export interface AppLink {
   icon: string;
   name: string;
   /**
-   * Opens in a new tab: an app with no way back to irmahs.dev in its header.
+   * Opens in a new tab: an app with no way back to irmahs.dev on its page.
    * The others open in this one, so every app is a click from the next.
    */
   newTab?: boolean;
@@ -116,7 +116,6 @@ export const APPS: readonly AppLink[] = [
     icon: "/folders/portfolio.webp",
     href: "https://irmahs.github.io/Portfolio/",
     name: "Portfolio",
-    newTab: true,
     shot: "/apps/portfolio.jpg",
   },
   // Private: only the two people it is for get past the sign-in, everyone
@@ -130,7 +129,6 @@ export const APPS: readonly AppLink[] = [
     icon: "/folders/alma.webp",
     href: "https://alma-housila.irmahs.dev",
     name: "Alma",
-    newTab: true,
     private: true,
   },
 ];
