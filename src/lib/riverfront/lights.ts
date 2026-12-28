@@ -269,17 +269,17 @@ interface Pixel {
   y: number;
 }
 
-/** Half the Eiffel Tower's width at a height of the painting */
+/** Half the Eiffel Tower's width at a height of the painting, and some sky */
 const towerHalf = (y: number) => {
   if (y < 210) {
-    return 16;
+    return 20;
   }
 
   if (y < 400) {
-    return 12 + 0.00056 * (y - 210) ** 2;
+    return 18 + 0.00056 * (y - 210) ** 2;
   }
 
-  return y < 487 ? 45 + (y - 400) * 0.29 : 80 + (y - 487) * 0.44;
+  return y < 487 ? 49 + (y - 400) * 0.29 : 84 + (y - 487) * 0.44;
 };
 
 /** Where the roofs and trees in front of the tower start, left to right */
@@ -293,8 +293,8 @@ const FEET = [
   [1084, 547],
   [1090, 550],
   [1094, 547],
-  [1098, 543],
-  [Infinity, 540],
+  [1099, 543],
+  [Infinity, 531],
 ] as const;
 
 /** The top of Paris's rows of windows, from left to right */
@@ -322,10 +322,11 @@ const PANE_GLOW = 0.95;
 export const glowInParis = ({ b, g, r, x, y }: Pixel) => {
   if (y >= 146 && y < 563 && Math.abs(x - 997) < towerHalf(y)) {
     const foot = stepAt(FEET, x);
-    // Some of the iron is painted green: a sharp limit leaves holes in it
-    const warmth = smooth(-34, 8, Math.min(r - b, r - g * 0.96));
 
-    return warmth * smooth(foot, foot - 7, y) * (0.34 + (0.65 * r) / 255);
+    // The day's sky is painted between the beams: left out, it makes holes
+    return (
+      smooth(foot, foot - 7, y) * (0.34 + (0.65 * Math.max(r, g, b)) / 255)
+    );
   }
 
   if (y >= 623 || b <= r + 42 || b <= g + 13 || g <= 42 || b <= 95) {
@@ -374,7 +375,8 @@ const LIT_HEIGHT = 700;
 
 /** Keeps only what glows, in its colour at night; the panes it found. */
 const lightPixels = (city: CityId, data: Uint8ClampedArray) => {
-  const glowOf = city === "paris" ? glowInParis : glowInPhnomPenh;
+  const inParis = city === "paris";
+  const glowOf = inParis ? glowInParis : glowInPhnomPenh;
   const panes: [number, number][] = [];
   // Over a million of them: one object for all is ten times as fast
   const pixel: Pixel = { b: 0, g: 0, r: 0, x: 0, y: 0 };
@@ -392,9 +394,11 @@ const lightPixels = (city: CityId, data: Uint8ClampedArray) => {
     pixel.y = y;
     const glow = alpha < 110 ? 0 : glowOf(pixel);
     const pane = glow > 1;
+    // The tower is one gold, whatever its iron or the sky behind it is painted
+    const bright = Math.max(pixel.r, g, b);
     data[i] = 255;
-    data[i + 1] = pane ? 211 : 127 + g * 0.37;
-    data[i + 2] = pane ? 122 : 34 + b * 0.26;
+    data[i + 1] = pane ? 211 : 127 + (inParis ? bright * 0.76 : g) * 0.37;
+    data[i + 2] = pane ? 122 : 34 + (inParis ? bright * 0.48 : b) * 0.26;
     data[i + 3] = alpha * (pane ? PANE_GLOW : glow);
 
     if (pane && x % 5 === 0 && y % 7 === 0) {

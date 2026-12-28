@@ -4,16 +4,20 @@ import { glowInParis } from "./lights";
 
 /** Colours of the painting, around the Eiffel Tower */
 const GOLD = { b: 120, g: 190, r: 250 };
-const GREEN_IRON = { b: 98, g: 150, r: 138 };
+const DARK_IRON = { b: 40, g: 45, r: 30 };
+const PAINTED_SKY = { b: 225, g: 235, r: 190 };
 const CHIMNEY_POT = { b: 20, g: 80, r: 200 };
 const LEAF = { b: 40, g: 180, r: 190 };
 
 const glowAt = (y: number) => glowInParis({ ...GOLD, x: 1000, y });
 
 describe("the Eiffel Tower at night", () => {
-  it("lights the iron, even where it is painted green", () => {
+  it("lights all of it, even the day's sky painted between its beams", () => {
     expect(glowInParis({ ...GOLD, x: 997, y: 500 })).toBeGreaterThan(0.9);
-    expect(glowInParis({ ...GREEN_IRON, x: 940, y: 480 })).toBeGreaterThan(0.2);
+    expect(glowInParis({ ...PAINTED_SKY, x: 1015, y: 350 })).toBeGreaterThan(
+      0.9
+    );
+    expect(glowInParis({ ...DARK_IRON, x: 940, y: 530 })).toBeGreaterThan(0.4);
   });
 
   it("leaves the roofs and trees in front of it in the dark", () => {

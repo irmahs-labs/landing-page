@@ -4,7 +4,7 @@ Every change to irmahs.dev, newest first, one entry per pull request. The releas
 
 ## 28 December 2026
 
-- **#124 The Eiffel Tower lit without its bugs:** at night its lights also gilded the chimney pots, the roofs and the treetops at its feet, cut off on a straight line, and left ragged dark holes in its legs. The light now stops where the roofs and trees in front of the tower start (`FEET` in `src/lib/riverfront/lights.ts`) and fades behind them, and it follows how warm the iron's colour is instead of being all or nothing, so the lattice and the mast show whole.
+- **#124 The Eiffel Tower lit without its bugs:** at night its lights also gilded the chimney pots, the roofs and the treetops at its feet, cut off on a straight line, and left dark patches in its lattice, where the painting has the day's sky or greener iron between the beams. The light now stops where the roofs and trees in front of the tower start (`FEET` in `src/lib/riverfront/lights.ts`) and fades behind them, and all of the tower glows in one gold, by how bright the painting is and not by its colour.
 
 ## 26 December 2026
 
