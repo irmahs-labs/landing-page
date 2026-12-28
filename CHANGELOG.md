@@ -2,6 +2,10 @@
 
 Every change to irmahs.dev, newest first, one entry per pull request. The release notes Tokkae announces on the page live in [`src/lib/changelog.ts`](src/lib/changelog.ts).
 
+## 28 December 2026
+
+- **#124 The Eiffel Tower lit without its bugs:** at night its lights also gilded the chimney pots, the roofs and the treetops at its feet, cut off on a straight line, and left ragged dark holes in its legs. The light now stops where the roofs and trees in front of the tower start (`FEET` in `src/lib/riverfront/lights.ts`) and fades behind them, and it follows how warm the iron's colour is instead of being all or nothing, so the lattice and the mast show whole.
+
 ## 26 December 2026
 
 - **#123 The apps open in the same tab:** Realms, Tools, Mini Games, Irma in Paris, the pantry spinner, the Portfolio and Alma open in place of the page instead of in a new tab, and each now has the gecko at the top of its page to come back here. The Tournament Leaderboard, made for tournament players, stays as it is and still opens in a new tab (`newTab` in `src/lib/apps.ts`). Their screenshots in `public/apps/` are retaken with the gecko, Irma in Paris on its rail page and the Portfolio as the paper map it is now.

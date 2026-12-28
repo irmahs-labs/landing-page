@@ -2,7 +2,7 @@ import type { CityId } from "@/lib/cities";
 
 import { canvasOf, contextOf } from "./art";
 import type { Art } from "./art";
-import { pick, SCENE, TAU } from "./math";
+import { pick, SCENE, smooth, TAU } from "./math";
 import { clipToRiver, SHORE } from "./river";
 import { drawTrail } from "./sky";
 import { LAMP_STRIP } from "./world";
@@ -282,6 +282,21 @@ const towerHalf = (y: number) => {
   return y < 487 ? 45 + (y - 400) * 0.29 : 80 + (y - 487) * 0.44;
 };
 
+/** Where the roofs and trees in front of the tower start, left to right */
+const FEET = [
+  [902, 557],
+  [911, 563],
+  [985, 556],
+  [1022, 563],
+  [1032, 558],
+  [1070, 546],
+  [1084, 547],
+  [1090, 550],
+  [1094, 547],
+  [1098, 543],
+  [Infinity, 540],
+] as const;
+
 /** The top of Paris's rows of windows, from left to right */
 const SILLS = [
   [310, 568],
@@ -294,25 +309,32 @@ const SILLS = [
   [Infinity, 558],
 ] as const;
 
+/** The height at `x` along steps that go from left to right */
+const stepAt = (steps: readonly (readonly [number, number])[], x: number) =>
+  steps.find(([right]) => x < right)?.[1] ?? 0;
+
 /** Told apart from what glows by itself, which is never over 1 */
 const PANE = 2;
 
 const PANE_GLOW = 0.95;
 
 /** How much a pixel of the painting glows at night: a pane, stone, or none. */
-const glowInParis = ({ b, g, r, x, y }: Pixel) => {
+export const glowInParis = ({ b, g, r, x, y }: Pixel) => {
   if (y >= 146 && y < 563 && Math.abs(x - 997) < towerHalf(y)) {
-    return r > b + 8 && r > g * 0.96 ? 0.34 + (0.65 * r) / 255 : 0;
+    const foot = stepAt(FEET, x);
+    // Some of the iron is painted green: a sharp limit leaves holes in it
+    const warmth = smooth(-34, 8, Math.min(r - b, r - g * 0.96));
+
+    return warmth * smooth(foot, foot - 7, y) * (0.34 + (0.65 * r) / 255);
   }
 
   if (y >= 623 || b <= r + 42 || b <= g + 13 || g <= 42 || b <= 95) {
     return 0;
   }
 
-  const sill = SILLS.find(([right]) => x < right)?.[1] ?? 0;
   const window = Math.floor(x / 23) * 37 + Math.floor(y / 24) * 13;
 
-  return y > sill && window % 11 < 7 ? PANE : 0;
+  return y > stepAt(SILLS, x) && window % 11 < 7 ? PANE : 0;
 };
 
 /** A window of one of the towers, or of the long low building. */
