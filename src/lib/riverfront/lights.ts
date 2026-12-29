@@ -2,7 +2,7 @@ import type { CityId } from "@/lib/cities";
 
 import { canvasOf, contextOf } from "./art";
 import type { Art } from "./art";
-import { pick, SCENE, TAU } from "./math";
+import { pick, SCENE, smooth, TAU } from "./math";
 import { clipToRiver, SHORE } from "./river";
 import { drawTrail } from "./sky";
 import { LAMP_STRIP } from "./world";
@@ -269,18 +269,33 @@ interface Pixel {
   y: number;
 }
 
-/** Half the Eiffel Tower's width at a height of the painting */
+/** Half the Eiffel Tower's width at a height of the painting, and some sky */
 const towerHalf = (y: number) => {
   if (y < 210) {
-    return 16;
+    return 20;
   }
 
   if (y < 400) {
-    return 12 + 0.00056 * (y - 210) ** 2;
+    return 18 + 0.00056 * (y - 210) ** 2;
   }
 
-  return y < 487 ? 45 + (y - 400) * 0.29 : 80 + (y - 487) * 0.44;
+  return y < 487 ? 49 + (y - 400) * 0.29 : 84 + (y - 487) * 0.44;
 };
+
+/** Where the roofs and trees in front of the tower start, left to right */
+const FEET = [
+  [902, 557],
+  [911, 563],
+  [985, 556],
+  [1022, 563],
+  [1032, 558],
+  [1070, 546],
+  [1084, 547],
+  [1090, 550],
+  [1094, 547],
+  [1099, 543],
+  [Infinity, 531],
+] as const;
 
 /** The top of Paris's rows of windows, from left to right */
 const SILLS = [
@@ -294,25 +309,33 @@ const SILLS = [
   [Infinity, 558],
 ] as const;
 
+/** The height at `x` along steps that go from left to right */
+const stepAt = (steps: readonly (readonly [number, number])[], x: number) =>
+  steps.find(([right]) => x < right)?.[1] ?? 0;
+
 /** Told apart from what glows by itself, which is never over 1 */
 const PANE = 2;
 
 const PANE_GLOW = 0.95;
 
 /** How much a pixel of the painting glows at night: a pane, stone, or none. */
-const glowInParis = ({ b, g, r, x, y }: Pixel) => {
+export const glowInParis = ({ b, g, r, x, y }: Pixel) => {
   if (y >= 146 && y < 563 && Math.abs(x - 997) < towerHalf(y)) {
-    return r > b + 8 && r > g * 0.96 ? 0.34 + (0.65 * r) / 255 : 0;
+    const foot = stepAt(FEET, x);
+
+    // The day's sky is painted between the beams: left out, it makes holes
+    return (
+      smooth(foot, foot - 7, y) * (0.34 + (0.65 * Math.max(r, g, b)) / 255)
+    );
   }
 
   if (y >= 623 || b <= r + 42 || b <= g + 13 || g <= 42 || b <= 95) {
     return 0;
   }
 
-  const sill = SILLS.find(([right]) => x < right)?.[1] ?? 0;
   const window = Math.floor(x / 23) * 37 + Math.floor(y / 24) * 13;
 
-  return y > sill && window % 11 < 7 ? PANE : 0;
+  return y > stepAt(SILLS, x) && window % 11 < 7 ? PANE : 0;
 };
 
 /** A window of one of the towers, or of the long low building. */
@@ -352,7 +375,8 @@ const LIT_HEIGHT = 700;
 
 /** Keeps only what glows, in its colour at night; the panes it found. */
 const lightPixels = (city: CityId, data: Uint8ClampedArray) => {
-  const glowOf = city === "paris" ? glowInParis : glowInPhnomPenh;
+  const inParis = city === "paris";
+  const glowOf = inParis ? glowInParis : glowInPhnomPenh;
   const panes: [number, number][] = [];
   // Over a million of them: one object for all is ten times as fast
   const pixel: Pixel = { b: 0, g: 0, r: 0, x: 0, y: 0 };
@@ -370,9 +394,11 @@ const lightPixels = (city: CityId, data: Uint8ClampedArray) => {
     pixel.y = y;
     const glow = alpha < 110 ? 0 : glowOf(pixel);
     const pane = glow > 1;
+    // The tower is one gold, whatever its iron or the sky behind it is painted
+    const bright = Math.max(pixel.r, g, b);
     data[i] = 255;
-    data[i + 1] = pane ? 211 : 127 + g * 0.37;
-    data[i + 2] = pane ? 122 : 34 + b * 0.26;
+    data[i + 1] = pane ? 211 : 127 + (inParis ? bright * 0.76 : g) * 0.37;
+    data[i + 2] = pane ? 122 : 34 + (inParis ? bright * 0.48 : b) * 0.26;
     data[i + 3] = alpha * (pane ? PANE_GLOW : glow);
 
     if (pane && x % 5 === 0 && y % 7 === 0) {
