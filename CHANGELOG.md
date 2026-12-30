@@ -2,6 +2,10 @@
 
 Every change to irmahs.dev, newest first, one entry per pull request. The release notes Tokkae announces on the page live in [`src/lib/changelog.ts`](src/lib/changelog.ts).
 
+## 30 December 2026
+
+- **#126 An archive of every look:** `/archive` shows how the Portfolio, irmahs.dev, the Tournament Leaderboard, Realms and the Court of Draconia have looked over time, oldest to newest, with the month and the main technologies of each version (`src/lib/archive.ts`, pictures in `public/archive/`). The old light switch is back, for the pictures only: light or dark, with desktop or phone beside it. A version that only ever had one mode keeps it, with a small sun or moon by its month. It is unlisted: nothing links to it, it isn't in the sitemap, and search engines are asked to leave it out.
+
 ## 28 December 2026
 
 - **#124 The Eiffel Tower lit without its bugs:** at night its lights also gilded the chimney pots, the roofs and the treetops at its feet, cut off on a straight line, and left dark patches in its lattice, where the painting has the day's sky or greener iron between the beams. The light now stops where the roofs and trees in front of the tower start (`FEET` in `src/lib/riverfront/lights.ts`) and fades behind them, and all of the tower glows in one gold, by how bright the painting is and not by its colour.
