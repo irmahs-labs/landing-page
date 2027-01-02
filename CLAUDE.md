@@ -46,6 +46,10 @@ The PostToolUse hook in `.claude/hooks/ultracite.sh` runs Ultracite and the type
 
 The site reads in English or French. The choice is `src/lib/language.ts`: kept in localStorage and in a `lang` cookie on `irmahs.dev` that every irmahs.dev app reads and writes, so one pick carries across the apps. The header's EN/FR pill (`src/components/language-toggle.tsx`) switches it. Every string a visitor sees has both versions, in a `COPY = { en, fr }` object beside the component that shows it (`useCopy(COPY)`), and dates go through `LOCALES`. Tokkae's newest changelog entry carries its French in `fr`.
 
+## Link previews
+
+What a chat or social app shows for a shared link. The home page's words are in `src/app/layout.tsx` and its picture is `src/app/opengraph-image.jpg`. Each legal page has its own, in `generateMetadata` in `src/app/[legal]/page.tsx`, with a 1200×630 screenshot in `public/previews/<slug>.jpg`: English, signed out. A page that sets `openGraph` replaces the layout's whole, so it has to give every field, the image too. A new public page needs its own.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 # This is NOT the Next.js you know
