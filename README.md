@@ -111,7 +111,7 @@ On `localhost` the sign-in check is blocked by CORS, since the account service o
 
 The tests sit next to what they test, as `*.test.ts` and `*.test.tsx` under `src/`, and run with [Vitest](https://vitest.dev) in jsdom, set up as in Next.js's Vitest guide ([`vitest.config.mts`](vitest.config.mts)). They cover:
 
-- **Data:** every app links over https and has a screenshot in `public/`, and the changelog is dated and in order.
+- **Data:** every app links over https and has a screenshot in `public/`, and the changelog is dated and in order. Each legal page has its own link preview.
 - **Pure logic:** the sky maths, weather codes, Spotify's answers and its ten-second cache, the now-playing route and its fallback, the chat route (what it sends OpenRouter, malformed questions, the rate limit and its fallback), the CV routes (who may replace it, other sites' pages, PDFs only, the size limit, and the built-in fallback), and the sign-in link.
 - **The singing Tokkae:** in 3D, her poses in each mood, her scenes, which stand still while time does, and the confetti; in pixels, the story each mood tells.
 - **Tokkae and Coq:** their frames, how Tokkae reacts and how often it plays each game, and how Coq moves, faces and picks its animation.

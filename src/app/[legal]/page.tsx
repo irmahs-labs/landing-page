@@ -24,12 +24,34 @@ export const generateMetadata = async ({
   const { legal } = await params;
   const slug = slugOf(legal);
 
-  return slug
-    ? {
-        description: LEGAL.en[slug].lead,
-        title: `${LEGAL.en[slug].title} · irmahs.dev`,
-      }
-    : {};
+  if (!slug) {
+    return {};
+  }
+
+  const { lead: description, title: name } = LEGAL.en[slug];
+  const title = `${name} · irmahs.dev`;
+
+  return {
+    description,
+    // The page's own link preview. It replaces the layout's whole openGraph,
+    // the image included, so everything is said again here.
+    openGraph: {
+      description,
+      images: [
+        {
+          alt: `irmahs.dev: the ${name.toLowerCase()}, in a glass window over the river`,
+          height: 630,
+          url: `/previews/${slug}.jpg`,
+          width: 1200,
+        },
+      ],
+      siteName: "irmahs.dev",
+      title,
+      type: "website",
+      url: `/${slug}`,
+    },
+    title,
+  };
 };
 
 const Page = async ({ params }: Props) => {
